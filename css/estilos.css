@@ -21,57 +21,13 @@
 
 .bible-dialog{width:min(96vw,760px);height:min(92vh,900px);max-width:none;max-height:none;border:0;border-radius:18px;padding:12px;box-shadow:0 20px 70px #0f172a55}.bible-dialog::backdrop{background:#0f172a99}.bible-dialog iframe{width:100%;height:calc(100% - 45px);border:0;border-radius:12px;margin-top:8px}
 
-/* Ajustes consolidados de navegación, conversación y lectura */
-body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
-.nav{min-height:64px;align-items:center;padding-top:6px;padding-bottom:max(7px,env(safe-area-inset-bottom));}
-.nav a{min-width:0;gap:3px;font-size:10px;line-height:1.1}
-.nav a span{display:block;white-space:nowrap}
-.nav svg{display:block;width:21px;height:21px;flex:none}
-.comment-body,.message-body,.chat-bubble{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.comment-row,.chat-bubble{touch-action:pan-y}
-.comment-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
-.comment-head strong{min-width:0;overflow-wrap:anywhere}
-.comment-head small{flex:none;white-space:nowrap;font-size:10px;color:#64748b}
-.comment-body{width:fit-content;max-width:min(86%,560px);min-width:120px}
-.comment-body p{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
-.comment-reactions,.message-reactions{gap:4px}
-.lumina-reaction-summary{gap:5px}
-.lumina-reaction-summary span{display:inline-flex;align-items:center;gap:2px;padding:2px 4px;border-radius:12px;background:transparent}
-.lumina-reaction-picker{width:max-content;max-width:min(92vw,320px);flex-wrap:wrap;justify-content:center;left:0;right:auto}
-.lumina-reaction-option small{display:none}
-.comment-row.mine .lumina-reaction-picker{left:auto;right:0}
-.receipt{display:flex;justify-content:flex-end;align-items:center;gap:0;line-height:1;margin-top:3px;letter-spacing:-2px;padding-right:1px}
-.receipt span{font-size:14px;font-weight:800;margin-left:-2px}
-.receipt-pending,.receipt-delivered{color:#9ca3af}
-.receipt-read{color:#1685e8}
-.chat-compose{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),700px);padding:7px 8px;gap:7px;border:1px solid #e5e7eb;border-radius:17px;align-items:flex-end}
-.chat-compose textarea{min-height:38px;max-height:112px;padding:8px 10px;border-radius:12px;line-height:1.35;overflow-y:auto;resize:none}
-.send-icon-btn{flex:none;width:39px;height:39px;border:0;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;padding:0}
-#messages{padding-bottom:12px;margin-bottom:64px;overflow-wrap:anywhere}
-#commentForm{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),700px);display:flex;align-items:flex-end;gap:7px;padding:7px 8px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:0 5px 22px #0f172a18}
-#commentForm .field{flex:1;min-width:0;margin:0}
-#commentForm textarea{min-height:38px;max-height:112px;resize:none;overflow-y:auto;padding:8px 10px;border-radius:12px;line-height:1.35}
-#publicationComments{padding-bottom:65px}
-.replying-indicator{font-size:11px;color:#475569;background:#eff6ff;border-left:3px solid var(--blue);padding:5px 8px;border-radius:7px;max-width:100%;overflow-wrap:anywhere}
-.replying-indicator button{float:right;border:0;background:transparent;color:#64748b;font-size:17px;line-height:1}
-.reply-preview{display:block;width:100%;max-width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:11px}
-.conversation-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
-.conversation-tools .btn{padding:8px 12px;font-size:13px}
-.new-conversation-panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:14px}
-.new-conversation-panel input{width:100%;border:1px solid #dbe2ea;border-radius:11px;padding:9px 11px}
-.bible-chapter-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
-.bible-chapter-nav h2{text-align:center;margin:8px 0}
-.bible-chapter-nav button{border:1px solid #dbe2ea;border-radius:10px;background:#f8fafc;color:#334155;padding:7px 9px;font-size:12px;font-weight:700}
-.bible-chapter-nav button:disabled{opacity:.35}
-.highlight-legend{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;padding:10px 0 12px;color:#475569;font-size:11px}
-.highlight-legend strong{width:100%;font-size:12px;color:#334155}
-.highlight-legend span{display:inline-flex;align-items:center;gap:5px}
-.legend-dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #00000018}
-.legend-dot.yellow{background:#fde68a}.legend-dot.green{background:#bbf7d0}.legend-dot.blue{background:#bfdbfe}.legend-dot.red{background:#fecaca}.legend-dot.purple{background:#ddd6fe}.legend-dot.orange{background:#fed7aa}
-#verseNotes{max-height:300px;overflow-y:auto;overscroll-behavior:contain;padding-right:3px}
-.bible-verse{scroll-margin-top:90px}
-@media(max-width:420px){.nav a{font-size:9px}.nav svg{width:19px;height:19px}.comment-body{max-width:90%}.bible-chapter-nav{gap:4px}.bible-chapter-nav button{padding:6px;font-size:11px}}
+/* LUMINA social feed */
+.social-composer{padding:15px}.social-author,.social-post-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}.social-author small,.social-post-head small{display:block;font-size:11px}.avatar-placeholder{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:#eaf2ff;color:#2563eb;border:1px solid #cfe0ff;font-size:21px}.social-composer input,.social-composer textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.social-composer textarea{resize:vertical;max-height:220px}.social-photo-prep{display:grid;gap:4px;padding:11px;border:1px dashed #cbd5e1;border-radius:12px;margin:10px 0;color:#64748b}.social-photo-prep label{font-weight:700;color:var(--blue);cursor:not-allowed}.social-photo-prep small{font-size:11px}.social-visibility{font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px}.social-visibility select{border:1px solid var(--line);border-radius:9px;padding:7px;max-width:145px}.social-post{padding:15px}.social-post-title{font-size:19px;font-weight:850;line-height:1.3;margin:12px 0 6px;color:#172554;overflow-wrap:anywhere}.social-post-body{white-space:normal;overflow-wrap:anywhere;margin:8px 0 14px}.social-stats{display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:9px 0;color:#64748b;font-size:11px}.social-actions{display:flex;justify-content:space-around;gap:5px;padding:7px 0;border-bottom:1px solid var(--line)}.social-actions>button,.social-reaction-wrap>button{border:0;background:transparent;color:#475569;font-weight:700;padding:8px 6px;font-size:12px}.social-reaction-wrap{position:relative}.social-reaction-picker{display:none;position:absolute;z-index:15;bottom:100%;left:0;background:white;border:1px solid var(--line);border-radius:24px;padding:5px;box-shadow:var(--shadow);gap:2px;white-space:nowrap}.social-reaction-picker.visible{display:flex}.social-reaction-picker button{border:0;background:transparent;font-size:23px;padding:6px;border-radius:18px}.social-comments{display:grid;gap:7px;margin:10px 0}.social-comment{display:grid;grid-template-columns:auto 1fr;gap:3px 7px;font-size:12px;background:#f8fafc;border-radius:11px;padding:8px 10px;overflow-wrap:anywhere}.social-comment small{grid-column:2;color:#94a3b8;font-size:10px}.social-comment-form{display:flex;gap:6px}.social-comment-form input{min-width:0;flex:1;border:1px solid var(--line);border-radius:20px;padding:9px 12px}.social-comment-form button{width:38px;border:0;border-radius:50%;background:var(--blue);color:white}.shared-post{border:1px solid var(--line);border-radius:13px;padding:12px;margin:10px 0;background:#f8fafc}.shared-post p{margin-bottom:0}.discover-row{border-top:1px solid var(--line);padding-top:12px;margin-top:15px}.switch-label{font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px}
+/* Chat reactions, reply gestures and LUMINA watermark */
+.chat-bubble,.comment-body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}.message-body{user-select:none;-webkit-user-select:none;overflow-wrap:anywhere}.chat-bubble{position:relative}.receipt{display:inline-flex;justify-content:flex-end;gap:1px;letter-spacing:-2px;font-size:13px}.receipt.delivered{color:#94a3b8}.receipt.read{color:#1687ed}.message-reply-preview,.message-reply-composer{display:grid;gap:1px;border-left:3px solid #2563eb;background:#dbeafe;border-radius:7px;padding:6px 9px;margin-bottom:7px;font-size:11px;color:#1e40af}.message-reply-preview{cursor:pointer}.message-reply-preview span,.message-reply-composer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.message-reply-composer{position:sticky;bottom:126px;z-index:12}.message-reply-composer button{position:absolute;right:6px;top:4px;border:0;background:transparent;font-size:18px}.chat-compose{position:sticky;bottom:70px;z-index:11;align-items:flex-end;padding:7px;gap:6px}.chat-compose textarea{min-height:40px;max-height:116px;padding:8px 10px;font-size:13px}.send-message-btn{width:39px;height:39px;min-width:39px;padding:0;border-radius:50%;font-size:17px}.chat-bubble:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.045;pointer-events:none;background-image:radial-gradient(circle at 15px 15px,#2563eb 1.3px,transparent 1.7px),radial-gradient(circle at 35px 35px,#16a34a 1.3px,transparent 1.7px);background-size:50px 50px}.bible-chapter-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.bible-chapter-heading .btn{padding:6px 13px;font-size:20px}.bible-color-legend{display:flex;flex-wrap:wrap;gap:7px 10px;font-size:10px;color:#64748b;margin:10px 0}.bible-color-legend span{display:flex;align-items:center;gap:4px}.bible-color-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}.bible-verse{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}.verse-action-menu{position:relative;z-index:8;display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:8px;margin:5px 0 10px;border:1px solid #dbeafe;border-radius:12px;background:white;box-shadow:var(--shadow)}.verse-action-menu>button{border:0;background:#eff6ff;color:#1e40af;border-radius:8px;padding:7px 9px;font-size:11px}.verse-color-options{display:flex;gap:5px}.verse-color-options button{width:23px;height:23px;border:1px solid #94a3b8;border-radius:50%}.bible-note{max-height:160px;overflow:auto}.bible-reader .bible-verse{white-space:pre-wrap}.notification-unread{border-left:4px solid #2563eb;background:#eff6ff}
 
-.replying-indicator{position:absolute;left:0;right:0;bottom:calc(100% + 5px);box-shadow:0 3px 12px #0f172a12}
-#commentForm{position:fixed}
-#messages{padding-bottom:86px}
+.chat-wallpaper{position:relative;overflow:hidden;background-color:#f8fbff;background-image:radial-gradient(circle at 20px 20px,#2563eb12 2px,transparent 2.5px),radial-gradient(circle at 60px 55px,#16a34a12 2px,transparent 2.5px),linear-gradient(135deg,#f8fbff,#f2f7ff);background-size:80px 80px,110px 110px,100% 100%}.chat-wallpaper:after{content:"LUMINA  ✦  FE  ♡  AMOR  ✝  ORACIÓN  ✦  DIOS  ♡  ESPERANZA";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-28deg);font-size:23px;font-weight:800;letter-spacing:7px;line-height:4;color:#1e40af;opacity:.035;pointer-events:none;z-index:0;white-space:normal}.chat-wallpaper .chat-bubble{z-index:1}.chat-bubble{position:relative;z-index:1}.comment-row,.comment-body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}.social-post{user-select:text}.social-reaction-picker.visible{display:flex}
+
+.chat-header-identity{gap:10px}.conversation-item .avatar-placeholder{width:34px;height:34px;flex-basis:34px;font-size:17px}.conversation-item h3{margin:0}.chat-header-identity .sub{margin:0}
+
+.bible-quick-dialog{width:min(96vw,760px);height:min(92vh,900px);max-width:none;max-height:none;border:0;border-radius:18px;padding:10px;box-shadow:0 20px 70px #0f172a55}.bible-quick-dialog::backdrop{background:#0f172a99}.bible-quick-head{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 4px}.bible-quick-head .btn{padding:6px 12px;font-size:12px}.bible-quick-dialog iframe{width:100%;height:calc(100% - 44px);border:0;border-radius:12px}
