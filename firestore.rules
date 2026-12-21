@@ -10,7 +10,7 @@ service cloud.firestore {
   function pairId(a,b){ return a < b ? a + '__' + b : b + '__' + a; }
   function friendsWith(uid){ return signed() && exists(/databases/$(database)/documents/friendships/$(pairId(request.auth.uid,uid))); }
   match /publicProfiles/{uid} {
-   allow read: if signed() && (request.auth.uid == uid || resource.data.discoverable == true || friendsWith(uid));
+   allow read: if signed() && (request.auth.uid == uid || resource.data.discoverable == true || friendsWith(uid) || (hasUser() && resource.data.keys().hasAny(['churchId']) && resource.data.churchId == me().churchId));
    allow create: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.discoverable == false;
    allow update: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','displayNameLower','handle','churchId','discoverable','photoURL','updatedAt']);
    allow delete: if signed() && request.auth.uid == uid;
@@ -36,7 +36,10 @@ service cloud.firestore {
   match /socialPosts/{postId} {
    allow read: if signed() && (resource.data.visibility == 'public' || resource.data.uid == request.auth.uid || request.auth.uid in resource.data.audienceUids);
    allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.visibility in ['public','friends','private'] && request.resource.data.authorName is string;
-   allow update: if signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shareCount']) && request.resource.data.shareCount == resource.data.shareCount + 1;
+   allow update: if signed() && (
+    (resource.data.uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','visibility','hidden','updatedAt','photos','audienceUids'])) ||
+    (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shareCount']) && request.resource.data.shareCount == resource.data.shareCount + 1)
+   );
    allow delete: if signed() && resource.data.uid == request.auth.uid;
    match /reactions/{uid} {
     allow read: if signed() && (get(/databases/$(database)/documents/socialPosts/$(postId)).data.visibility == 'public' || get(/databases/$(database)/documents/socialPosts/$(postId)).data.uid == request.auth.uid || request.auth.uid in get(/databases/$(database)/documents/socialPosts/$(postId)).data.audienceUids);
