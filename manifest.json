@@ -1,7 +1,8 @@
 {
-  "name": "Lumina",
-  "short_name": "Lumina",
-  "start_url": "index.html",
+  "name": "LUMINA Comunidad",
+  "short_name": "LUMINA",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f5f7fa",
   "theme_color": "#2563EB",
