@@ -2,6 +2,11 @@ rules_version = '2';
 service firebase.storage {
  match /b/{bucket}/o {
   function signed(){ return request.auth != null; }
+  match /users/{uid}/profile/{fileName} {
+   allow read: if signed();
+   allow create, update: if signed() && request.auth.uid == uid && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+   allow delete: if signed() && request.auth.uid == uid;
+  }
   match /users/{uid}/social/{postId}/{fileName} {
    allow read: if signed();
    allow create, update: if signed() && request.auth.uid == uid && request.resource.size < 8 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
