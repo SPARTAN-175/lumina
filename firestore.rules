@@ -65,12 +65,13 @@ service cloud.firestore {
   match /conversations/{id} {
    allow read: if signed() && request.auth.uid in resource.data.members;
    allow create: if signed() && request.auth.uid in request.resource.data.members && request.resource.data.churchId == me().churchId;
-   allow update: if signed() && request.auth.uid in resource.data.members && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt']);
+   allow update: if signed() && request.auth.uid in resource.data.members && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','updatedAt','unreadCount']);
    allow delete: if signed() && request.auth.uid in resource.data.members;
    match /messages/{mid} {
     allow read: if signed() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.members;
     allow create: if signed() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.members && request.resource.data.uid == request.auth.uid;
-    allow update, delete: if false;
+    allow update: if signed() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.members && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy','deliveredBy']) && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy']) && request.resource.data.readBy is list && request.auth.uid in request.resource.data.readBy && (!resource.data.keys().hasAny(['readBy']) || request.resource.data.readBy.hasAll(resource.data.readBy)) && request.resource.data.readBy.size() <= (resource.data.keys().hasAny(['readBy']) ? resource.data.readBy.size()+1 : 1)) || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deliveredBy']) && request.resource.data.deliveredBy is list && request.auth.uid in request.resource.data.deliveredBy && (!resource.data.keys().hasAny(['deliveredBy']) || request.resource.data.deliveredBy.hasAll(resource.data.deliveredBy)) && request.resource.data.deliveredBy.size() <= (resource.data.keys().hasAny(['deliveredBy']) ? resource.data.deliveredBy.size()+1 : 1)) || (request.resource.data.diff(resource.data).affectedKeys().hasAll(['readBy','deliveredBy']) && request.resource.data.readBy is list && request.resource.data.deliveredBy is list && request.auth.uid in request.resource.data.readBy && request.auth.uid in request.resource.data.deliveredBy));
+    allow delete: if false;
     match /reacciones/{uid} {
      allow read: if signed() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.members;
      allow create, update: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.reaction in ['amen','edify','love','joy','fun','moved','strength','peace'] && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.members;
@@ -78,9 +79,10 @@ service cloud.firestore {
     }
    }
   }
+  match /users/{uid}/bibleNotes/{noteId} { allow read, create, update, delete: if signed() && request.auth.uid == uid; }
   match /notifications/{id} {
    allow read, update: if signed() && resource.data.uid == request.auth.uid;
-   allow create: if platformAdmin() || (signed() && request.resource.data.uid == request.auth.uid) || (signed() && request.resource.data.churchId != null && churchAdmin(request.resource.data.churchId));
+   allow create: if platformAdmin() || (signed() && request.resource.data.uid == request.auth.uid) || (signed() && request.resource.data.conversationId is string && request.auth.uid in get(/databases/$(database)/documents/conversations/$(request.resource.data.conversationId)).data.members && request.resource.data.uid in get(/databases/$(database)/documents/conversations/$(request.resource.data.conversationId)).data.members) || (signed() && request.resource.data.churchId != null && churchAdmin(request.resource.data.churchId));
    allow delete: if signed() && resource.data.uid == request.auth.uid;
   }
  }
