@@ -1,0 +1,14 @@
+LUMINA - índices compuestos de Firestore
+
+Este paquete agrega el archivo firestore.indexes.json. No reemplaza tus archivos HTML/JS ni modifica datos.
+
+OPCIÓN A (Firebase CLI):
+1. Copia firestore.indexes.json a la raíz de tu proyecto, junto a firebase.json.
+2. Desde esa carpeta ejecuta: firebase deploy --only firestore:indexes
+3. Espera a que los índices terminen de crearse (pueden tardar varios minutos).
+
+OPCIÓN B (sin CLI):
+Abre en la consola de Firebase el enlace 
+Repite para cada consulta que muestre el error.
+
+NOTA: Los índices en estado Building todavía no están listos. Espera a que aparezcan como Enabled y recarga LUMINA.
