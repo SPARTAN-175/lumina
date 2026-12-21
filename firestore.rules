@@ -47,7 +47,7 @@ service cloud.firestore {
      get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.churchId == me().churchId ||
      !get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.keys().hasAny(['churchId'])
     );
-    allow create, update: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.reaction in ['🙏','❤️','💪','🕊️'];
+    allow create, update: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.reaction in ['amen','edify','love','joy','fun','moved','strength','peace'];
     allow delete: if signed() && request.auth.uid == uid;
    }
   }
@@ -71,6 +71,11 @@ service cloud.firestore {
     allow read: if signed() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.members;
     allow create: if signed() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.members && request.resource.data.uid == request.auth.uid;
     allow update, delete: if false;
+    match /reacciones/{uid} {
+     allow read: if signed() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.members;
+     allow create, update: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.reaction in ['amen','edify','love','joy','fun','moved','strength','peace'] && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.members;
+     allow delete: if signed() && request.auth.uid == uid && request.auth.uid in get(/databases/$(database)/documents/conversations/$(id)).data.members;
+    }
    }
   }
   match /notifications/{id} {
