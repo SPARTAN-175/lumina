@@ -30,11 +30,37 @@ service cloud.firestore {
    allow create: if signed() && churchMember(request.resource.data.churchId) && (me().role in ['publisher','churchAdmin'] || platformAdmin()) && request.resource.data.createdBy == request.auth.uid;
    allow update, delete: if signed() && (resource.data.createdBy == request.auth.uid || churchAdmin(resource.data.churchId));
   }
+
+  match /peticiones_oracion/{id} {
+   allow read: if signed() && (
+    (resource.data.keys().hasAny(['churchId']) && churchMember(resource.data.churchId)) ||
+    !resource.data.keys().hasAny(['churchId'])
+   );
+   allow create: if hasUser() && request.resource.data.uid == request.auth.uid && request.resource.data.usuarioId == request.auth.uid && request.resource.data.churchId == me().churchId && request.resource.data.activa == true;
+   allow update: if signed() && (
+    (resource.data.uid == request.auth.uid || resource.data.usuarioId == request.auth.uid) &&
+    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activa']) && request.resource.data.activa == false
+   );
+   allow delete: if platformAdmin();
+   match /reacciones/{uid} {
+    allow read: if signed() && (
+     get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.churchId == me().churchId ||
+     !get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.keys().hasAny(['churchId'])
+    );
+    allow create, update: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.reaction in ['🙏','❤️','💪','🕊️'];
+    allow delete: if signed() && request.auth.uid == uid;
+   }
+  }
   match /comments/{id} {
    allow read: if signed() && churchMember(resource.data.churchId);
    allow create: if signed() && churchMember(request.resource.data.churchId) && request.resource.data.uid == request.auth.uid;
    allow update: if signed() && churchMember(resource.data.churchId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['amen','edifico']);
    allow delete: if signed() && (resource.data.uid == request.auth.uid || platformAdmin());
+   match /reacciones/{uid} {
+    allow read: if signed() && churchMember(get(/databases/$(database)/documents/comments/$(id)).data.churchId);
+    allow create, update: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && churchMember(get(/databases/$(database)/documents/comments/$(id)).data.churchId) && request.resource.data.reaction in ['amen','edify','love','joy','fun','moved','strength','peace'];
+    allow delete: if signed() && request.auth.uid == uid;
+   }
   }
   match /conversations/{id} {
    allow read: if signed() && request.auth.uid in resource.data.members;
