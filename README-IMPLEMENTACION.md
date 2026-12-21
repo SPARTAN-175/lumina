@@ -39,3 +39,19 @@ Desde la carpeta `functions`: `npm install`, luego despliega con Firebase CLI (`
 - Revisar reglas y pruebas de seguridad con cuentas de dos iglesias distintas antes de abrir el registro.
 - La cuenta administradora puede crearse después de otras cuentas: basta con cambiar su campo `role` a `admin` en Firebase Console.
 - Este paquete conserva las reacciones Amén y Edifica como contadores de comentarios; se recomienda posteriormente limitar reacciones duplicadas por UID con subcolección/transacción.
+
+
+## Despliegue de índices (necesario para que aparezcan las publicaciones)
+Este repositorio incluye ahora `firebase.json` y `.firebaserc`, que faltaban en el ZIP anterior. Desde la carpeta raíz del proyecto, con Firebase CLI instalado y sesión iniciada, ejecuta:
+
+```bash
+firebase deploy --only firestore:indexes
+```
+
+Espera a que los índices estén en estado **Enabled** en Firebase Console. El archivo `firestore.indexes.json` ya define los índices requeridos por las consultas de inicio, Escuela Dominical, comentarios y panel de publicaciones. Subir el JSON a GitHub por sí solo no crea los índices.
+
+Si también necesitas publicar las reglas, hazlo en una operación separada después de revisar `firestore.rules`:
+
+```bash
+firebase deploy --only firestore:rules
+```
