@@ -102,7 +102,7 @@ const LUMINA_REACTIONS=[
  {id:'moved',emoji:'😢',label:'Me conmueve',color:'#2563eb'},
  {id:'strength',emoji:'💪',label:'Fuerza',color:'#7c3aed'}
 ];
-function reactionPickerHTML(){return `<div class="lumina-reaction-picker" role="group" aria-label="Elige una reacción">${LUMINA_REACTIONS.map(r=>`<button type="button" class="lumina-reaction-option" data-pick-reaction="${r.id}" title="${r.label}"><span>${r.emoji}</span></button>`).join('')}</div>`}
+function reactionPickerHTML(actionsHTML=''){return `<div class="lumina-reaction-picker" role="group" aria-label="Elige una reacción">${LUMINA_REACTIONS.map(r=>`<button type="button" class="lumina-reaction-option" data-pick-reaction="${r.id}" title="${r.label}"><span>${r.emoji}</span></button>`).join('')}${actionsHTML}</div>`}
 function attachReactionBar(host,path,legacy={}){
  const ref=collection(db,...path,'reacciones');let stop=onSnapshot(ref,snap=>{
   const counts=Object.fromEntries(LUMINA_REACTIONS.map(r=>[r.id,0]));let mine='';
@@ -110,7 +110,7 @@ function attachReactionBar(host,path,legacy={}){
   if(legacy.amen)counts.amen+=Number(legacy.amen)||0;if(legacy.orando)counts.amen+=Number(legacy.orando)||0;
   const active=LUMINA_REACTIONS.filter(r=>counts[r.id]>0);
   const total=active.reduce((sum,r)=>sum+counts[r.id],0);
-  host.innerHTML=(total?`<div class="lumina-reaction-summary" aria-label="${total} reacciones"><span class="reaction-stack">${active.map((r,i)=>`<button type="button" class="reaction-stack-item ${mine===r.id?'mine':''}" data-toggle-reaction="${r.id}" title="${r.label}: ${counts[r.id]}" aria-label="${r.label}: ${counts[r.id]}" style="--reaction-index:${i}">${r.emoji}</button>`).join('')}</span><b class="reaction-total">${total}</b></div>`:'')+reactionPickerHTML()+(legacy.actionsHTML||'');
+  host.innerHTML=(total?`<div class="lumina-reaction-summary" aria-label="${total} reacciones"><span class="reaction-stack">${active.map((r,i)=>`<button type="button" class="reaction-stack-item ${mine===r.id?'mine':''}" data-toggle-reaction="${r.id}" title="${r.label}: ${counts[r.id]}" aria-label="${r.label}: ${counts[r.id]}" style="--reaction-index:${i}">${r.emoji}</button>`).join('')}</span><b class="reaction-total">${total}</b></div>`:'')+reactionPickerHTML(legacy.actionsHTML||'');
   const target=host.closest('.comment-body,.chat-bubble,.prayer-card,.social-post')||host;const picker=host.querySelector('.lumina-reaction-picker');let hold=null,opened=false,startX=0,startY=0,moved=false;
   const close=()=>{clearTimeout(hold);picker?.classList.remove('visible');opened=false};
   const open=()=>{if(moved)return;opened=true;picker?.classList.add('visible');if(typeof legacy.onLongPress==='function')legacy.onLongPress()};
