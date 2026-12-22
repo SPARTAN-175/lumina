@@ -156,3 +156,9 @@
 #lumina-global-nav.nav a.active{color:#2563eb!important;}
 #lumina-global-nav.nav svg{display:block!important;width:22px!important;height:22px!important;}
 body{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important;}
+
+/* Evitar el destello/cuadro azul al tocar controles en Android.
+   Se conserva un indicador visible para navegación con teclado. */
+html{-webkit-tap-highlight-color:transparent;}
+button,a,[role="button"],input[type="button"],input[type="submit"]{-webkit-tap-highlight-color:transparent;}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role="button"]:focus:not(:focus-visible){outline:none!important;box-shadow:none;}
