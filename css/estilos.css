@@ -191,3 +191,11 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role="button"]:foc
 .comment-row.comment-reply-ready .comment-body{box-shadow:0 5px 18px #2563eb25;border-color:#93c5fd}
 .comment-row.comment-reply-ready::before{content:'↪';position:absolute;left:8px;align-self:center;color:#2563eb;font-size:22px;font-weight:700;opacity:.9}
 .comment-row.mine.comment-reply-ready::before{left:auto;right:8px}
+
+/* Corrección de reacciones en burbujas propias y expansión de textos largos. */
+.comment-row.mine .comment-reactions .lumina-reaction-picker{left:auto;right:0}
+.comment-row:not(.mine) .comment-reactions .lumina-reaction-picker{left:0;right:auto}
+.comment-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-text.comment-text-collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;line-clamp:6;max-height:9em;overflow:hidden}
+.comment-text.comment-text-expanded{display:block;max-height:none;overflow:visible}
+.comment-expand{display:inline-flex;align-items:center;border:0;background:transparent;color:#2563eb;font-weight:700;font-size:13px;padding:3px 0;margin:0 0 3px;cursor:pointer}
