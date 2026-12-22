@@ -110,7 +110,7 @@ function attachReactionBar(host,path,legacy={}){
   if(legacy.amen)counts.amen+=Number(legacy.amen)||0;if(legacy.orando)counts.amen+=Number(legacy.orando)||0;
   const active=LUMINA_REACTIONS.filter(r=>counts[r.id]>0);
   const total=active.reduce((sum,r)=>sum+counts[r.id],0);
-  host.innerHTML=total?`<div class="lumina-reaction-summary" aria-label="${total} reacciones"><span class="reaction-stack">${active.map((r,i)=>`<button type="button" class="reaction-stack-item ${mine===r.id?'mine':''}" data-toggle-reaction="${r.id}" title="${r.label}: ${counts[r.id]}" aria-label="${r.label}: ${counts[r.id]}" style="--reaction-index:${i}">${r.emoji}</button>`).join('')}</span><b class="reaction-total">${total}</b></div>${reactionPickerHTML()}`:reactionPickerHTML();
+  host.innerHTML=(total?`<div class="lumina-reaction-summary" aria-label="${total} reacciones"><span class="reaction-stack">${active.map((r,i)=>`<button type="button" class="reaction-stack-item ${mine===r.id?'mine':''}" data-toggle-reaction="${r.id}" title="${r.label}: ${counts[r.id]}" aria-label="${r.label}: ${counts[r.id]}" style="--reaction-index:${i}">${r.emoji}</button>`).join('')}</span><b class="reaction-total">${total}</b></div>`:'')+reactionPickerHTML()+(legacy.actionsHTML||'');
   const target=host.closest('.comment-body,.chat-bubble,.prayer-card,.social-post')||host;const picker=host.querySelector('.lumina-reaction-picker');let hold=null,opened=false,startX=0,startY=0,moved=false;
   const close=()=>{clearTimeout(hold);picker?.classList.remove('visible');opened=false};
   const open=()=>{if(moved)return;opened=true;picker?.classList.add('visible');if(typeof legacy.onLongPress==='function')legacy.onLongPress()};
@@ -127,9 +127,9 @@ async function publicationPage(){
  const id=new URLSearchParams(location.search).get('id');if(!id)return;
  const ref=doc(db,'publications',id),info=$('publicationInfo'),comments=$('publicationComments');
  let publicationType='reflection',firstRender=true,scrollToLatest=true,knownIds=new Set();
- const nearBottom=()=>comments.scrollHeight-comments.scrollTop-comments.clientHeight<140;
- const goLatest=()=>{comments.scrollTop=comments.scrollHeight;scrollToLatest=true;$('latestCommentsBtn')?.classList.add('hidden')};
- comments.addEventListener('scroll',()=>{scrollToLatest=nearBottom();$('latestCommentsBtn')?.classList.toggle('hidden',scrollToLatest)});
+ const nearBottom=()=>document.documentElement.scrollHeight-window.scrollY-window.innerHeight<180;
+ const goLatest=()=>{window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});scrollToLatest=true;$('latestCommentsBtn')?.classList.add('hidden')};
+ window.addEventListener('scroll',()=>{scrollToLatest=nearBottom();$('latestCommentsBtn')?.classList.toggle('hidden',scrollToLatest)},{passive:true});
  $('latestCommentsBtn')?.addEventListener('click',goLatest);
  onSnapshot(ref,s=>{
   if(!s.exists())return;
@@ -159,15 +159,16 @@ async function publicationPage(){
      <p class="comment-text ${long?'comment-text-collapsed':''}" data-comment-text>${esc(x.text||'')}</p>
      ${long?'<button type="button" class="comment-expand" data-comment-expand>Ver más</button>':''}
      ${x.editedAt?'<small class="comment-edited">Mensaje editado</small>':''}
-     <div class="comment-actions-row">
-      <div class="comment-reactions" id="comment-reactions-${d.id}"></div>
-      ${mine?`<div class="comment-own-actions"><button type="button" class="comment-icon-action edit" data-edit-comment="${d.id}" aria-label="Editar mensaje" title="Editar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button><button type="button" class="comment-icon-action delete" data-delete-comment="${d.id}" aria-label="Eliminar mensaje" title="Eliminar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></div>`:''}
-     </div>
+     <div class="comment-reactions comment-reactions-with-actions" id="comment-reactions-${d.id}"></div>
     </div></article>`;
   }).join(''):'<p class="muted">Sé el primero en comentar.</p>';
-  docs.forEach(d=>{const host=$('comment-reactions-'+d.id);if(host)attachReactionBar(host,['comments',d.id],{...d.data()})});
-  comments.querySelectorAll('[data-edit-comment]').forEach(btn=>btn.onclick=async()=>{const d=docs.find(z=>z.id===btn.dataset.editComment);if(!d||d.data().uid!==currentUser.uid)return;const value=await luminaPrompt('Modifica el contenido de tu mensaje.',{value:d.data().text||'',placeholder:'Escribe tu mensaje…'});if(value===null)return;const text=value.trim();if(!text)return toast('El mensaje no puede quedar vacío.');try{await updateDoc(doc(db,'comments',d.id),{text,editedAt:serverTimestamp()});toast('Mensaje editado.')}catch(err){toast('No se pudo editar: '+err.message)}});
-  comments.querySelectorAll('[data-delete-comment]').forEach(btn=>btn.onclick=async()=>{const d=docs.find(z=>z.id===btn.dataset.deleteComment);if(!d||d.data().uid!==currentUser.uid)return;if(!await luminaConfirm('¿Eliminar este mensaje? Esta acción no se puede deshacer.',{title:'Eliminar mensaje',danger:true,confirmText:'Eliminar'}))return;try{await deleteDoc(doc(db,'comments',d.id));toast('Mensaje eliminado.')}catch(err){toast('No se pudo eliminar: '+err.message)}});
+  docs.forEach(d=>{const host=$('comment-reactions-'+d.id);if(host){const mine=d.data().uid===currentUser.uid;const actionsHTML=mine?`<span class="comment-inline-actions"><button type="button" class="comment-icon-action edit" data-edit-comment="${d.id}" aria-label="Editar mensaje" title="Editar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button><button type="button" class="comment-icon-action delete" data-delete-comment="${d.id}" aria-label="Eliminar mensaje" title="Eliminar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></span>`:'';attachReactionBar(host,['comments',d.id],{...d.data(),actionsHTML})}});
+  comments.onclick=async e=>{
+   const edit=e.target.closest('[data-edit-comment]');
+   const del=e.target.closest('[data-delete-comment]');
+   if(edit){const d=docs.find(z=>z.id===edit.dataset.editComment);if(!d||d.data().uid!==currentUser.uid)return;const value=await luminaPrompt('Modifica el contenido de tu mensaje.',{value:d.data().text||'',placeholder:'Escribe tu mensaje…'});if(value===null)return;const text=value.trim();if(!text)return toast('El mensaje no puede quedar vacío.');try{await updateDoc(doc(db,'comments',d.id),{text,editedAt:serverTimestamp()});toast('Mensaje editado.')}catch(err){toast('No se pudo editar: '+err.message)}return}
+   if(del){const d=docs.find(z=>z.id===del.dataset.deleteComment);if(!d||d.data().uid!==currentUser.uid)return;if(!await luminaConfirm('¿Eliminar este mensaje? Esta acción no se puede deshacer.',{title:'Eliminar mensaje',danger:true,confirmText:'Eliminar'}))return;try{await deleteDoc(doc(db,'comments',d.id));toast('Mensaje eliminado.')}catch(err){toast('No se pudo eliminar: '+err.message)}}
+  };
   comments.querySelectorAll('.comment-row').forEach(el=>{
    let sx=0,sy=0,dx=0,dragging=false;const bubble=el.querySelector('.comment-body');
    const reset=()=>{el.classList.remove('comment-dragging','comment-reply-ready');if(bubble)bubble.style.transform='';dx=0;dragging=false};

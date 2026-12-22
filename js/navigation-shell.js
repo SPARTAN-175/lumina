@@ -11,7 +11,7 @@
   ];
   function mount() {
     var body = document.body;
-    if (!body || body.dataset.page === 'auth') return;
+    if (!body || body.dataset.page === 'auth' || body.dataset.page === 'publication') return;
     var nav = document.getElementById('lumina-global-nav') || body.querySelector('nav.nav');
     if (!nav) {
       nav = document.createElement('nav');
