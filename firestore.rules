@@ -99,7 +99,7 @@ service cloud.firestore {
   match /comments/{id} {
    allow read: if signed() && churchMember(resource.data.churchId);
    allow create: if signed() && churchMember(request.resource.data.churchId) && request.resource.data.uid == request.auth.uid;
-   allow update: if signed() && churchMember(resource.data.churchId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['amen','edifico']);
+   allow update: if signed() && churchMember(resource.data.churchId) && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['amen','edifico'])) || (resource.data.uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','editedAt']) && request.resource.data.text is string && request.resource.data.text.size() > 0));
    allow delete: if signed() && (resource.data.uid == request.auth.uid || platformAdmin());
    match /reacciones/{uid} {
     allow read: if signed() && churchMember(get(/databases/$(database)/documents/comments/$(id)).data.churchId);
