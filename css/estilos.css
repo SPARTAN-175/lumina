@@ -635,3 +635,42 @@ body[data-page="publication"] .publication-conversation #publicationComments{
   background-size:100% auto;
   border-radius:18px;
 }
+
+
+/* LUMINA · Fondo fijo y panel continuo hasta el compositor */
+body[data-page="publication"] .publication-conversation{
+  position:relative;
+  box-sizing:border-box;
+  width:100%;
+  min-height:calc(100dvh - 64px - 250px);
+  padding-bottom:calc(112px + env(safe-area-inset-bottom));
+  background-color:#eaf2ff;
+  background-image:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),url('../assets/fondo-chat-cristiano.png');
+  background-repeat:repeat;
+  background-position:center top;
+  background-size: min(100%, 520px) auto;
+  background-attachment:fixed;
+  border-radius:0;
+}
+body[data-page="publication"] .publication-conversation #publicationComments{
+  background:transparent!important;
+  background-image:none!important;
+  border-radius:0;
+  min-height:calc(100dvh - 64px - 250px - 115px);
+  padding-bottom:24px;
+}
+body[data-page="publication"] .publication-conversation .row.between{
+  position:relative;
+  z-index:1;
+}
+@media(max-width:600px){
+  body[data-page="publication"] .publication-conversation{
+    min-height:calc(100dvh - 64px - 250px);
+    padding-bottom:calc(120px + env(safe-area-inset-bottom));
+    background-size:100% auto;
+    background-attachment:fixed;
+  }
+  body[data-page="publication"] .publication-conversation #publicationComments{
+    min-height:calc(100dvh - 64px - 250px - 120px);
+  }
+}
