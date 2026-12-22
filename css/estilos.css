@@ -137,12 +137,22 @@
 .avatar-placeholder img,.profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .conversation-item .avatar-placeholder{width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:#e2e8f0}
 
-/* Navegación global consistente y visible */
-.nav.lumina-global-nav{display:flex!important;visibility:visible!important;opacity:1!important;min-height:58px;align-items:center;}
-.nav.lumina-global-nav a{flex:1;min-width:0;max-width:125px;text-align:center;color:#64748b;font-size:10px;font-weight:700;padding:5px 2px;display:grid;justify-items:center;gap:2px;}
-.nav.lumina-global-nav a.active{color:var(--blue);}
-.nav.lumina-global-nav svg{width:21px;height:21px;}
-body{padding-bottom:calc(82px + env(safe-area-inset-bottom));}
-/* Evita selección accidental; los controles editables conservan selección normal. */
-body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
-input,textarea,select,[contenteditable="true"],input *,textarea *{ -webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default;}
+/* Recuperación de navegación global: independiente de Firebase */
+#lumina-global-nav.nav{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  z-index:99999!important;background:#fff!important;
+  box-shadow:0 -4px 18px rgba(15,23,42,.10)!important;
+  justify-content:space-around!important;align-items:center!important;
+  min-height:62px!important;padding:7px 4px max(7px,env(safe-area-inset-bottom))!important;
+}
+#lumina-global-nav.nav a{
+  flex:1 1 0!important;min-width:0!important;max-width:125px!important;
+  display:grid!important;justify-items:center!important;align-content:center!important;
+  gap:3px!important;text-align:center!important;color:#64748b!important;
+  font-size:10px!important;font-weight:700!important;text-decoration:none!important;
+  padding:4px 1px!important;
+}
+#lumina-global-nav.nav a.active{color:#2563eb!important;}
+#lumina-global-nav.nav svg{display:block!important;width:22px!important;height:22px!important;}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important;}
