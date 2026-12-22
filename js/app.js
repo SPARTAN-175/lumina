@@ -108,7 +108,7 @@ function attachReactionBar(host,path,legacy={}){
   host.innerHTML=total?`<div class="lumina-reaction-summary" aria-label="${total} reacciones"><span class="reaction-stack">${active.map((r,i)=>`<button type="button" class="reaction-stack-item ${mine===r.id?'mine':''}" data-toggle-reaction="${r.id}" title="${r.label}: ${counts[r.id]}" aria-label="${r.label}: ${counts[r.id]}" style="--reaction-index:${i}">${r.emoji}</button>`).join('')}</span><b class="reaction-total">${total}</b></div>${reactionPickerHTML()}`:reactionPickerHTML();
   const target=host.closest('.comment-body,.chat-bubble,.prayer-card,.social-post')||host;const picker=host.querySelector('.lumina-reaction-picker');let hold=null,opened=false,startX=0,startY=0,moved=false;
   const close=()=>{clearTimeout(hold);picker?.classList.remove('visible');opened=false};
-  const open=()=>{if(moved)return;opened=true;picker?.classList.add('visible')};
+  const open=()=>{if(moved)return;opened=true;picker?.classList.add('visible');if(typeof legacy.onLongPress==='function')legacy.onLongPress()};
   target.onpointerdown=e=>{if(e.target.closest('button,input,textarea,a'))return;startX=e.clientX;startY=e.clientY;moved=false;clearTimeout(hold);hold=setTimeout(open,480)};
   target.onpointermove=e=>{if(Math.abs(e.clientX-startX)>10||Math.abs(e.clientY-startY)>10){moved=true;clearTimeout(hold)}};
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>target.addEventListener(ev,()=>clearTimeout(hold)));
@@ -118,7 +118,73 @@ function attachReactionBar(host,path,legacy={}){
 }
 async function saveReaction(path,reaction){const ref=doc(db,...path,'reacciones',currentUser.uid);try{const s=await getDoc(ref);if(s.exists()&&s.data().reaction===reaction)await deleteDoc(ref);else await setDoc(ref,{uid:currentUser.uid,reaction,createdAt:serverTimestamp(),updatedAt:serverTimestamp()})}catch(err){console.error(err);toast('No se pudo guardar tu reacción: '+err.message)}}
 
-async function publicationPage(){const id=new URLSearchParams(location.search).get('id');if(!id)return;const ref=doc(db,'publications',id);onSnapshot(ref,s=>{if(!s.exists())return;const x=s.data();$('detailType').textContent=x.type==='class'?'Escuela Dominical':'Reflexión';$('detailTitle').textContent=x.title||'';$('detailVerse').textContent=x.verse||'';$('detailVerseText').textContent=x.verseText||'';$('detailBody').textContent=x.body||'';$('detailQuestion').textContent=x.question||'';$('detailQuestion').classList.toggle('hidden',!x.question);$('detailActivity').textContent=x.activity||'';$('detailActivity').classList.toggle('hidden',!x.activity);$('detailMeta').textContent=`${x.authorName||''} · ${ts(x.publishedAt)}`});const q0=query(collection(db,'comments'),where('churchId','==',churchId()),where('publicationId','==',id),orderBy('createdAt','asc'));onSnapshot(q0,s=>{const docs=s.docs;$('publicationComments').innerHTML=docs.length?docs.map(d=>{const x=d.data(),mine=x.uid===currentUser.uid;return `<article class="comment-row ${mine?'mine':''}" data-comment="${d.id}"><div class="comment-body"><div class="comment-heading"><strong>${esc(x.authorName||'Miembro')}</strong><time>${ts(x.createdAt)}</time></div>${x.replyToText?`<button class="reply-preview" data-jump="${esc(x.replyTo||'')}">Respondiendo a: ${esc(x.replyToText)}</button>`:''}<p class="comment-text ${String(x.text||'').length>260?'comment-text-collapsed':''}" data-comment-text>${esc(x.text)}</p>${String(x.text||'').length>260?'<button type="button" class="comment-expand" data-comment-expand>Ver más</button>':''}<div class="comment-reactions" id="comment-reactions-${d.id}"></div></div></article>`}).join(''):'<p class="muted">Sé el primero en comentar.</p>';docs.forEach(d=>{const host=$('comment-reactions-'+d.id);if(host)attachReactionBar(host,['comments',d.id],d.data())});document.querySelectorAll('.comment-row').forEach(el=>{let sx=0,sy=0,dx=0,dragging=false,eligible=false;const bubble=el.querySelector('.comment-body');const reset=()=>{el.classList.remove('comment-dragging','comment-reply-ready');if(bubble)bubble.style.transform='';dx=0;dragging=false};el.onpointerdown=e=>{if(e.target.closest('button,input,textarea,a'))return;sx=e.clientX;sy=e.clientY;dx=0;dragging=true;eligible=false};el.onpointermove=e=>{if(!dragging)return;const mx=e.clientX-sx,my=e.clientY-sy;if(Math.abs(my)>Math.abs(mx)+8){dragging=false;return}if(Math.abs(mx)<5)return;eligible=true;const mine=el.classList.contains('mine'),allowed=mine?mx<0:mx>0;if(!allowed)return;dx=Math.max(-92,Math.min(92,mx));el.classList.add('comment-dragging');if(bubble)bubble.style.transform=`translateX(${dx}px)`;el.classList.toggle('comment-reply-ready',Math.abs(dx)>48)};const finish=()=>{if(!dragging)return;const mine=el.classList.contains('mine'),trigger= Math.abs(dx)>=70&&(mine?dx<0:dx>0);if(trigger){const d=docs.find(z=>z.id===el.dataset.comment);if(d){$('commentText').dataset.replyTo=d.id;$('commentText').dataset.replyName=d.data().authorName||'Miembro';$('commentText').dataset.replyText=(d.data().text||'').slice(0,160);$('commentText').placeholder='Respondiendo a '+$('commentText').dataset.replyName+'…';$('commentReplyPreview').innerHTML='<b>'+esc($('commentText').dataset.replyName)+'</b><span>'+esc($('commentText').dataset.replyText)+'</span><button type="button" id="cancelCommentReply">×</button>';$('commentReplyPreview').classList.remove('hidden');$('cancelCommentReply').onclick=()=>{$('commentReplyPreview').classList.add('hidden');delete $('commentText').dataset.replyTo};$('commentText').focus()}}reset()};el.onpointerup=finish;el.onpointercancel=reset;el.onpointerleave=e=>{if(e.buttons===0)finish()}});document.querySelectorAll('[data-comment-expand]').forEach(b=>b.onclick=()=>{const text=b.closest('.comment-body')?.querySelector('[data-comment-text]');if(!text)return;const expanded=text.classList.toggle('comment-text-expanded');text.classList.toggle('comment-text-collapsed',!expanded);b.textContent=expanded?'Ver menos':'Ver más'});document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>document.querySelector(`[data-comment="${b.dataset.jump}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}))},e=>{console.error('Error al cargar comentarios:',e);$('publicationComments').innerHTML='<p class="muted">No se pudieron cargar los comentarios. Pulsa para reintentar o revisa los índices de Firestore.</p>'});$('commentForm').onsubmit=async e=>{e.preventDefault();const input=$('commentText'),text=input.value.trim();if(!text)return;try{const payload={publicationId:id,churchId:churchId(),uid:currentUser.uid,authorName:userData.displayName,text,createdAt:serverTimestamp()};if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToText=input.dataset.replyText||input.dataset.replyName||'Miembro'}await addDoc(collection(db,'comments'),payload);input.value='';delete input.dataset.replyTo;delete input.dataset.replyName;delete input.dataset.replyText;$('commentReplyPreview')?.classList.add('hidden');input.placeholder='Escribe tu comentario…';toast('Comentario publicado.')}catch(err){console.error(err);toast('No se pudo publicar el comentario: '+err.message)}}}
+async function publicationPage(){
+ const id=new URLSearchParams(location.search).get('id');if(!id)return;
+ const ref=doc(db,'publications',id),info=$('publicationInfo'),comments=$('publicationComments');
+ let publicationType='reflection',firstRender=true,scrollToLatest=true,knownIds=new Set();
+ const nearBottom=()=>comments.scrollHeight-comments.scrollTop-comments.clientHeight<140;
+ const goLatest=()=>{comments.scrollTop=comments.scrollHeight;scrollToLatest=true;$('latestCommentsBtn')?.classList.add('hidden')};
+ comments.addEventListener('scroll',()=>{scrollToLatest=nearBottom();$('latestCommentsBtn')?.classList.toggle('hidden',scrollToLatest)});
+ $('latestCommentsBtn')?.addEventListener('click',goLatest);
+ onSnapshot(ref,s=>{
+  if(!s.exists())return;
+  const x=s.data();publicationType=x.type||'reflection';
+  $('detailType').textContent=publicationType==='class'?'Escuela Dominical':'Reflexión diaria';
+  $('detailTitle').textContent=x.title||'';
+  $('detailVerse').textContent=x.verse||'';
+  $('detailVerseText').textContent=x.verseText||'';
+  $('detailBody').textContent=x.body||'';
+  $('detailQuestion').textContent=x.question||'';
+  $('detailQuestion').classList.toggle('hidden',!x.question);
+  $('detailActivity').textContent=x.activity||'';
+  $('detailActivity').classList.toggle('hidden',!x.activity);
+  $('detailMeta').textContent=`${x.authorName||''} · ${ts(x.publishedAt)}`;
+  const summary=$('publicationInfoSummary');
+  if(summary)summary.textContent=publicationType==='class'?'Ver tema, explicación, preguntas y actividades':'Ver contenido de la reflexión';
+ });
+ const q0=query(collection(db,'comments'),where('churchId','==',churchId()),where('publicationId','==',id),orderBy('createdAt','asc'));
+ onSnapshot(q0,snap=>{
+  const docs=snap.docs,wasNear=nearBottom(),newIds=docs.map(d=>d.id);
+  comments.innerHTML=docs.length?docs.map(d=>{
+   const x=d.data(),mine=x.uid===currentUser.uid,long=String(x.text||'').length>260;
+   return `<article class="comment-row ${mine?'mine':''}" data-comment="${d.id}">
+    <div class="comment-body">
+     <div class="comment-heading"><strong>${esc(x.authorName||'Miembro')}</strong><time>${ts(x.createdAt)}</time></div>
+     ${x.replyToText?`<button type="button" class="reply-preview" data-jump="${esc(x.replyTo||'')}">Respondiendo a: ${esc(x.replyToText)}</button>`:''}
+     <p class="comment-text ${long?'comment-text-collapsed':''}" data-comment-text>${esc(x.text||'')}</p>
+     ${long?'<button type="button" class="comment-expand" data-comment-expand>Ver más</button>':''}
+     ${x.editedAt?'<small class="comment-edited">Mensaje editado</small>':''}
+     <div class="comment-reactions" id="comment-reactions-${d.id}"></div>
+     ${mine?`<div class="comment-own-actions"><button type="button" data-comment-menu="${d.id}" aria-label="Opciones del mensaje" title="Editar o eliminar">⋯</button><div class="comment-action-menu hidden" id="comment-menu-${d.id}"><button type="button" data-edit-comment="${d.id}">Editar mensaje</button><button type="button" class="danger-text" data-delete-comment="${d.id}">Eliminar mensaje</button></div></div>`:''}
+    </div></article>`;
+  }).join(''):'<p class="muted">Sé el primero en comentar.</p>';
+  docs.forEach(d=>{const host=$('comment-reactions-'+d.id);if(host)attachReactionBar(host,['comments',d.id],{...d.data(),onLongPress:()=>{if(d.data().uid===currentUser.uid)$('comment-menu-'+d.id)?.classList.remove('hidden')}})});
+  comments.querySelectorAll('[data-comment-menu]').forEach(btn=>btn.onclick=()=>{const menu=$('comment-menu-'+btn.dataset.commentMenu);comments.querySelectorAll('.comment-action-menu').forEach(m=>{if(m!==menu)m.classList.add('hidden')});menu?.classList.toggle('hidden')});
+  comments.querySelectorAll('[data-edit-comment]').forEach(btn=>btn.onclick=()=>{const d=docs.find(z=>z.id===btn.dataset.editComment);if(!d||d.data().uid!==currentUser.uid)return;const value=prompt('Edita tu mensaje:',d.data().text||'');if(value===null)return;const text=value.trim();if(!text)return toast('El mensaje no puede quedar vacío.');updateDoc(doc(db,'comments',d.id),{text,editedAt:serverTimestamp()}).then(()=>toast('Mensaje editado.')).catch(err=>toast('No se pudo editar: '+err.message))});
+  comments.querySelectorAll('[data-delete-comment]').forEach(btn=>btn.onclick=async()=>{const d=docs.find(z=>z.id===btn.dataset.deleteComment);if(!d||d.data().uid!==currentUser.uid)return;if(!confirm('¿Eliminar este mensaje? Esta acción no se puede deshacer.'))return;try{await deleteDoc(doc(db,'comments',d.id));toast('Mensaje eliminado.')}catch(err){toast('No se pudo eliminar: '+err.message)}});
+  comments.querySelectorAll('.comment-row').forEach(el=>{
+   let sx=0,sy=0,dx=0,dragging=false;const bubble=el.querySelector('.comment-body');
+   const reset=()=>{el.classList.remove('comment-dragging','comment-reply-ready');if(bubble)bubble.style.transform='';dx=0;dragging=false};
+   el.onpointerdown=e=>{if(e.target.closest('button,input,textarea,a'))return;sx=e.clientX;sy=e.clientY;dx=0;dragging=true};
+   el.onpointermove=e=>{if(!dragging)return;const mx=e.clientX-sx,my=e.clientY-sy;if(Math.abs(my)>Math.abs(mx)+8){dragging=false;return}if(Math.abs(mx)<5)return;const mine=el.classList.contains('mine'),allowed=mine?mx<0:mx>0;if(!allowed)return;dx=Math.max(-92,Math.min(92,mx));el.classList.add('comment-dragging');if(bubble)bubble.style.transform=`translateX(${dx}px)`;el.classList.toggle('comment-reply-ready',Math.abs(dx)>48)};
+   el.onpointerup=()=>{if(!dragging)return;const mine=el.classList.contains('mine'),trigger=Math.abs(dx)>=70&&(mine?dx<0:dx>0);if(trigger){const d=docs.find(z=>z.id===el.dataset.comment);if(d){const input=$('commentText');input.dataset.replyTo=d.id;input.dataset.replyName=d.data().authorName||'Miembro';input.dataset.replyText=(d.data().text||'').slice(0,160);input.placeholder='Respondiendo a '+input.dataset.replyName+'…';$('commentReplyPreview').innerHTML=`<b>${esc(input.dataset.replyName)}</b><span>${esc(input.dataset.replyText)}</span><button type="button" id="cancelCommentReply">×</button>`;$('commentReplyPreview').classList.remove('hidden');$('cancelCommentReply').onclick=()=>{clearCommentReply()};input.focus()}}reset()};
+   el.onpointercancel=reset;
+  });
+  comments.querySelectorAll('[data-comment-expand]').forEach(btn=>btn.onclick=()=>{const text=btn.closest('.comment-body')?.querySelector('[data-comment-text]');if(!text)return;const expanded=text.classList.toggle('comment-text-expanded');text.classList.toggle('comment-text-collapsed',!expanded);btn.textContent=expanded?'Ver menos':'Ver más'});
+  comments.querySelectorAll('[data-jump]').forEach(btn=>btn.onclick=()=>comments.querySelector(`[data-comment="${btn.dataset.jump}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}));
+  const added=newIds.some(messageId=>!knownIds.has(messageId));knownIds=new Set(newIds);
+  if(firstRender|| (added&&wasNear))goLatest();else if(!wasNear)$('latestCommentsBtn')?.classList.remove('hidden');
+  firstRender=false;
+ },err=>{console.error('Error al cargar comentarios:',err);comments.innerHTML='<p class="muted">No se pudieron cargar los comentarios. Revisa la conexión e inténtalo de nuevo.</p>'});
+ function clearCommentReply(){const input=$('commentText');delete input.dataset.replyTo;delete input.dataset.replyName;delete input.dataset.replyText;input.placeholder='Escribe tu comentario…';$('commentReplyPreview')?.classList.add('hidden')}
+ $('commentForm').onsubmit=async e=>{
+  e.preventDefault();const input=$('commentText'),text=input.value.trim();if(!text)return;
+  try{const payload={publicationId:id,churchId:churchId(),uid:currentUser.uid,authorName:userData.displayName,text,createdAt:serverTimestamp()};
+   if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToText=input.dataset.replyText||input.dataset.replyName||'Miembro'}
+   await addDoc(collection(db,'comments'),payload);input.value='';clearCommentReply();goLatest();
+  }catch(err){console.error(err);toast('No se pudo publicar el comentario: '+err.message)}
+ };
+}
 async function helpPage(){if(!churchId())return $('counselorList').innerHTML='<div class="empty">Únete a una iglesia para contactar a sus consejeros.</div>';const s=await getDocs(query(collection(db,'users'),where('churchId','==',churchId())));const people=s.docs.filter(d=>['counselor','churchAdmin'].includes(d.data().role)||d.data().approvedRoles?.includes('counselor'));$('counselorList').innerHTML=people.length?people.map(d=>`<div class="list-item"><div class="row between"><div><h3>${esc(d.data().displayName||'Consejero')}</h3><p>Consejero autorizado</p></div><button class="btn" data-contact="${d.id}">Contactar</button></div></div>`).join(''):'<div class="empty">Aún no hay consejeros registrados para esta iglesia.</div>'; $('counselorList').querySelectorAll('[data-contact]').forEach(b=>b.onclick=()=>openConversation(b.dataset.contact,'help'));$('generalHelpBtn').onclick=async()=>{const admin=people.find(d=>d.data().role==='churchAdmin');if(admin)openConversation(admin.id,'help');else toast('La iglesia aún no tiene un responsable de ayuda habilitado.')}}
 function pairKey(a,b){return [a,b].sort().join('__')}
 async function areFriends(uid){const s=await getDoc(doc(db,'friendships',pairKey(currentUser.uid,uid)));return s.exists()}
