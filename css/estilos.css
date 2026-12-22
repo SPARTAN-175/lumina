@@ -228,3 +228,25 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role="button"]:foc
 .lumina-dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:3px}
 .comment-action-menu{top:100%;bottom:auto;right:0;min-width:155px;z-index:75}
 .verse-action-menu>.verse-share-conversation{background:#2563eb;color:#fff;font-weight:700}
+
+
+/* LUMINA: menú de acciones de comentarios en flujo, sin superposición */
+.publication-conversation .comment-own-actions{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  position:relative;
+}
+.publication-conversation .comment-own-actions .comment-action-menu{
+  position:static;
+  inset:auto;
+  display:flex;
+  flex-direction:column;
+  align-self:flex-end;
+  margin:5px 0 0;
+  z-index:2;
+  max-width:min(100%,220px);
+}
+.publication-conversation .comment-own-actions .comment-action-menu.hidden{
+  display:none!important;
+}
