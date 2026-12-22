@@ -674,3 +674,47 @@ body[data-page="publication"] .publication-conversation .row.between{
     min-height:calc(100dvh - 64px - 250px - 120px);
   }
 }
+
+
+/* LUMINA · Botón Biblia junto al tema y panel hasta el compositor */
+body[data-page="publication"] .publication-topic-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+body[data-page="publication"] .publication-topic-heading .page-title{
+  flex:1 1 220px;
+  min-width:0;
+  margin:0;
+}
+body[data-page="publication"] .publication-topic-heading .bible-open-btn{
+  flex:0 0 auto;
+  white-space:nowrap;
+  margin:0;
+}
+body[data-page="publication"] .publication-conversation{
+  box-sizing:border-box;
+  min-height:calc(100dvh - 64px - 120px)!important;
+  padding-bottom:calc(130px + env(safe-area-inset-bottom))!important;
+  margin-bottom:0!important;
+}
+body[data-page="publication"] .publication-layout{
+  padding-bottom:0!important;
+}
+@media(max-width:600px){
+  body[data-page="publication"] .publication-topic-heading{
+    align-items:flex-start;
+    gap:10px;
+  }
+  body[data-page="publication"] .publication-topic-heading .bible-open-btn{
+    min-height:38px;
+    padding:8px 12px;
+    font-size:13px;
+  }
+  body[data-page="publication"] .publication-conversation{
+    min-height:calc(100dvh - 64px - 110px)!important;
+    padding-bottom:calc(145px + env(safe-area-inset-bottom))!important;
+  }
+}
