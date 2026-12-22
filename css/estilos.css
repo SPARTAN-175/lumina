@@ -199,3 +199,21 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role="button"]:foc
 .comment-text.comment-text-collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;line-clamp:6;max-height:9em;overflow:hidden}
 .comment-text.comment-text-expanded{display:block;max-height:none;overflow:visible}
 .comment-expand{display:inline-flex;align-items:center;border:0;background:transparent;color:#2563eb;font-weight:700;font-size:13px;padding:3px 0;margin:0 0 3px;cursor:pointer}
+
+
+/* Conversaciones de estudios y reflexiones: panel compacto y scroll propio. */
+.publication-info{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.publication-info>summary{cursor:pointer;list-style:none;color:#2563eb;font-size:13px;font-weight:700;padding:7px 0}
+.publication-info>summary::-webkit-details-marker{display:none}
+.publication-info>summary::before{content:"＋";display:inline-block;margin-right:7px}
+.publication-info[open]>summary::before{content:"−"}
+.publication-info-content{padding-top:5px}
+.publication-conversation #publicationComments{display:flex;flex-direction:column;max-height:min(58vh,620px);min-height:180px;overflow-y:auto;overscroll-behavior:contain;padding:8px 3px;scroll-behavior:smooth}
+.comment-edited{display:block;margin-top:3px;color:#64748b;font-size:10px;font-style:italic}
+.comment-own-actions{position:relative;display:flex;justify-content:flex-end;margin-top:3px}
+.comment-own-actions>[data-comment-menu]{border:0;background:transparent;color:#64748b;font-size:21px;line-height:22px;padding:0 5px;border-radius:8px}
+.comment-action-menu{position:absolute;right:0;bottom:25px;z-index:70;display:flex;flex-direction:column;min-width:145px;padding:5px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 24px #0f172a22}
+.comment-action-menu button{border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:8px;font-size:12px;color:#1e293b}
+.comment-action-menu button:active{background:#eff6ff}
+.comment-action-menu .danger-text{color:#b91c1c}
+@media(max-width:600px){.publication-conversation #publicationComments{max-height:55vh;min-height:160px}.publication-info-content{font-size:14px}}
