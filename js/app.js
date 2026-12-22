@@ -1,4 +1,3 @@
-import './navigation-shell.js';
 import {auth,db,storage} from './firebase.js';
 import {ref as storageRef,uploadBytes,getDownloadURL} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 import {onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -21,47 +20,7 @@ function authError(e){const map={'auth/email-already-in-use':'Ese correo ya tien
 async function initPage(){navActive();switch(page){case'home':await homePage();break;case'churches':await churchesPage();break;case'profile':profilePage();break;case'admin':await adminPage();break;case'publish':await publishPage();break;case'school':await schoolPage();break;case'publication':await publicationPage();break;case'help':await helpPage();break;case'prayer':await prayerPage();break;case'chats':await chatsPage();break;case'chat':await chatPage();break;case'notifications':await notificationsPage();}bindBibleQuickAccess();}
 function bindBibleQuickAccess(){document.querySelectorAll('[data-open-bible]').forEach(btn=>btn.onclick=e=>{e.preventDefault();let dlg=document.getElementById('luminaBibleDialog');if(!dlg){dlg=document.createElement('dialog');dlg.id='luminaBibleDialog';dlg.className='bible-quick-dialog';dlg.innerHTML='<div class="bible-quick-head"><strong>Biblia LUMINA</strong><button type="button" class="btn secondary" data-close-quick-bible>Cerrar</button></div><iframe title="Biblia LUMINA" src="biblia.html?embed=1"></iframe>';document.body.append(dlg);dlg.querySelector('[data-close-quick-bible]').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()})}dlg.showModal()})}
 async function getChurch(){if(!churchId())return null;const s=await getDoc(doc(db,'churches',churchId()));return s.exists()?{id:s.id,...s.data()}:null}
-async function homePage(){
- const verse=$('reflectionVerse'), body=$('reflectionText'), label=$('churchLabel'), classes=$('homeClasses');
- try{
-  const church=await getChurch();
-  label.textContent=church?church.name:'Únete a una iglesia para ver su contenido';
-  if(!church){
-   verse.textContent='Tu comunidad comienza aquí';
-   body.textContent='Explora el directorio y únete a tu iglesia.';
-   classes.innerHTML='<div class="empty">Únete a una iglesia para consultar sus clases.</div>';
-   return;
-  }
-  const reflectionQuery=query(collection(db,'publications'),where('churchId','==',churchId()),where('type','==','reflection'),where('status','==','published'),orderBy('publishedAt','desc'),limit(1));
-  onSnapshot(reflectionQuery,s=>{
-   if(s.empty){verse.textContent='Aún no hay reflexión publicada';body.textContent='Cuando tu iglesia comparta una reflexión, aparecerá aquí.';return;}
-   const d=s.docs[0],x=d.data();
-   verse.textContent=x.verse||x.title||'Reflexión del día';
-   body.textContent=x.body||'';
-   $('reflectionQuestion').textContent=x.question||'';
-   $('reflectionQuestion').classList.toggle('hidden',!x.question);
-   $('reflectionAuthor').textContent=x.authorName||'';
-   $('reflectionComments').href='publicacion.html?id='+d.id;
-  },e=>{
-   console.error('No se pudo cargar la reflexión:',e);
-   verse.textContent='No se pudo cargar la reflexión';
-   body.textContent=e.code==='permission-denied'?'Tu cuenta no tiene permiso para consultar esta publicación.':'Revisa tu conexión e inténtalo de nuevo.';
-  });
-  const classesQuery=query(collection(db,'publications'),where('churchId','==',churchId()),where('type','==','class'),where('status','==','published'),orderBy('publishedAt','desc'),limit(3));
-  onSnapshot(classesQuery,s=>{
-   classes.innerHTML=s.empty?'<div class="empty">Todavía no hay clases publicadas.</div>':s.docs.map(d=>`<a class="list-item" href="publicacion.html?id=${d.id}"><h3>${esc(d.data().title||'Clase')}</h3><p>${esc(d.data().verse||'Clase de Escuela Dominical')}</p></a>`).join('');
-  },e=>{
-   console.error('No se pudieron cargar las clases:',e);
-   classes.innerHTML=`<div class="empty">No se pudieron cargar las clases. ${esc(e.code||e.message||'Revisa conexión, permisos e índices de Firestore.')}</div>`;
-  });
- }catch(e){
-  console.error('Error al inicializar Inicio:',e);
-  label.textContent='No se pudo cargar tu iglesia';
-  verse.textContent='No se pudo cargar la reflexión';
-  body.textContent=e.code==='permission-denied'?'Firebase rechazó la lectura de tu iglesia o perfil.':'Revisa tu conexión e inténtalo de nuevo.';
-  classes.innerHTML=`<div class="empty">No se pudo cargar Inicio. ${esc(e.code||e.message||'Error de conexión')}</div>`;
- }
-}
+async function homePage(){const church=await getChurch();$('churchLabel').textContent=church?church.name:'Únete a una iglesia para ver su contenido';if(!church){$('reflectionVerse').textContent='Tu comunidad comienza aquí';$('reflectionText').textContent='Explora el directorio y únete a tu iglesia.';return}const q=query(collection(db,'publications'),where('churchId','==',churchId()),where('type','==','reflection'),where('status','==','published'),orderBy('publishedAt','desc'),limit(1));onSnapshot(q,s=>{if(s.empty){$('reflectionVerse').textContent='Aún no hay reflexión publicada';$('reflectionText').textContent='Cuando tu iglesia comparta una reflexión, aparecerá aquí.';return}const d=s.docs[0];const x=d.data();$('reflectionVerse').textContent=x.verse||x.title;$('reflectionText').textContent=x.body||'';$('reflectionQuestion').textContent=x.question||'';$('reflectionQuestion').classList.toggle('hidden',!x.question);$('reflectionAuthor').textContent=x.authorName||'';$('reflectionComments').href='publicacion.html?id='+d.id});const cq=query(collection(db,'publications'),where('churchId','==',churchId()),where('type','==','class'),where('status','==','published'),orderBy('publishedAt','desc'),limit(3));onSnapshot(cq,s=>{$('homeClasses').innerHTML=s.empty?'<div class="empty">Todavía no hay clases publicadas.</div>':s.docs.map(d=>`<a class="list-item" href="publicacion.html?id=${d.id}"><h3>${esc(d.data().title)}</h3><p>${esc(d.data().verse||'Clase de Escuela Dominical')}</p></a>`).join('')})}
 async function churchesPage(){const list=$('churchList');let all=[];const snap=await getDocs(query(collection(db,'churches'),where('status','==','active')));all=snap.docs.map(d=>({id:d.id,...d.data()}));function draw(term=''){const filtered=all.filter(c=>(c.name+' '+(c.city||'')).toLowerCase().includes(term.toLowerCase()));list.innerHTML=filtered.length?filtered.map(c=>`<div class="list-item"><div class="row between"><div><h3>${esc(c.name)}</h3><p>${esc(c.city||'')}</p><span class="pill">Comunidad activa</span></div><button class="btn" data-join="${c.id}">${churchId()===c.id?'Mi iglesia':churchId()?'Ya perteneces a otra iglesia':'Unirme'}</button></div></div>`).join(''):'<div class="empty">No encontramos iglesias con ese nombre.</div>';list.querySelectorAll('[data-join]').forEach(b=>{if(churchId()&&churchId()!==b.dataset.join){b.disabled=true;b.classList.add('secondary')}else b.onclick=()=>joinChurch(b.dataset.join)})}draw();$('churchSearch').oninput=e=>draw(e.target.value);$('requestChurchBtn').onclick=async()=>{const name=prompt('Nombre de la iglesia que deseas encontrar:');if(name?.trim()){await addDoc(collection(db,'churchRequests'),{name:name.trim(),uid:currentUser.uid,email:currentUser.email,status:'pending',createdAt:serverTimestamp()});toast('Solicitud enviada.')}}}
 async function joinChurch(id){if(!confirm('¿Quieres vincular tu cuenta a esta iglesia? Tu contenido comunitario se mostrará desde esta congregación.'))return;await updateDoc(doc(db,'users',currentUser.uid),{churchId:id});userData={...userData,churchId:id};toast('Te has unido a la iglesia.');setTimeout(()=>location.href='index.html',600)}
 function profilePage(){const name=userData.displayName||currentUser.displayName||'Usuario';$('profileName').textContent=name;$('profileInitial').textContent=name[0].toUpperCase();$('profileEmail').textContent=currentUser.email;$('profileNameInput').value=name;const avatar=$('profileAvatar');if(userData.photoURL){avatar.innerHTML=`<img src="${esc(userData.photoURL)}" alt="Foto de perfil">`}const photoInput=$('profilePhotoInput');photoInput?.addEventListener('change',async()=>{const file=photoInput.files?.[0];if(!file)return;if(!file.type.startsWith('image/')||file.size>5*1024*1024){toast('Selecciona una imagen de máximo 5 MB.');photoInput.value='';return}const label=document.querySelector('.profile-photo-button');if(label){label.textContent='Subiendo…';label.style.pointerEvents='none'}try{const path=`users/${currentUser.uid}/profile/avatar_${Date.now()}`;const r=storageRef(storage,path);await uploadBytes(r,file,{contentType:file.type,customMetadata:{ownerUid:currentUser.uid}});const photoURL=await getDownloadURL(r);await updateDoc(doc(db,'users',currentUser.uid),{photoURL,photoPath:path,updatedAt:serverTimestamp()});await updateDoc(doc(db,'publicProfiles',currentUser.uid),{photoURL,updatedAt:serverTimestamp()});userData.photoURL=photoURL;avatar.innerHTML=`<img src="${esc(photoURL)}" alt="Foto de perfil">`;toast('Foto de perfil actualizada.')}catch(err){console.error(err);toast('No se pudo guardar la foto: '+err.message)}finally{photoInput.value='';if(label){label.textContent='Cambiar foto';label.style.pointerEvents=''}}});const discoverToggle=$('discoverToggle');if(discoverToggle){try{const publicProfile=await getDoc(doc(db,'publicProfiles',currentUser.uid));discoverToggle.checked=publicProfile.exists()&&publicProfile.data().discoverable===true}catch(e){discoverToggle.checked=false;console.warn('No se pudo leer la visibilidad',e)}discoverToggle.addEventListener('change',async()=>{const enabled=discoverToggle.checked;discoverToggle.disabled=true;try{await updateDoc(doc(db,'publicProfiles',currentUser.uid),{discoverable:enabled,updatedAt:serverTimestamp()});userData.discoverable=enabled;toast(enabled?'Ahora pueden encontrarte en Comunidad.':'Ya no aparecerás en sugerencias.')}catch(e){discoverToggle.checked=!enabled;toast('No se pudo actualizar la visibilidad: '+e.message)}finally{discoverToggle.disabled=false}})}
