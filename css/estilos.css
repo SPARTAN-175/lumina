@@ -589,3 +589,49 @@ body[data-page="publication"] .publication-conversation .chat-compose{
   margin:0 auto!important;
   padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;
 }
+
+
+/* Acciones de propietario integradas en la misma bandeja de reacciones */
+body[data-page="publication"] .lumina-reaction-picker .comment-inline-actions{
+  display:contents;
+  margin:0;
+}
+body[data-page="publication"] .lumina-reaction-picker .comment-icon-action{
+  width:43px;
+  height:43px;
+  min-width:43px;
+  padding:6px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:18px;
+  background:transparent;
+  color:#475569;
+}
+body[data-page="publication"] .lumina-reaction-picker .comment-icon-action.delete{
+  background:transparent;
+  color:#dc2626;
+}
+body[data-page="publication"] .lumina-reaction-picker .comment-icon-action svg{
+  width:25px;
+  height:25px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+body[data-page="publication"] .lumina-reaction-picker .comment-icon-action:active{
+  background:#eff6ff;
+  transform:scale(1.08);
+}
+
+/* Fondo cristiano seleccionado para la conversación de publicaciones */
+body[data-page="publication"] .publication-conversation #publicationComments{
+  background-color:#eaf2ff;
+  background-image:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),url('../assets/fondo-chat-cristiano.png');
+  background-repeat:repeat-y;
+  background-position:center top;
+  background-size:100% auto;
+  border-radius:18px;
+}
