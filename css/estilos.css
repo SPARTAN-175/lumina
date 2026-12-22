@@ -212,7 +212,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role="button"]:foc
 .comment-edited{display:block;margin-top:3px;color:#64748b;font-size:10px;font-style:italic}
 .comment-own-actions{position:relative;display:flex;justify-content:flex-end;margin-top:3px}
 .comment-own-actions>[data-comment-menu]{border:0;background:transparent;color:#64748b;font-size:21px;line-height:22px;padding:0 5px;border-radius:8px}
-.comment-action-menu{position:absolute;right:0;bottom:25px;z-index:70;display:flex;flex-direction:column;min-width:145px;padding:5px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 24px #0f172a22}
+.comment-action-menu{position:relative;right:auto;bottom:auto;z-index:5;display:flex;flex-direction:column;align-self:flex-end;margin-top:5px;min-width:145px;max-width:100%;padding:5px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 24px #0f172a22}
 .comment-action-menu button{border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:8px;font-size:12px;color:#1e293b}
 .comment-action-menu button:active{background:#eff6ff}
 .comment-action-menu .danger-text{color:#b91c1c}
