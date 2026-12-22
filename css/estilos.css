@@ -450,3 +450,142 @@ body[data-page="publication"] .publication-nav a:active{
     min-height:180px;
   }
 }
+
+
+/* LUMINA · Ajuste de interacción y distribución de publicación */
+body[data-page="publication"]{
+  height:auto!important;
+  min-height:100dvh;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  touch-action:pan-y;
+  overscroll-behavior-y:contain;
+}
+body[data-page="publication"] .publication-layout{
+  display:block;
+  min-height:0;
+  height:auto;
+  overflow:visible;
+  padding-bottom:calc(100px + env(safe-area-inset-bottom));
+}
+body[data-page="publication"] .publication-topic{
+  position:sticky;
+  top:64px;
+}
+body[data-page="publication"] .publication-conversation{
+  display:block;
+  min-height:0;
+  overflow:visible;
+}
+body[data-page="publication"] .publication-conversation #publicationComments{
+  display:flex;
+  flex-direction:column;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  overscroll-behavior:initial;
+  touch-action:pan-y;
+  padding-bottom:20px;
+}
+body[data-page="publication"] .publication-conversation .comment-row,
+body[data-page="publication"] .publication-conversation .comment-body{
+  touch-action:pan-y;
+}
+body[data-page="publication"] .comment-reactions-with-actions{
+  width:100%;
+  max-width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:7px;
+  min-height:30px;
+}
+body[data-page="publication"] .comment-reactions-with-actions .lumina-reaction-picker{
+  z-index:70;
+}
+body[data-page="publication"] .comment-inline-actions{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-left:2px;
+}
+body[data-page="publication"] .comment-inline-actions .comment-icon-action{
+  width:29px;
+  height:29px;
+  padding:5px;
+  display:inline-grid;
+  place-items:center;
+  border:0;
+  border-radius:50%;
+  background:#f1f5f9;
+  color:#475569;
+}
+body[data-page="publication"] .comment-inline-actions .comment-icon-action.delete{
+  background:#fff1f2;
+  color:#dc2626;
+}
+body[data-page="publication"] .comment-inline-actions .comment-icon-action svg{
+  width:16px;
+  height:16px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+body[data-page="publication"] .publication-brand-group{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+body[data-page="publication"] .publication-menu-toggle{
+  width:36px;
+  height:36px;
+  flex:0 0 36px;
+  background:#eff6ff;
+  color:#1e3a8a;
+  border-radius:11px;
+}
+body[data-page="publication"] .publication-nav,
+body[data-page="publication"] .lumina-global-nav,
+body[data-page="publication"] nav.nav{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+body[data-page="publication"].publication-nav-open .publication-nav{
+  display:flex!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  position:fixed!important;
+  top:72px!important;
+  left:12px!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:min(270px,calc(100vw - 24px))!important;
+  z-index:100000!important;
+}
+body[data-page="publication"] .publication-nav a{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  max-width:none;
+  width:100%;
+  font-size:13px;
+  padding:11px 12px;
+}
+body[data-page="publication"] .publication-conversation .chat-compose{
+  position:fixed!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  z-index:9990!important;
+  width:100%!important;
+  max-width:760px;
+  margin:0 auto!important;
+  padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;
+}
