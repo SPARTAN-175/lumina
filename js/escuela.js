@@ -78,9 +78,7 @@ window.publicarTema = async function(){
         !actividad
     ){
 
-        alert(
-            "Completa todos los campos"
-        );
+        window.luminaAlert("Completa todos los campos");
 
         return;
 
@@ -104,9 +102,7 @@ window.publicarTema = async function(){
 
     );
 
-    alert(
-        "Tema publicado correctamente"
-    );
+    window.luminaAlert("Tema publicado correctamente", "Listo");
 
     document.getElementById(
         "panelAdminEscuela"

@@ -1289,3 +1289,23 @@ body[data-page="publication"] .publication-conversation .lumina-reaction-picker 
 .bible-note-reference strong{color:var(--blue-dark)}
 .bible-note-reference span{font-size:12px;line-height:1.5;color:#64748b}
 .bible-verse.verse-target-flash{outline:2px solid #2563eb;outline-offset:2px}
+
+
+/* Diálogos propios globales de LUMINA */
+.lumina-global-dialog{width:min(calc(100vw - 32px),430px);max-width:none;border:0;border-radius:20px;padding:0;box-shadow:0 24px 80px #0f172a40;color:#1e293b}
+.lumina-global-dialog::backdrop{background:#0f172a88;backdrop-filter:blur(3px)}
+.lumina-global-dialog-panel{padding:22px;display:grid;gap:14px}
+.lumina-global-dialog-panel h3{margin:0;font-size:19px;color:#0f172a}
+.lumina-global-dialog-panel p{margin:0;white-space:pre-line;color:#475569;line-height:1.5}
+.lumina-global-dialog-panel textarea{width:100%;min-height:104px;resize:vertical;border:1px solid #cbd5e1;border-radius:12px;padding:11px;font:inherit;box-sizing:border-box}
+.lumina-global-dialog-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.prayer-author-row{align-items:center;gap:10px}
+.prayer-author{display:flex;align-items:center;gap:10px;min-width:0}
+.prayer-avatar-link{display:inline-flex;text-decoration:none;flex:0 0 auto}
+.prayer-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#e0e7ff;color:#3730a3;font-weight:750;font-size:16px;border:1px solid #c7d2fe}
+.prayer-avatar img{width:100%;height:100%;object-fit:cover}
+.prayer-author-name{border:0;background:transparent;padding:0;color:#1e293b;font:inherit;font-weight:750;text-align:left;cursor:pointer}
+.prayer-author-name:hover{text-decoration:underline;color:#2563eb}
+.prayer-actions{justify-content:flex-end;border-top:1px solid #eef2f7;padding-top:12px;margin-top:12px}
+.prayer-reactions .lumina-reaction-picker{left:0;right:auto;bottom:calc(100% + 8px)}
+.public-profile-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}

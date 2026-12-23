@@ -69,9 +69,7 @@ window.irInicio = function(){
 
 window.proximamente = function(){
 
-    alert(
-      "🚧 Próximamente disponible"
-    );
+    window.luminaAlert("🚧 Próximamente disponible");
 
 };
 

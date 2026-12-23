@@ -9,6 +9,26 @@
     ['chats','chats.html','Chats','<path d="M4 5h16v12H8l-4 4zM8 9h8m-8 4h5"/>'],
     ['profile','perfil.html','Perfil','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']
   ];
+  function popup(options) {
+    options = options || {};
+    return new Promise(function(resolve) {
+      var old = document.getElementById('luminaGlobalDialog'); if (old) old.remove();
+      var dialog = document.createElement('dialog'); dialog.id = 'luminaGlobalDialog'; dialog.className = 'lumina-global-dialog';
+      var input = options.input ? '<textarea id="luminaGlobalDialogInput" maxlength="4000" placeholder="' + String(options.placeholder || '').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}) + '"></textarea>' : '';
+      function safe(v){return String(v || '').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+      dialog.innerHTML = '<form method="dialog" class="lumina-global-dialog-panel"><h3>' + safe(options.title || 'LUMINA') + '</h3>' + (options.message ? '<p>' + safe(options.message) + '</p>' : '') + input + '<div class="lumina-global-dialog-actions">' + (options.kind === 'alert' ? '' : '<button type="button" class="btn secondary" data-cancel>Cancelar</button>') + '<button type="submit" class="btn ' + (options.danger ? 'danger' : '') + '" data-accept>' + safe(options.confirmText || (options.kind === 'alert' ? 'Entendido' : 'Aceptar')) + '</button></div></form>';
+      document.body.appendChild(dialog); var field = dialog.querySelector('#luminaGlobalDialogInput'); if(field){field.value=options.value || '';}
+      function finish(value){if(dialog.open)dialog.close();dialog.remove();resolve(value)}
+      dialog.querySelector('[data-cancel]')?.addEventListener('click',function(){finish(null)});
+      dialog.querySelector('form').addEventListener('submit',function(e){e.preventDefault();finish(options.input ? field.value : options.kind === 'confirm' ? true : true)});
+      dialog.addEventListener('cancel',function(e){e.preventDefault();finish(null)},{once:true});
+      dialog.showModal(); if(field){field.focus();field.setSelectionRange(field.value.length,field.value.length)}
+    });
+  }
+  window.luminaAlert = function(message,title){return popup({kind:'alert',title:title || 'Aviso',message:String(message || '')})};
+  window.luminaConfirm = function(message,options){options=options||{};return popup({kind:'confirm',title:options.title || 'Confirmar acción',message:String(message || ''),danger:!!options.danger,confirmText:options.confirmText || 'Continuar'}).then(function(v){return v === true})};
+  window.luminaPrompt = function(message,options){options=options||{};return popup({kind:'prompt',input:true,title:options.title || 'LUMINA',message:String(message || ''),value:options.value || '',placeholder:options.placeholder || '',confirmText:options.confirmText || 'Guardar'})};
+
   function mount() {
     var body = document.body;
     if (!body || body.dataset.page === 'auth' || body.dataset.page === 'publication') return;
