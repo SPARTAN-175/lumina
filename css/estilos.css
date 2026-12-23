@@ -382,7 +382,7 @@ body[data-page="publication"] .publication-conversation .chat-compose{
   position:fixed;
   left:0;
   right:0;
-  bottom:0;
+  bottom:70px;
   z-index:25;
   width:100%;
   max-width:760px;
@@ -1428,12 +1428,11 @@ body[data-page="chat"] .private-chat-messages{
   padding:14px 10px 24px;
   overflow-y:auto;
   overscroll-behavior:contain;
-  background-color:#f8fbff;
-  background-image:
-    radial-gradient(circle at 20px 20px,#2563eb12 2px,transparent 2.5px),
-    radial-gradient(circle at 60px 55px,#16a34a12 2px,transparent 2.5px),
-    linear-gradient(135deg,#f8fbff,#f2f7ff);
-  background-size:80px 80px,110px 110px,100% 100%;
+  background-color:#eaf2ff;
+  background-image:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),url('../assets/fondo-chat-cristiano.png');
+  background-repeat:repeat-y;
+  background-position:center top;
+  background-size:min(100%,520px) auto;
   border-radius:0 0 20px 20px;
   box-shadow:inset 0 1px 0 #ffffff;
 }
@@ -1454,31 +1453,45 @@ body[data-page="chat"] .private-chat-messages:after{
   pointer-events:none;
   z-index:0;
 }
-body[data-page="chat"] .private-chat-messages .chat-bubble{
+/* El chat privado reutiliza las mismas burbujas y estructura de la conversación de reflexiones. */
+body[data-page="chat"] .private-chat-messages .comment-row{
+  display:flex;
+  justify-content:flex-start;
+  width:100%;
+  max-width:100%;
+  margin:9px 0;
+}
+body[data-page="chat"] .private-chat-messages .comment-row.mine{justify-content:flex-end}
+body[data-page="chat"] .private-chat-messages .comment-body{
   position:relative;
   z-index:1;
-  max-width:min(82%,560px);
-  width:fit-content;
-  margin:9px 0;
-  padding:11px 14px;
-  border:1px solid #e9eef7;
-  border-radius:17px 17px 17px 5px;
+  width:auto;
+  max-width:min(88%,560px);
+  margin:0;
+  padding:11px 13px;
+  border:1px solid #e8edf3;
+  border-radius:16px 16px 16px 5px;
   background:#fff;
   box-shadow:0 3px 12px #0f172a0b;
+  overflow-wrap:anywhere;
 }
-body[data-page="chat"] .private-chat-messages .chat-bubble.mine{
-  margin-left:auto;
-  margin-right:0;
+body[data-page="chat"] .private-chat-messages .comment-row.mine .comment-body{
   border-color:#cfe0fb;
-  border-radius:17px 17px 5px 17px;
-  background:#dceaff;
+  border-radius:16px 16px 5px 16px;
+  background:#eaf2ff;
 }
-body[data-page="chat"] .private-chat-messages .chat-meta{
-  margin-bottom:5px;
+body[data-page="chat"] .private-chat-messages .comment-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:4px;
   color:#8290a3;
   font-size:10px;
 }
-body[data-page="chat"] .private-chat-messages .message-body{
+body[data-page="chat"] .private-chat-messages .comment-heading strong{color:#334155;font-size:12px}
+body[data-page="chat"] .private-chat-messages .comment-text{
+  margin:5px 0;
   color:#253247;
   font-size:14px;
   line-height:1.5;
@@ -1487,14 +1500,17 @@ body[data-page="chat"] .private-chat-messages .message-body{
 body[data-page="chat"] .private-chat-messages .receipt{
   display:block;
   margin-top:3px;
+  text-align:right;
   color:#2563eb;
   font-size:11px;
 }
+body[data-page="chat"] .private-chat-messages .message-reactions{position:relative;margin-top:5px}
+body[data-page="chat"] .private-chat-messages .message-reactions .lumina-reaction-picker{left:0;bottom:calc(100% + 6px)}
 body[data-page="chat"] .private-chat-conversation .private-chat-compose{
   position:fixed;
   left:0;
   right:0;
-  bottom:0;
+  bottom:70px;
   z-index:25;
   width:100%;
   max-width:760px;
@@ -1532,7 +1548,7 @@ body[data-page="chat"] .message-reply-composer{
   position:fixed;
   left:0;
   right:0;
-  bottom:76px;
+  bottom:146px;
   z-index:26;
   width:min(736px,calc(100% - 24px));
   margin:0 auto;
@@ -1546,5 +1562,5 @@ body[data-page="chat"] .message-reply-composer{
     min-height:250px;
     padding:12px 7px 20px;
   }
-  body[data-page="chat"] .private-chat-messages .chat-bubble{max-width:86%;padding:10px 12px}
+  body[data-page="chat"] .private-chat-messages .comment-body{max-width:86%;padding:10px 12px}
 }
