@@ -117,13 +117,20 @@ function attachReactionBar(host,path,legacy={}){
   const active=LUMINA_REACTIONS.filter(r=>counts[r.id]>0);
   const total=active.reduce((sum,r)=>sum+counts[r.id],0);
   if(legacy.amenOnly){host.innerHTML=`<button type="button" class="prayer-amen-button ${mine==='amen'?'is-active':''}" data-prayer-amen aria-pressed="${mine==='amen'}"><span class="prayer-amen-emoji">🙏</span><span>Amén</span>${total?`<b class="prayer-amen-count">${total}</b>`:''}</button>`;host.querySelector('[data-prayer-amen]')?.addEventListener('click',()=>saveReaction(path,'amen'));return;}
-  host.innerHTML=(total?`<div class="lumina-reaction-summary" aria-label="${total} reacciones"><span class="reaction-stack">${active.map((r,i)=>`<button type="button" class="reaction-stack-item ${mine===r.id?'mine':''}" data-toggle-reaction="${r.id}" title="${r.label}: ${counts[r.id]}" aria-label="${r.label}: ${counts[r.id]}" style="--reaction-index:${i}">${r.emoji}</button>`).join('')}</span><b class="reaction-total">${total}</b></div>`:'')+reactionPickerHTML(legacy.actionsHTML||'');
+  host.innerHTML= (total?`<div class="lumina-reaction-summary" aria-label="${total} reacciones"><span class="reaction-stack">${active.map((r,i)=>`<button type="button" class="reaction-stack-item ${mine===r.id?'mine':''}" data-toggle-reaction="${r.id}" title="${r.label}: ${counts[r.id]}" aria-label="${r.label}: ${counts[r.id]}" style="--reaction-index:${i}">${r.emoji}</button>`).join('')}</span><b class="reaction-total">${total}</b></div>`:'');
   const target=host.closest('.comment-body,.chat-bubble,.prayer-card,.social-post')||host;
-  const picker=host.querySelector('.lumina-reaction-picker');
+  // El selector es un overlay hermano del host, independiente del resumen de reacciones colocadas.
+  target.querySelectorAll(':scope > .lumina-reaction-picker').forEach(old=>old.remove());
+  const picker=document.createElement('div');
+  picker.className='lumina-reaction-picker';
+  picker.setAttribute('role','group');
+  picker.setAttribute('aria-label','Elige una reacción');
+  picker.innerHTML=LUMINA_REACTIONS.map(r=>`<button type="button" class="lumina-reaction-option" data-pick-reaction="${r.id}" title="${r.label}"><span>${r.emoji}</span></button>`).join('')+(legacy.actionsHTML||'');
+  target.appendChild(picker);
   let hold=null,opened=false,startX=0,startY=0,moved=false;
   const clearHold=()=>{if(hold!==null){clearTimeout(hold);hold=null}};
-  const close=()=>{clearHold();picker?.classList.remove('visible');opened=false};
-  const open=()=>{if(moved||opened||!picker)return;opened=true;picker.classList.add('visible');if(typeof legacy.onLongPress==='function')legacy.onLongPress()};
+  const close=()=>{clearHold();picker.classList.remove('visible');opened=false};
+  const open=()=>{if(moved||opened||!picker.isConnected)return;opened=true;picker.classList.add('visible');if(typeof legacy.onLongPress==='function')legacy.onLongPress()};
   const begin=e=>{if(e.pointerType==='mouse'||e.target.closest('button,input,textarea,a'))return;startX=e.clientX;startY=e.clientY;moved=false;clearHold();hold=setTimeout(open,480)};
   const move=e=>{if(hold===null)return;if(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12){moved=true;clearHold()}};
   const end=()=>clearHold();
@@ -133,9 +140,10 @@ function attachReactionBar(host,path,legacy={}){
   let desktopTrigger=target.querySelector(':scope > .lumina-desktop-reaction-trigger');
   if(!desktopTrigger){desktopTrigger=document.createElement('button');desktopTrigger.type='button';desktopTrigger.className='lumina-desktop-reaction-trigger';desktopTrigger.setAttribute('aria-label','Mostrar reacciones');desktopTrigger.title='Reaccionar';desktopTrigger.textContent='☺';target.appendChild(desktopTrigger)}
   desktopTrigger.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();opened?close():open()});
-  picker?.addEventListener('click',async e=>{if(e.target.closest('[data-edit-comment],[data-delete-comment]'))return;const pick=e.target.closest('[data-pick-reaction],[data-toggle-reaction]');if(pick){const id=pick.dataset.pickReaction||pick.dataset.toggleReaction;await saveReaction(path,id);close()}});
-  host.addEventListener('click',async e=>{if(e.target.closest('.lumina-desktop-reaction-trigger'))return;const pick=e.target.closest('[data-pick-reaction],[data-toggle-reaction]');if(pick){const id=pick.dataset.pickReaction||pick.dataset.toggleReaction;await saveReaction(path,id);close()}});
-  document.addEventListener('pointerdown',e=>{if(!target.contains(e.target))close()});
+  picker.addEventListener('click',async e=>{if(e.target.closest('[data-edit-comment],[data-delete-comment]'))return;const pick=e.target.closest('[data-pick-reaction]');if(pick){const id=pick.dataset.pickReaction;await saveReaction(path,id);close()}});
+  host.addEventListener('click',async e=>{const pick=e.target.closest('[data-toggle-reaction]');if(pick){await saveReaction(path,pick.dataset.toggleReaction);close()}});
+  const outside=e=>{if(!target.contains(e.target))close()};
+  document.addEventListener('pointerdown',outside);
  });return stop;
 }
 async function saveReaction(path,reaction){const ref=doc(db,...path,'reacciones',currentUser.uid);try{const s=await getDoc(ref);if(s.exists()&&s.data().reaction===reaction)await deleteDoc(ref);else await setDoc(ref,{uid:currentUser.uid,reaction,createdAt:serverTimestamp(),updatedAt:serverTimestamp()})}catch(err){console.error(err);toast('No se pudo guardar tu reacción: '+err.message)}}

@@ -1879,47 +1879,74 @@ body[data-page="chat"] .lumina-chat-container .comment-row.mine .comment-body .l
 }
 
 
-/* LUMINA · Recuperación del anclaje original del selector.
-   El picker es hijo directo de .comment-reactions: se posiciona desde ese
-   contenedor, igual que el selector de comentarios ajenos, invirtiendo solo
-   el anclaje horizontal para los mensajes propios. */
-.comment-row .comment-body{
-  overflow:visible!important;
-}
-.comment-row .comment-reactions,
-.comment-row .message-reactions{
+/* LUMINA · Panel de reacciones independiente de las reacciones ya aplicadas */
+.comment-row .comment-body,
+.chat-bubble,
+.prayer-card,
+.social-post{
   position:relative!important;
   overflow:visible!important;
 }
-.comment-row .comment-reactions .lumina-reaction-picker,
-.comment-row .message-reactions .lumina-reaction-picker{
+.comment-row .comment-body > .lumina-reaction-picker,
+.chat-bubble > .lumina-reaction-picker,
+.prayer-card > .lumina-reaction-picker,
+.social-post > .lumina-reaction-picker{
   position:absolute!important;
+  z-index:1200!important;
   top:auto!important;
-  bottom:calc(100% + 7px)!important;
+  bottom:calc(100% + 8px)!important;
   left:0!important;
   right:auto!important;
   transform:none!important;
-  margin:0!important;
-  z-index:999!important;
+  display:none!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:3px!important;
   width:max-content!important;
   max-width:min(94vw,390px)!important;
   box-sizing:border-box!important;
+  padding:6px 9px!important;
+  background:#fff!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:28px!important;
+  box-shadow:0 8px 26px rgba(15,23,42,.18)!important;
+  overflow:visible!important;
 }
-.comment-row:not(.mine) .comment-reactions .lumina-reaction-picker,
-.comment-row:not(.mine) .message-reactions .lumina-reaction-picker{
-  left:0!important;
-  right:auto!important;
+.comment-row .comment-body > .lumina-reaction-picker.visible,
+.chat-bubble > .lumina-reaction-picker.visible,
+.prayer-card > .lumina-reaction-picker.visible,
+.social-post > .lumina-reaction-picker.visible{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
 }
-.comment-row.mine .comment-reactions .lumina-reaction-picker,
-.comment-row.mine .message-reactions .lumina-reaction-picker{
+.comment-row.mine .comment-body > .lumina-reaction-picker,
+.comment-row.own .comment-body > .lumina-reaction-picker,
+.comment-row[data-mine="true"] .comment-body > .lumina-reaction-picker{
   left:auto!important;
   right:0!important;
+  justify-content:flex-end!important;
+}
+.comment-row .comment-body > .lumina-reaction-picker .lumina-reaction-option{
+  flex:0 0 32px!important;
+  width:32px!important;
+  min-width:32px!important;
+  height:32px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  display:grid!important;
+  place-items:center!important;
+}
+.comment-row .comment-body > .lumina-reaction-picker .lumina-reaction-option span{
+  font-size:22px!important;
+  line-height:1!important;
 }
 
-/* Solapamiento ligeramente inferior a la mitad, conservando las pastillas. */
-.comment-row .reaction-stack-item{
-  margin-left:-10px!important;
-}
-.comment-row .reaction-stack-item:first-child{
-  margin-left:0!important;
-}
+/* Reacciones colocadas: algo más juntas, sin cambiar sus pastillas. */
+.comment-row .reaction-stack-item{margin-left:-11px!important}
+.comment-row .reaction-stack-item:first-child{margin-left:0!important}
