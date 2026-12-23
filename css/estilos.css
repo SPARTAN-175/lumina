@@ -1307,3 +1307,7 @@ body[data-page="publication"] .publication-conversation .lumina-reaction-picker 
 .prayer-amen-count{font-size:12px;min-width:16px;text-align:center;color:#475569}
 .prayer-card .prayer-reactions{display:flex;align-items:center;margin:12px 0 8px}
 .prayer-card .prayer-actions:empty{display:none}
+
+/* Ajuste puntual: etiqueta de petición en una sola línea */
+.prayer-author-meta{flex:1 1 auto;min-width:0}
+.prayer-author>.pill{white-space:nowrap;flex:0 0 auto;max-width:none}
