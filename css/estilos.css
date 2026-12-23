@@ -858,3 +858,96 @@ body[data-page="publication"] .publication-conversation .comment-heading{
 body[data-page="publication"] .publication-conversation .comment-row{
   margin:6px 0!important;
 }
+
+
+/* LUMINA · Ajuste definitivo: respuesta dentro del compositor y reacciones sobre el borde */
+body[data-page="publication"] #commentForm{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:auto auto!important;
+  align-items:end!important;
+  column-gap:10px!important;
+  row-gap:0!important;
+}
+body[data-page="publication"] #commentForm #commentReplyPreview{
+  position:relative!important;
+  inset:auto!important;
+  grid-column:1 / -1!important;
+  grid-row:1!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0 0 8px!important;
+  padding:7px 42px 7px 12px!important;
+  border-left:4px solid #2563eb!important;
+  border-radius:10px!important;
+  background:#dbeafe!important;
+  color:#1e3a8a!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:2px!important;
+}
+body[data-page="publication"] #commentForm #commentReplyPreview.hidden{
+  display:none!important;
+}
+body[data-page="publication"] #commentForm #commentReplyPreview button{
+  position:absolute!important;
+  right:9px!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+}
+body[data-page="publication"] #commentForm #commentText{
+  grid-column:1!important;
+  grid-row:2!important;
+  min-width:0!important;
+  width:100%!important;
+}
+body[data-page="publication"] #commentForm button[type="submit"],
+body[data-page="publication"] #commentForm .send-btn,
+body[data-page="publication"] #commentForm .send-message-btn{
+  grid-column:2!important;
+  grid-row:2!important;
+}
+
+/* La fila exterior no pinta fondo; la pastilla de reacciones conserva su fondo blanco.
+   Se superpone ligeramente al borde inferior de la burbuja, sin crear altura extra. */
+body[data-page="publication"] .publication-conversation .comment-body{
+  position:relative!important;
+}
+body[data-page="publication"] .publication-conversation .comment-reactions-with-actions{
+  position:absolute!important;
+  left:12px!important;
+  bottom:-15px!important;
+  z-index:5!important;
+  width:auto!important;
+  max-width:calc(100% - 24px)!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body[data-page="publication"] .publication-conversation .comment-reactions-with-actions:empty{
+  display:none!important;
+}
+body[data-page="publication"] .publication-conversation .comment-reactions-with-actions:has(.lumina-reaction-summary){
+  display:flex!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-summary{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  padding:3px 8px!important;
+  border-radius:999px!important;
+  background:#fff!important;
+  border:1px solid #e2e8f0!important;
+  box-shadow:0 2px 7px rgba(15,23,42,.14)!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-picker{
+  background:#fff!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:28px!important;
+  box-shadow:0 8px 30px rgba(15,23,42,.17)!important;
+}
