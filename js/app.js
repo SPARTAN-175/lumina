@@ -111,8 +111,8 @@ function attachReactionBar(host,path,legacy={}){
   const active=LUMINA_REACTIONS.filter(r=>counts[r.id]>0);
   const total=active.reduce((sum,r)=>sum+counts[r.id],0);
   host.innerHTML=(total?`<div class="lumina-reaction-summary" aria-label="${total} reacciones"><span class="reaction-stack">${active.map((r,i)=>`<button type="button" class="reaction-stack-item ${mine===r.id?'mine':''}" data-toggle-reaction="${r.id}" title="${r.label}: ${counts[r.id]}" aria-label="${r.label}: ${counts[r.id]}" style="--reaction-index:${i}">${r.emoji}</button>`).join('')}</span><b class="reaction-total">${total}</b></div>`:'')+reactionPickerHTML(legacy.actionsHTML||'');
-  const target=host.closest('.comment-body,.chat-bubble,.prayer-card,.social-post')||host;const picker=host.querySelector('.lumina-reaction-picker');let hold=null,opened=false,startX=0,startY=0,moved=false;
-  const clearHold=()=>{if(hold){clearTimeout(hold);hold=null}};
+  const target=host.closest('.comment-body,.chat-bubble,.prayer-card,.social-post')||host;const picker=host.querySelector('.lumina-reaction-picker');let hold=null,opened=false,startX=0,startY=0,moved=false,lastStart=0;
+  const clearHold=()=>{if(hold!==null){clearTimeout(hold);hold=null}};
   const close=()=>{clearHold();picker?.classList.remove('visible');if(picker){picker.style.position='';picker.style.left='';picker.style.right='';picker.style.top='';picker.style.bottom='';picker.style.maxWidth='';picker.style.zIndex=''}opened=false};
   const positionOwnPicker=()=>{
    if(!legacy.actionsHTML||!picker)return;
@@ -120,17 +120,21 @@ function attachReactionBar(host,path,legacy={}){
    picker.style.position='fixed';picker.style.left='8px';picker.style.right='auto';picker.style.top='8px';picker.style.bottom='auto';picker.style.maxWidth='calc(100vw - 16px)';picker.style.zIndex='10000';
    const panel=picker.getBoundingClientRect();
    const left=Math.max(8,Math.min(window.innerWidth-panel.width-8,bubble.right-panel.width));
-   const top=Math.max(8,bubble.top-panel.height-10);
-   picker.style.left=`${left}px`;picker.style.top=`${top}px`;
+   const top=Math.max(8,bubble.top-panel.height-8);
+   picker.style.left=left+'px';picker.style.top=top+'px';
   };
-  const open=()=>{if(moved||opened)return;opened=true;picker?.classList.add('visible');if(legacy.actionsHTML)requestAnimationFrame(positionOwnPicker);if(typeof legacy.onLongPress==='function')legacy.onLongPress()};
-  const begin=e=>{if(e.button!==undefined&&e.button!==0)return;if(e.target.closest('button,input,textarea,a'))return;startX=e.clientX;startY=e.clientY;moved=false;clearHold();hold=setTimeout(open,500)};
-  const move=e=>{if(!hold)return;if(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12){moved=true;clearHold()}};
+  const open=()=>{if(moved||opened)return;opened=true;picker?.classList.add('visible');if(legacy.actionsHTML){positionOwnPicker();requestAnimationFrame(positionOwnPicker)}if(typeof legacy.onLongPress==='function')legacy.onLongPress()};
+  const begin=e=>{if(e.target.closest('button,input,textarea,a'))return;lastStart=Date.now();startX=e.clientX??0;startY=e.clientY??0;moved=false;clearHold();hold=setTimeout(open,520)};
+  const move=e=>{if(hold===null)return;const x=e.clientX??startX,y=e.clientY??startY;if(Math.abs(x-startX)>18||Math.abs(y-startY)>18){moved=true;clearHold()}};
   const end=()=>clearHold();
-  target.addEventListener('pointerdown',begin);target.addEventListener('pointermove',move);target.addEventListener('pointerup',end);target.addEventListener('pointercancel',end);
+  target.addEventListener('pointerdown',begin,{passive:true});target.addEventListener('pointermove',move,{passive:true});target.addEventListener('pointerup',end);target.addEventListener('pointercancel',end);
+  target.addEventListener('mousedown',e=>{if(Date.now()-lastStart<350)return;begin(e)});target.addEventListener('mousemove',move);target.addEventListener('mouseup',end);target.addEventListener('mouseleave',end);
+  target.addEventListener('touchstart',e=>{if(Date.now()-lastStart<350)return;const t=e.touches[0];begin({target:e.target,clientX:t.clientX,clientY:t.clientY})},{passive:true});
+  target.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)move({clientX:t.clientX,clientY:t.clientY})},{passive:true});target.addEventListener('touchend',end);target.addEventListener('touchcancel',end);
   target.addEventListener('contextmenu',e=>{e.preventDefault();moved=false;open()});
+  picker?.addEventListener('click',async e=>{const action=e.target.closest('[data-edit-comment],[data-delete-comment]');if(action)return;const pick=e.target.closest('[data-pick-reaction],[data-toggle-reaction]');if(pick){const id=pick.dataset.pickReaction||pick.dataset.toggleReaction;await saveReaction(path,id);close()}});
   host.onclick=async e=>{const pick=e.target.closest('[data-pick-reaction],[data-toggle-reaction]');if(pick){const id=pick.dataset.pickReaction||pick.dataset.toggleReaction;await saveReaction(path,id);close();return}if(opened&&!e.target.closest('.lumina-reaction-picker'))close()};
-  document.addEventListener('pointerdown',e=>{if(!target.contains(e.target))close()});
+  document.addEventListener('pointerdown',e=>{if(!target.contains(e.target)&&!picker?.contains(e.target))close()});
  });return stop;
 }
 async function saveReaction(path,reaction){const ref=doc(db,...path,'reacciones',currentUser.uid);try{const s=await getDoc(ref);if(s.exists()&&s.data().reaction===reaction)await deleteDoc(ref);else await setDoc(ref,{uid:currentUser.uid,reaction,createdAt:serverTimestamp(),updatedAt:serverTimestamp()})}catch(err){console.error(err);toast('No se pudo guardar tu reacción: '+err.message)}}
