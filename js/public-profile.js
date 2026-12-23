@@ -22,8 +22,6 @@ onAuthStateChanged(auth,async user=>{
   const req=requestSnap.exists()?requestSnap.data():null;
   const ownChurch=ownUserSnap.exists()?ownUserSnap.data().churchId:null;
   const sameChurch=!!ownChurch&&ownChurch===p.churchId;
-  const canSee=!p.discoverable&&!isFriend&&!sameChurch;
-  if(canSee){box.innerHTML='<div class="empty">Este perfil no está disponible para ti.</div>';return}
   let action='';
   if(isFriend){
    const qs=await getDocs(query(collection(db,'conversations'),where('members','array-contains',user.uid)));
