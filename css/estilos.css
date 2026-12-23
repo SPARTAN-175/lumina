@@ -1158,27 +1158,11 @@ body[data-page="publication"] .publication-conversation .comment-row.mine .comme
 }
 
 
-/* LUMINA · Bandeja propia calculada contra el viewport para evitar recortes laterales */
+/* LUMINA · Selector propio alineado sobre la burbuja */
 body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
-  width:max-content!important;
-  max-width:calc(100vw - 16px)!important;
-  box-sizing:border-box!important;
-  flex-wrap:wrap!important;
-  justify-content:center!important;
+  margin:0!important;
+  transform:none!important;
   gap:3px!important;
-  overflow:visible!important;
-}
-body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-option{
-  flex:0 0 34px!important;
-  width:34px!important;
-  min-width:34px!important;
-  height:36px!important;
-  padding:0!important;
-}
-body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .comment-icon-action{
-  flex:0 0 34px!important;
-  width:34px!important;
-  min-width:34px!important;
-  height:36px!important;
-  padding:0!important;
+  justify-content:center!important;
+  align-items:center!important;
 }
