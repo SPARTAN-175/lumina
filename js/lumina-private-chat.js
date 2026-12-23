@@ -13,8 +13,8 @@ export function mountLuminaChat({mountId, title='Conversación', messagesId, rep
  if(input){input.addEventListener('input',resize);input.addEventListener('focus',resize);input.form?.addEventListener('submit',()=>requestAnimationFrame(resize));resize();}
  return {container:mount.querySelector('.lumina-chat-container'),messages:document.getElementById(messagesId),replyPreview:document.getElementById(replyPreviewId),form:document.getElementById(formId),input};
 }
-export function renderLuminaChatMessage({id,authorName='Miembro',time='',text='',mine=false,reactionsId='',replyHTML='',receiptHTML='',editedHTML='',extraHTML='',attributes='' }={}){
- return `<article class="comment-row ${mine?'mine':''}" data-message="${id}" data-mine="${mine}" ${attributes}><div class="comment-body">${replyHTML}<div class="comment-heading"><strong>${escapeLumina(authorName)}</strong><time>${time}</time></div><p class="comment-text">${escapeLumina(text)}</p>${receiptHTML}${editedHTML}${extraHTML}<div class="comment-reactions message-reactions" id="${reactionsId}"></div></div></article>`;
+export function renderLuminaChatMessage({id,authorName='Miembro',showAuthor=true,time='',text='',mine=false,reactionsId='',replyHTML='',receiptHTML='',editedHTML='',extraHTML='',attributes='' }={}){
+ return `<article class="comment-row ${mine?'mine':''}" data-message="${id}" data-mine="${mine}" ${attributes}><div class="comment-body">${replyHTML}<div class="comment-heading">${showAuthor?`<strong>${escapeLumina(authorName)}</strong>`:''}<time>${time}</time></div><p class="comment-text">${escapeLumina(text)}</p>${receiptHTML}${editedHTML}${extraHTML}<div class="comment-reactions message-reactions" id="${reactionsId}"></div></div></article>`;
 }
 export function renderLuminaChatDateDivider(label){return `<div class="comment-date-divider"><span>${escapeLumina(label)}</span></div>`}
 function escapeLumina(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}

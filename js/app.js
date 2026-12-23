@@ -466,13 +466,101 @@ async function chatPage(){
   indicator.classList.remove('hidden');
  },err=>console.warn('No se pudo escuchar quién está escribiendo:',err));
  stopListeners.push(typingStop);
- const mq=query(collection(db,'conversations',id,'messages'),orderBy('createdAt','asc'));onSnapshot(mq,async snap=>{const docs=snap.docs;const firstUnread=docs.findIndex(d=>d.data().uid!==currentUser.uid&&!(d.data().readBy||[]).includes(currentUser.uid));$('messages').innerHTML=docs.map((d,i)=>{const m=d.data(),mine=m.uid===currentUser.uid,read=Array.isArray(m.readBy)&&others.every(uid=>m.readBy.includes(uid)),delivered=Array.isArray(m.deliveredBy)&&others.every(uid=>m.deliveredBy.includes(uid));return `${i===firstUnread?'<div class="new-messages-divider"><span>Mensajes nuevos</span></div>':''}${renderPrivateLuminaChatMessage({id:d.id,authorName:m.authorName||'Miembro',time:ts(m.createdAt),text:m.text||'',mine,reactionsId:`message-reactions-${d.id}`,replyHTML:m.replyToText?`<div class="message-reply-preview" data-jump-message="${esc(m.replyTo||'')}"><b>${esc(m.replyToName||'Mensaje')}</b><span>${esc(m.replyToText)}</span></div>`:'',receiptHTML:mine?`<small class="receipt ${read?'read':delivered?'delivered':''}">${read?'✓✓':delivered?'✓':'·'}</small>`:''})}`}).join('');docs.forEach(d=>{const host=$('message-reactions-'+d.id);if(host)attachReactionBar(host,['conversations',id,'messages',d.id])});
-  // Swipe right on other messages, left on own messages. Vertical scrolling is preserved.
-  $('messages').querySelectorAll('.comment-row').forEach(el=>{let sx=0,sy=0,tracking=false;el.onpointerdown=e=>{if(e.target.closest('button'))return;sx=e.clientX;sy=e.clientY;tracking=true};el.onpointerup=e=>{if(!tracking)return;tracking=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dy)>45||Math.abs(dx)<65)return;const mine=el.dataset.mine==='true';if((!mine&&dx>0)||(mine&&dx<0)){const d=docs.find(z=>z.id===el.dataset.message);$('messageText').dataset.replyTo=d.id;$('messageText').dataset.replyName=d.data().authorName||'Miembro';$('messageText').dataset.replyText=(d.data().text||'').slice(0,180);$('replyComposerPreview').innerHTML=`<b>${esc($('messageText').dataset.replyName)}</b><span>${esc($('messageText').dataset.replyText)}</span><button type="button" id="cancelReply">×</button>`;$('replyComposerPreview').classList.remove('hidden');$('cancelReply').onclick=clearReply;$('messageText').focus()}}});
-  $('messages').querySelectorAll('[data-jump-message]').forEach(b=>b.onclick=()=>document.querySelector(`[data-message="${b.dataset.jumpMessage}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}));
-  const batch=docs.filter(d=>d.data().uid!==currentUser.uid);for(const d of batch){try{const m=d.data(),deliveredBy=[...new Set([...(m.deliveredBy||[]),currentUser.uid])],readBy=[...new Set([...(m.readBy||[]),currentUser.uid])];if(deliveredBy.length!==(m.deliveredBy||[]).length||readBy.length!==(m.readBy||[]).length)await updateDoc(doc(db,'conversations',id,'messages',d.id),{deliveredBy,readBy})}catch(e){console.warn(e)}}
+ const mq=query(collection(db,'conversations',id,'messages'),orderBy('createdAt','asc'));
+ onSnapshot(mq,async snap=>{
+  const docs=snap.docs;
+  const firstUnread=docs.findIndex(d=>d.data().uid!==currentUser.uid&&!(d.data().readBy||[]).includes(currentUser.uid));
+  $('messages').innerHTML=docs.map((d,i)=>{
+   const m=d.data(),mine=m.uid===currentUser.uid;
+   const read=Array.isArray(m.readBy)&&others.every(uid=>m.readBy.includes(uid));
+   const delivered=Array.isArray(m.deliveredBy)&&others.every(uid=>m.deliveredBy.includes(uid));
+   const replyHTML=m.replyTo?`<div class="message-reply-preview" data-jump-message="${esc(m.replyTo)}"><b>${esc(m.replyToName||'Mensaje')}</b><span>${esc(m.replyToText||'')}</span></div>`:'';
+   return `${i===firstUnread?'<div class="new-messages-divider"><span>Mensajes nuevos</span></div>':''}${renderPrivateLuminaChatMessage({id:d.id,authorName:m.authorName||'Miembro',showAuthor:x.type==='group',time:ts(m.createdAt),text:m.text||'',mine,reactionsId:\`message-reactions-${d.id}\`,replyHTML,receiptHTML:mine?\`<small class="receipt ${read?'read':delivered?'delivered':''}">${read?'✓✓':delivered?'✓':'·'}</small>\`:'',editedHTML:m.editedAt?'<small class="comment-edited">Mensaje editado</small>':''})}`;
+  }).join('');
+  docs.forEach(d=>{
+   const host=$('message-reactions-'+d.id);
+   if(host){
+    const mine=d.data().uid===currentUser.uid;
+    const actionsHTML=mine?`<span class="comment-inline-actions"><button type="button" class="comment-icon-action edit" data-edit-message="${d.id}" aria-label="Editar mensaje" title="Editar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button><button type="button" class="comment-icon-action delete" data-delete-message="${d.id}" aria-label="Eliminar mensaje" title="Eliminar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></span>`:'';
+    attachReactionBar(host,['conversations',id,'messages',d.id],{...d.data(),actionsHTML});
+   }
+  });
+  const messages=$('messages');
+  messages.onclick=async e=>{
+   const edit=e.target.closest('[data-edit-message]');
+   const del=e.target.closest('[data-delete-message]');
+   if(edit){
+    const d=docs.find(z=>z.id===edit.dataset.editMessage);
+    if(!d||d.data().uid!==currentUser.uid)return;
+    const value=await luminaPrompt('Modifica el contenido de tu mensaje.',{value:d.data().text||'',placeholder:'Escribe tu mensaje…'});
+    if(value===null)return;
+    const text=value.trim();if(!text)return toast('El mensaje no puede quedar vacío.');
+    try{await updateDoc(doc(db,'conversations',id,'messages',d.id),{text,editedAt:serverTimestamp()});toast('Mensaje editado.')}
+    catch(err){toast('No se pudo editar: '+err.message)}
+    return;
+   }
+   if(del){
+    const d=docs.find(z=>z.id===del.dataset.deleteMessage);
+    if(!d||d.data().uid!==currentUser.uid)return;
+    if(!await luminaConfirm('¿Eliminar este mensaje? Esta acción no se puede deshacer.',{title:'Eliminar mensaje',danger:true,confirmText:'Eliminar'}))return;
+    try{await deleteDoc(doc(db,'conversations',id,'messages',d.id));toast('Mensaje eliminado.')}
+    catch(err){toast('No se pudo eliminar: '+err.message)}
+    return;
+   }
+   const reference=e.target.closest('[data-jump-message]');
+   if(reference){
+    const target=messages.querySelector(\`[data-message="\${reference.dataset.jumpMessage}"]\`);
+    if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.remove('message-reference-highlight');void target.offsetWidth;target.classList.add('message-reference-highlight');setTimeout(()=>target.classList.remove('message-reference-highlight'),1450)}
+   }
+  };
+  messages.querySelectorAll('.comment-row').forEach(el=>{
+   let sx=0,sy=0,dx=0,dragging=false;
+   const bubble=el.querySelector('.comment-body');
+   const reset=()=>{el.classList.remove('comment-dragging','comment-reply-ready');if(bubble)bubble.style.transform='';dx=0;dragging=false};
+   el.onpointerdown=e=>{if(e.target.closest('button,input,textarea,a,[data-jump-message]'))return;sx=e.clientX;sy=e.clientY;dx=0;dragging=true};
+   el.onpointermove=e=>{
+    if(!dragging)return;
+    const mx=e.clientX-sx,my=e.clientY-sy;
+    if(Math.abs(my)>Math.abs(mx)+8){dragging=false;return}
+    if(Math.abs(mx)<5)return;
+    const mine=el.classList.contains('mine'),allowed=mine?mx<0:mx>0;
+    if(!allowed)return;
+    dx=Math.max(-92,Math.min(92,mx));
+    el.classList.add('comment-dragging');
+    if(bubble)bubble.style.transform=\`translateX(\${dx}px)\`;
+    el.classList.toggle('comment-reply-ready',Math.abs(dx)>48);
+   };
+   el.onpointerup=()=>{
+    if(!dragging)return;
+    const mine=el.classList.contains('mine'),trigger=Math.abs(dx)>=70&&(mine?dx<0:dx>0);
+    if(trigger){
+     const d=docs.find(z=>z.id===el.dataset.message);
+     if(d){
+      const input=$('messageText'),m=d.data();
+      input.dataset.replyTo=d.id;
+      input.dataset.replyName=m.authorName||'Miembro';
+      input.dataset.replyText=(m.text||'').slice(0,180);
+      input.placeholder='Respondiendo a '+input.dataset.replyName+'…';
+      $('replyComposerPreview').innerHTML=\`<b>\${esc(input.dataset.replyName)}</b><span>\${esc(input.dataset.replyText)}</span><button type="button" id="cancelReply" aria-label="Cancelar respuesta">×</button>\`;
+      $('replyComposerPreview').classList.remove('hidden');
+      $('cancelReply').onclick=clearReply;
+      input.focus();
+     }
+    }
+    reset();
+   };
+   el.onpointercancel=reset;
+  });
+  const batch=docs.filter(d=>d.data().uid!==currentUser.uid);
+  for(const d of batch){
+   try{
+    const m=d.data(),deliveredBy=[...new Set([...(m.deliveredBy||[]),currentUser.uid])],readBy=[...new Set([...(m.readBy||[]),currentUser.uid])];
+    if(deliveredBy.length!==(m.deliveredBy||[]).length||readBy.length!==(m.readBy||[]).length)await updateDoc(doc(db,'conversations',id,'messages',d.id),{deliveredBy,readBy});
+   }catch(e){console.warn(e)}
+  }
  });
- function clearReply(){const input=$('messageText');delete input.dataset.replyTo;delete input.dataset.replyName;delete input.dataset.replyText;$('replyComposerPreview')?.classList.add('hidden')}
+ function clearReply(){const input=$('messageText');delete input.dataset.replyTo;delete input.dataset.replyName;delete input.dataset.replyText;input.placeholder='Escribe un mensaje…';$('replyComposerPreview')?.classList.add('hidden')}
+ const replyPreview=$('replyComposerPreview'),composer=$('messageForm'),composerInput=$('messageText');if(replyPreview&&composer&&composerInput&&replyPreview.parentElement!==composer)composer.insertBefore(replyPreview,composerInput);
  $('messageForm').onsubmit=async e=>{e.preventDefault();const input=$('messageText'),text=input.value.trim();if(!text)return;clearTimeout(typingTimer);if(typingActive)await setMyTyping(false);input.disabled=true;try{const unread={...(x.unreadCount||{})};others.forEach(uid=>unread[uid]=(Number(unread[uid])||0)+1);unread[currentUser.uid]=0;const payload={uid:currentUser.uid,authorName:userData.displayName,text,readBy:[currentUser.uid],deliveredBy:[currentUser.uid],createdAt:serverTimestamp()};if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToName=input.dataset.replyName;payload.replyToText=input.dataset.replyText}const msgRef=await addDoc(collection(db,'conversations',id,'messages'),payload);await updateDoc(ref,{lastMessage:text,updatedAt:serverTimestamp(),unreadCount:unread});x.unreadCount=unread;const results=await Promise.allSettled(others.map(uid=>addDoc(collection(db,'notifications'),{uid,title:'Nuevo mensaje',body:(userData.displayName||'Un miembro')+': '+text.slice(0,120),conversationId:id,messageId:msgRef.id,type:'message',createdAt:serverTimestamp(),read:false})));if(results.some(r=>r.status==='rejected'))toast('Mensaje enviado, pero alguna notificación no pudo guardarse. Revisa las reglas de notifications.');input.value='';clearReply()}catch(err){toast('No se pudo enviar: '+err.message)}finally{input.disabled=false}};
 }
 async function prayerPage(){

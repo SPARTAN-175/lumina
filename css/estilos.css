@@ -3734,3 +3734,53 @@ body[data-page="chat"] .private-group-conversation .chat-compose textarea{
   body[data-page="chat"] .private-group-conversation{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important;background-size:100% auto!important}
   body[data-page="chat"] .private-group-conversation #messages{min-height:calc(100dvh - 64px - 225px - 96px)!important}
 }
+
+
+/* LUMINA · Interacciones de mensajes privadas/grupales (aisladas de Reflexiones y Temas). */
+body[data-page="chat"] .private-group-conversation .comment-row .comment-body{
+  transition:transform .18s ease,box-shadow .22s ease,background-color .22s ease;
+}
+body[data-page="chat"] .private-group-conversation .comment-row.comment-dragging .comment-body{
+  transition:none!important;
+}
+body[data-page="chat"] .private-group-conversation .comment-row.comment-reply-ready .comment-body{
+  box-shadow:0 5px 18px rgba(37,99,235,.18)!important;
+}
+body[data-page="chat"] .private-group-conversation .message-reply-preview{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:2px!important;
+  margin:0 0 7px!important;
+  padding:7px 9px!important;
+  border-left:3px solid #2563eb!important;
+  border-radius:8px!important;
+  background:rgba(37,99,235,.10)!important;
+  cursor:pointer!important;
+}
+body[data-page="chat"] .private-group-conversation .message-reply-preview b{
+  color:#1e40af!important;
+  font-size:11px!important;
+}
+body[data-page="chat"] .private-group-conversation .message-reply-preview span{
+  display:-webkit-box!important;
+  overflow:hidden!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  color:#334155!important;
+  font-size:12px!important;
+}
+body[data-page="chat"] .private-group-conversation .comment-row.message-reference-highlight .comment-body{
+  animation:luminaChatReferenceFlash 1.4s ease-out!important;
+}
+@keyframes luminaChatReferenceFlash{
+  0%{box-shadow:0 0 0 0 rgba(37,99,235,0);filter:brightness(1)}
+  18%{box-shadow:0 0 0 4px rgba(37,99,235,.28),0 5px 20px rgba(37,99,235,.18);filter:brightness(1.035)}
+  100%{box-shadow:0 0 0 0 rgba(37,99,235,0);filter:brightness(1)}
+}
+body[data-page="chat"] .private-group-conversation .comment-edited{
+  display:block!important;
+  margin-top:3px!important;
+  color:#64748b!important;
+  font-size:10px!important;
+  font-style:italic!important;
+}
