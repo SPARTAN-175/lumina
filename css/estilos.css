@@ -1281,3 +1281,831 @@ body[data-page="publication"] .publication-conversation .lumina-reaction-picker 
   width:16px!important;
   height:16px!important;
 }
+/* Biblia: indicador discreto de notas y navegación desde categorías */
+.bible-verse{position:relative}
+.verse-note-count{display:inline-flex;align-items:center;gap:3px;margin-left:8px;padding:1px 5px;border-radius:10px;background:#ffffffb8;color:#64748b;font-size:10px;line-height:1.35;vertical-align:middle}
+.verse-note-count svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linejoin:round}
+.bible-note-reference{display:grid;gap:4px;width:100%;padding:0;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer}
+.bible-note-reference strong{color:var(--blue-dark)}
+.bible-note-reference span{font-size:12px;line-height:1.5;color:#64748b}
+.bible-verse.verse-target-flash{outline:2px solid #2563eb;outline-offset:2px}
+
+/* Perfil LUMINA: solicitudes y lista de amigos */
+.profile-social-card{margin-top:14px}.profile-person-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0;text-decoration:none;color:inherit}.profile-person-row:last-child{border-bottom:0}.profile-person-main{display:flex;align-items:center;gap:10px;min-width:0;flex:1;text-decoration:none;color:inherit}.profile-person-main>span:last-child,.profile-person-text{display:grid;gap:3px;min-width:0}.profile-person-row small{display:block;color:#64748b;font-size:12px}.profile-mini-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#eaf2ff;color:#2563eb;font-weight:800}.profile-mini-avatar img{width:100%;height:100%;object-fit:cover}.profile-person-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.profile-person-actions .btn{padding:7px 10px;font-size:12px}.profile-friend-row{gap:10px}.profile-chat-hint{margin-left:auto;color:#2563eb;font-size:12px;white-space:nowrap}.public-profile-card{max-width:520px;margin:18px auto;text-align:center;padding:22px}.public-profile-avatar{width:104px;height:104px;border:3px solid #dbeafe;overflow:hidden}.public-profile-name{margin:10px 0 4px}.public-profile-details{margin:18px 0;padding:14px;border-radius:14px;background:#f8fafc;text-align:left}.public-profile-actions{display:grid;gap:9px;margin-top:18px}.public-profile-actions .btn{display:flex;justify-content:center;align-items:center}
+
+
+/* Ajuste puntual: autor y reacción Amén en tarjetas de oración */
+.prayer-author{display:flex;align-items:center;gap:10px;min-width:0;margin-bottom:12px}
+.prayer-author-avatar{width:40px;height:40px;min-width:40px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#e8efff;color:#2456a6;text-decoration:none;font-weight:700;border:1px solid #dce6f7}
+.prayer-author-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.prayer-author-meta{min-width:0;display:flex;flex-direction:column;gap:2px}
+.prayer-author-name{color:inherit;text-decoration:none;font-weight:700}
+.prayer-author-name:hover{text-decoration:underline}
+.prayer-amen-button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 11px;border:1px solid #e3eaf4;border-radius:18px;background:#f8fafc;color:#334155;font:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer}
+.prayer-amen-button .prayer-amen-emoji{font-size:19px;line-height:1}
+.prayer-amen-button.is-active{background:#eef5ff;border-color:#b8d0fa;color:#1d4ed8}
+.prayer-amen-count{font-size:12px;min-width:16px;text-align:center;color:#475569}
+.prayer-card .prayer-reactions{display:flex;align-items:center;margin:12px 0 8px}
+.prayer-card .prayer-actions:empty{display:none}
+
+/* Ajuste puntual: etiqueta de petición en una sola línea */
+.prayer-author-meta{flex:1 1 auto;min-width:0}
+.prayer-author>.pill{white-space:nowrap;flex:0 0 auto;max-width:none}
+
+/* LuminaChat shared container: private/group conversations inherit the established publication conversation geometry. */
+body[data-page="chat"] .lumina-chat-container{width:100%;max-width:none;margin:0;padding:14px max(12px,calc((100vw - 760px)/2)) 0;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;flex:1;min-height:0;gap:0}
+body[data-page="chat"] .lumina-chat-messages{width:100%;max-width:760px;margin:0 auto;flex:1;height:calc(100dvh - 330px);min-height:190px;max-height:none;overflow-y:auto;padding:10px 4px 18px;background:transparent;border:0;border-radius:0;box-shadow:none;scroll-padding-bottom:20px}
+body[data-page="chat"] .lumina-chat-container .comment-row{width:100%;margin:9px 0}
+body[data-page="chat"] .lumina-chat-container .comment-body{max-width:min(88%,560px)}
+body[data-page="chat"] .lumina-chat-container .chat-compose{position:sticky;bottom:70px;z-index:5;margin:0 auto 8px;width:100%;max-width:760px}
+body[data-page="chat"] .lumina-chat-container .message-reactions{display:flex;align-items:center;flex-wrap:wrap;gap:5px;max-width:100%;font-size:12px}
+
+
+/* LuminaChat shared composer: WhatsApp-like expanding field, blue send control. */
+.lumina-chat-container .chat-compose{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:flex-end!important;
+  gap:8px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding:8px 10px!important;
+  border:1px solid #e8edf4!important;
+  border-radius:30px!important;
+  background:#fff!important;
+  box-shadow:0 3px 14px #142d5010!important;
+}
+.lumina-chat-container .chat-compose textarea{
+  display:block!important;
+  flex:1 1 0!important;
+  width:0!important;
+  min-width:0!important;
+  min-height:52px!important;
+  max-height:calc(10 * 1.42em + 20px)!important;
+  height:52px;
+  margin:0!important;
+  padding:14px 10px!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:22px!important;
+  background:transparent!important;
+  color:#1f2937!important;
+  font:inherit!important;
+  font-size:16px!important;
+  line-height:1.42!important;
+  resize:none!important;
+  overflow-y:hidden;
+  box-shadow:none!important;
+}
+.lumina-chat-container .chat-compose textarea:focus{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.lumina-chat-container .chat-compose .send-message-btn{
+  flex:0 0 56px!important;
+  width:56px!important;
+  min-width:56px!important;
+  height:56px!important;
+  min-height:56px!important;
+  align-self:flex-end!important;
+  display:grid!important;
+  place-items:center!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#2563eb!important;
+  color:#fff!important;
+  font-size:25px!important;
+  line-height:1!important;
+  box-shadow:none!important;
+}
+.lumina-chat-container .chat-compose .send-message-btn:active{transform:scale(.96)}
+.lumina-chat-container .message-reply-composer{
+  flex:1 0 100%!important;
+  order:-1!important;
+  margin:0 0 2px!important;
+}
+
+/* Hide the global LUMINA/notification/profile strip on conversation surfaces. */
+body[data-page="publication"]>.topbar,
+body[data-page="chat"]>.topbar{display:none!important}
+
+/* Keep the hamburger inside the contextual card, not in a separate global header. */
+body[data-page="publication"] .publication-topic{
+  top:0!important;
+  padding:10px 14px 12px!important;
+  border-radius:0 0 17px 17px!important;
+}
+body[data-page="publication"] .publication-topic-topline{
+  display:flex;align-items:center;gap:10px;min-height:34px;margin-bottom:4px;
+}
+body[data-page="publication"] .publication-topic-topline .publication-menu-toggle{
+  display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;
+  padding:0;border-radius:11px;background:#eff6ff;color:#1e3a8a;
+}
+body[data-page="publication"] .publication-topic-topline .eyebrow{margin:0}
+body[data-page="publication"] .publication-topic-heading{gap:10px;align-items:center}
+body[data-page="publication"] .publication-topic-heading .page-title{
+  font-size:clamp(18px,4.8vw,24px)!important;line-height:1.16!important;margin:0!important;
+}
+body[data-page="publication"] .publication-topic .publication-info{margin-top:7px}
+body[data-page="publication"] .publication-nav{
+  top:12px!important;left:12px!important;right:auto!important;bottom:auto!important;
+}
+body[data-page="publication"] .publication-topic .bible-open-btn{
+  min-height:36px!important;height:36px!important;padding:6px 9px!important;font-size:12px!important;
+}
+
+/* Private conversations use the same contextual hamburger placement. */
+body[data-page="chat"] .chat-header-identity{
+  display:flex;align-items:center;gap:9px;
+}
+body[data-page="chat"] .chat-header-identity .publication-menu-toggle{
+  display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;
+  padding:0;border-radius:11px;background:#eff6ff;color:#1e3a8a;
+}
+body[data-page="chat"] .chatNav,
+body[data-page="chat"] .publication-nav{
+  display:none!important;position:fixed!important;top:12px!important;left:12px!important;right:auto!important;bottom:auto!important;
+  width:min(260px,calc(100vw - 24px))!important;padding:10px!important;flex-direction:column!important;
+  align-items:stretch!important;gap:3px!important;background:#fff!important;border:1px solid #e5e7eb!important;
+  border-radius:16px!important;box-shadow:0 16px 44px #0f172a25!important;z-index:9999!important;
+}
+body[data-page="chat"].chat-nav-open .publication-nav{
+  display:flex!important;visibility:visible!important;pointer-events:auto!important;
+}
+body[data-page="chat"] .publication-nav a{
+  display:flex!important;width:100%!important;max-width:none!important;align-items:center!important;justify-content:flex-start!important;
+  gap:12px!important;padding:11px 12px!important;border-radius:10px!important;font-size:13px!important;
+}
+
+/* LuminaChat · ajuste compacto del compositor, sin alterar la expansión a 10 líneas */
+.lumina-chat-container .chat-compose{
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  gap:10px!important;
+  padding:5px 7px 5px 10px!important;
+  border-radius:26px!important;
+}
+.lumina-chat-container .chat-compose textarea{
+  min-height:42px!important;
+  height:42px;
+  max-height:calc(10 * 1.42em + 18px)!important;
+  padding:9px 10px!important;
+  border-radius:18px!important;
+  line-height:1.42!important;
+}
+.lumina-chat-container .chat-compose .send-message-btn{
+  flex:0 0 42px!important;
+  width:42px!important;
+  min-width:42px!important;
+  height:42px!important;
+  min-height:42px!important;
+  align-self:center!important;
+  margin-left:2px!important;
+  font-size:20px!important;
+}
+
+
+/* LuminaChat · compositor más compacto, manteniendo el crecimiento hasta 10 líneas */
+.lumina-chat-container .chat-compose{
+  padding:4px 6px 4px 8px!important;
+  gap:8px!important;
+  align-items:center!important;
+}
+.lumina-chat-container .chat-compose textarea{
+  min-height:38px!important;
+  height:38px;
+  padding:6px 8px!important;
+  line-height:1.42!important;
+  border-radius:16px!important;
+  max-height:calc(10 * 1.42em + 14px)!important;
+}
+.lumina-chat-container .chat-compose .send-message-btn{
+  flex:0 0 38px!important;
+  width:38px!important;
+  min-width:38px!important;
+  height:38px!important;
+  min-height:38px!important;
+  align-self:center!important;
+  margin:0!important;
+  font-size:19px!important;
+}
+
+
+/* LUMINA · Restauración del estilo original de reacciones superpuestas */
+.comment-row,
+.comment-row .comment-body,
+.comment-reactions,
+.comment-reactions-with-actions{
+  overflow:visible!important;
+}
+.comment-reactions{
+  position:relative!important;
+  width:max-content;
+  max-width:100%;
+  min-height:0!important;
+  margin-top:0!important;
+  display:flex;
+  align-items:center;
+}
+.comment-reactions:has(.lumina-reaction-summary){
+  margin-top:7px!important;
+  min-height:25px!important;
+}
+.reaction-stack{
+  display:inline-flex!important;
+  align-items:center!important;
+  padding-left:0!important;
+  isolation:isolate;
+}
+.reaction-stack-item{
+  position:relative!important;
+  z-index:calc(10 - var(--reaction-index,0))!important;
+  width:25px!important;
+  height:25px!important;
+  min-width:25px!important;
+  padding:0!important;
+  margin:0 0 0 -8px!important;
+  border:2px solid #fff!important;
+  border-radius:50%!important;
+  background:#eef2ff!important;
+  display:grid!important;
+  place-items:center!important;
+  font-size:15px!important;
+  line-height:1!important;
+  box-shadow:0 1px 2px #0f172a20!important;
+}
+.reaction-stack-item:first-child{margin-left:0!important}
+.reaction-stack-item.mine{outline:2px solid #93c5fd!important;outline-offset:1px}
+
+/* La bandeja vuelve a ser transparente: solo flotan los emojis, sin pastilla blanca. */
+.lumina-reaction-picker{
+  position:absolute!important;
+  z-index:90!important;
+  display:none!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  gap:3px!important;
+  padding:0!important;
+  max-width:min(94vw,390px)!important;
+  width:max-content!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  white-space:nowrap!important;
+}
+.lumina-reaction-picker.visible{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+.lumina-reaction-option{
+  width:36px!important;
+  height:36px!important;
+  min-width:36px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  display:grid!important;
+  place-items:center!important;
+}
+.lumina-reaction-option span{
+  display:block!important;
+  width:1.25em!important;
+  height:1.25em!important;
+  font-size:23px!important;
+  line-height:1!important;
+  text-align:center!important;
+}
+
+/* Mensajes ajenos: bandeja desde la izquierda. Mensajes propios: desde la derecha hacia la izquierda. */
+.comment-row:not(.mine) .comment-reactions .lumina-reaction-picker,
+.comment-row:not(.mine) .comment-reactions-with-actions .lumina-reaction-picker,
+.comment-row:not(.mine) .message-reactions .lumina-reaction-picker{
+  left:0!important;
+  right:auto!important;
+  bottom:calc(100% + 7px)!important;
+  justify-content:flex-start!important;
+}
+.comment-row.mine .comment-reactions .lumina-reaction-picker,
+.comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker,
+.comment-row.mine .message-reactions .lumina-reaction-picker{
+  left:auto!important;
+  right:0!important;
+  bottom:calc(100% + 7px)!important;
+  justify-content:flex-end!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-picker,
+body[data-page="chat"] .private-chat-conversation .lumina-reaction-picker{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+
+
+/* Corrección de sentido: el selector de TODOS los emojis sí lleva pastilla;
+   lo transparente es el resumen de reacciones ya aplicadas. */
+.comment-body .lumina-reaction-picker,
+.chat-bubble .lumina-reaction-picker,
+.private-chat-messages .lumina-reaction-picker{
+  position:absolute!important;
+  display:none!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  gap:2px!important;
+  width:max-content!important;
+  max-width:min(94vw,390px)!important;
+  padding:6px 9px!important;
+  background:rgba(255,255,255,.98)!important;
+  border:1px solid #e5eaf1!important;
+  border-radius:24px!important;
+  box-shadow:0 5px 20px rgba(15,23,42,.18)!important;
+  overflow:visible!important;
+  white-space:nowrap!important;
+}
+.comment-body .lumina-reaction-picker.visible,
+.chat-bubble .lumina-reaction-picker.visible,
+.private-chat-messages .lumina-reaction-picker.visible{
+  display:flex!important;
+}
+.comment-body .lumina-reaction-option,
+.chat-bubble .lumina-reaction-option,
+.private-chat-messages .lumina-reaction-option{
+  width:34px!important;height:34px!important;min-width:34px!important;
+  border:0!important;border-radius:50%!important;background:transparent!important;
+  display:grid!important;place-items:center!important;padding:0!important;
+}
+.comment-body .lumina-reaction-option span,
+.chat-bubble .lumina-reaction-option span,
+.private-chat-messages .lumina-reaction-option span{
+  font-size:23px!important;line-height:1!important;
+}
+
+/* Las reacciones ya aplicadas quedan transparentes y sobresalen un poco
+   del borde inferior de la burbuja, con emojis más superpuestos. */
+.comment-body .comment-reactions,
+.comment-body .message-reactions,
+.private-chat-messages .comment-reactions,
+.private-chat-messages .message-reactions{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  width:max-content!important;
+  max-width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.comment-body .comment-reactions:has(.reaction-stack),
+.comment-body .message-reactions:has(.reaction-stack),
+.private-chat-messages .comment-reactions:has(.reaction-stack),
+.private-chat-messages .message-reactions:has(.reaction-stack){
+  margin-top:7px!important;
+  margin-bottom:-17px!important;
+}
+.comment-body .reaction-stack,
+.private-chat-messages .reaction-stack{
+  display:inline-flex!important;
+  align-items:center!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.comment-body .reaction-stack-item,
+.private-chat-messages .reaction-stack-item{
+  width:25px!important;height:25px!important;min-width:25px!important;
+  margin-left:-11px!important;
+  border:2px solid transparent!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  display:grid!important;place-items:center!important;
+  font-size:17px!important;line-height:1!important;
+}
+.comment-body .reaction-stack-item:first-child,
+.private-chat-messages .reaction-stack-item:first-child{margin-left:0!important}
+.comment-body .reaction-stack-item.mine,
+.private-chat-messages .reaction-stack-item.mine{
+  outline:0!important;
+}
+.comment-body .reaction-count,
+.private-chat-messages .reaction-count{
+  margin-left:4px!important;
+  color:#64748b!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  font-size:11px!important;
+}
+
+
+/* El resumen de reacciones aplicadas es el elemento transparente. */
+.comment-body .lumina-reaction-summary,
+.private-chat-messages .lumina-reaction-summary{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:4px!important;
+  padding:0!important;
+  margin:0!important;
+  min-height:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.comment-body .reaction-total,
+.private-chat-messages .reaction-total{
+  padding:0!important;
+  margin-left:3px!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:#64748b!important;
+  font-size:11px!important;
+}
+
+
+/* Ajuste preciso: transparente únicamente el contenedor exterior bajo el mensaje.
+   Las reacciones colocadas conservan sus pastillas y fondo individuales. */
+.comment-body .comment-reactions,
+.comment-body .message-reactions,
+.private-chat-messages .comment-reactions,
+.private-chat-messages .message-reactions{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+
+/* El resumen y cada emoji conservan su presentación en pastilla. */
+.comment-body .lumina-reaction-summary,
+.private-chat-messages .lumina-reaction-summary{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:4px!important;
+  padding:3px 7px!important;
+  background:rgba(255,255,255,.96)!important;
+  border:1px solid #e5eaf1!important;
+  border-radius:18px!important;
+  box-shadow:0 2px 7px rgba(15,23,42,.10)!important;
+}
+.comment-body .reaction-stack-item,
+.private-chat-messages .reaction-stack-item{
+  background:#f1f5f9!important;
+  border:2px solid #fff!important;
+  box-shadow:0 1px 3px rgba(15,23,42,.14)!important;
+  margin-left:-10px!important;
+}
+.comment-body .reaction-stack-item:first-child,
+.private-chat-messages .reaction-stack-item:first-child{
+  margin-left:0!important;
+}
+
+
+/* LuminaChat · compositor como WhatsApp: campo independiente y botón separado */
+.lumina-chat-container .chat-compose{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  gap:10px!important;
+  padding:4px 8px 8px!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.lumina-chat-container .chat-compose textarea{
+  display:block!important;
+  flex:1 1 auto!important;
+  width:0!important;
+  min-width:0!important;
+  min-height:38px!important;
+  height:38px!important;
+  max-height:calc(10 * 1.42em + 10px)!important;
+  padding:5px 9px!important;
+  margin:0!important;
+  border:1px solid #e5eaf1!important;
+  border-radius:20px!important;
+  background:#fff!important;
+  box-shadow:0 1px 3px rgba(15,23,42,.06)!important;
+  line-height:1.42!important;
+  resize:none!important;
+  overflow-y:hidden;
+}
+.lumina-chat-container .chat-compose textarea:focus{
+  outline:none!important;
+  border-color:#d5deeb!important;
+  box-shadow:0 1px 3px rgba(15,23,42,.06)!important;
+}
+.lumina-chat-container .chat-compose .send-message-btn{
+  flex:0 0 38px!important;
+  width:38px!important;
+  min-width:38px!important;
+  height:38px!important;
+  min-height:38px!important;
+  align-self:center!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:50%!important;
+  background:#2563eb!important;
+  display:grid!important;
+  place-items:center!important;
+}
+
+/* Los emojis colocados se solapan aproximadamente a la mitad, como en el diseño original. */
+.comment-body .reaction-stack-item,
+.private-chat-messages .reaction-stack-item{
+  margin-left:-12px!important;
+}
+.comment-body .reaction-stack-item:first-child,
+.private-chat-messages .reaction-stack-item:first-child{
+  margin-left:0!important;
+}
+
+
+/* LUMINA · ajuste solicitado: contenedor exterior transparente */
+body[data-page="publication"] .publication-conversation .chat-compose,
+body[data-page="chat"] .lumina-chat-container .chat-compose{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  border-radius:0!important;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;
+}
+
+/* El campo conserva su fondo blanco; placeholder centrado verticalmente. */
+body[data-page="publication"] .publication-conversation .chat-compose textarea,
+body[data-page="chat"] .lumina-chat-container .chat-compose textarea{
+  display:flex!important;
+  align-items:center!important;
+  box-sizing:border-box!important;
+  text-align:left!important;
+  padding-top:8px!important;
+  padding-bottom:8px!important;
+  line-height:22px!important;
+}
+
+/* Selector emergente: fondo visible, pastilla blanca y desplazamiento leve a la derecha. */
+body[data-page="publication"] .publication-conversation .comment-row .comment-body .lumina-reaction-picker,
+body[data-page="chat"] .lumina-chat-container .comment-row .comment-body .lumina-reaction-picker{
+  background:rgba(255,255,255,.98)!important;
+  border:1px solid #e5eaf1!important;
+  box-shadow:0 5px 20px rgba(15,23,42,.18)!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row:not(.mine) .comment-body .lumina-reaction-picker,
+body[data-page="chat"] .lumina-chat-container .comment-row:not(.mine) .comment-body .lumina-reaction-picker{
+  left:8px!important;
+  right:auto!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-body .lumina-reaction-picker,
+body[data-page="chat"] .lumina-chat-container .comment-row.mine .comment-body .lumina-reaction-picker{
+  right:8px!important;
+  left:auto!important;
+}
+
+
+/* Recuperación exacta de reacciones desde el ZIP de ajustes confirmado por el usuario */
+/* La fila exterior no pinta fondo; la pastilla de reacciones conserva su fondo blanco.
+   Se superpone ligeramente al borde inferior de la burbuja, sin crear altura extra. */
+body[data-page="publication"] .publication-conversation .comment-body{
+  position:relative!important;
+}
+body[data-page="publication"] .publication-conversation .comment-reactions-with-actions{
+  position:absolute!important;
+  left:12px!important;
+  bottom:-15px!important;
+  z-index:5!important;
+  width:auto!important;
+  max-width:calc(100% - 24px)!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body[data-page="publication"] .publication-conversation .comment-reactions-with-actions:empty{
+  display:none!important;
+}
+body[data-page="publication"] .publication-conversation .comment-reactions-with-actions:has(.lumina-reaction-summary){
+  display:flex!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-summary{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  padding:3px 8px!important;
+  border-radius:999px!important;
+  background:#fff!important;
+  border:1px solid #e2e8f0!important;
+  box-shadow:0 2px 7px rgba(15,23,42,.14)!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-picker{
+  background:#fff!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:28px!important;
+  box-shadow:0 8px 30px rgba(15,23,42,.17)!important;
+}
+
+
+
+/* LUMINA · Tamaño uniforme y discreto de emojis de reacción */
+body[data-page="publication"] .publication-conversation .reaction-stack-item,
+body[data-page="publication"] .publication-conversation .lumina-reaction-option span{
+  width:22px!important;
+  height:22px!important;
+  min-width:22px!important;
+  max-width:22px!important;
+  padding:0!important;
+  margin:0!important;
+  font-size:15px!important;
+  line-height:22px!important;
+  display:inline-grid!important;
+  place-items:center!important;
+  text-align:center!important;
+  transform:none!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-option{
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  max-width:30px!important;
+  padding:0!important;
+  margin:0!important;
+  display:inline-grid!important;
+  place-items:center!important;
+  border-radius:50%!important;
+}
+body[data-page="publication"] .publication-conversation .reaction-stack-item{
+  border-width:1.5px!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-summary{
+  padding:2px 6px!important;
+  gap:4px!important;
+  min-height:27px!important;
+}
+
+
+/* LUMINA · Evitar que el selector de reacciones de mensajes propios se corte */
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
+  left:auto!important;
+  right:0!important;
+  width:max-content!important;
+  max-width:calc(100vw - 20px)!important;
+  box-sizing:border-box!important;
+  display:none;
+  flex-wrap:wrap!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:4px!important;
+  overflow:visible!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker.visible{
+  display:flex!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions{
+  overflow:visible!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-body{
+  overflow:visible!important;
+}
+
+
+/* LUMINA · Selector propio alineado sobre la burbuja */
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
+  margin:0!important;
+  transform:none!important;
+  gap:3px!important;
+  justify-content:center!important;
+  align-items:center!important;
+}
+
+
+/* LUMINA · La reacción propia conserva exactamente el tamaño de las demás */
+body[data-page="publication"] .publication-conversation .reaction-stack-item.mine{
+  outline:0!important;
+  outline-offset:0!important;
+  box-shadow:0 0 0 1px #93c5fd!important;
+}
+
+
+/* LUMINA · El selector prolongado debe quedar visible sobre cualquier burbuja */
+body[data-page="publication"] .publication-conversation .comment-row,
+body[data-page="publication"] .publication-conversation .comment-body,
+body[data-page="publication"] .publication-conversation .comment-reactions-with-actions{
+  overflow:visible!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-picker.visible{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+
+
+/* LUMINA · En escritorio, botón de reacciones visible solo al pasar el cursor */
+body[data-page="publication"] .publication-conversation .comment-body{
+  position:relative;
+}
+body[data-page="publication"] .publication-conversation .lumina-desktop-reaction-trigger{
+  display:none;
+  position:absolute;
+  right:8px;
+  top:8px;
+  z-index:5;
+  width:30px;
+  height:30px;
+  border:1px solid #dbe5f2;
+  border-radius:50%;
+  background:#fff;
+  color:#315b9d;
+  font-size:19px;
+  line-height:1;
+  padding:0;
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(20,45,80,.12);
+}
+@media (hover:hover) and (pointer:fine){
+  body[data-page="publication"] .publication-conversation .comment-body:hover .lumina-desktop-reaction-trigger,
+  body[data-page="publication"] .publication-conversation .lumina-desktop-reaction-trigger:focus-visible{
+    display:grid;
+    place-items:center;
+  }
+}
+@media (hover:none), (pointer:coarse){
+  body[data-page="publication"] .publication-conversation .lumina-desktop-reaction-trigger{
+    display:none!important;
+  }
+}
+
+
+/* LUMINA · Botón de reacción anclado a la burbuja, no a la fila inferior */
+body[data-page="publication"] .publication-conversation .comment-body{
+  position:relative!important;
+}
+body[data-page="publication"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger{
+  display:none;
+  position:absolute!important;
+  top:6px!important;
+  right:6px!important;
+  z-index:12!important;
+  width:28px!important;
+  height:28px!important;
+  border-radius:50%!important;
+  border:1px solid #dbe5f2!important;
+  background:#fff!important;
+  color:#315b9d!important;
+  padding:0!important;
+  line-height:1!important;
+  cursor:pointer!important;
+}
+@media (hover:hover) and (pointer:fine){
+ body[data-page="publication"] .publication-conversation .comment-body:hover > .lumina-desktop-reaction-trigger,
+ body[data-page="publication"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger:focus-visible{display:grid!important;place-items:center!important}
+}
+@media (hover:none), (pointer:coarse){
+ body[data-page="publication"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger{display:none!important}
+}
+
+/* LUMINA · Último ajuste: selector propio hacia el borde derecho y acciones compactas */
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions{
+  position:relative!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
+  left:auto!important;
+  right:0!important;
+  bottom:calc(100% + 8px)!important;
+  top:auto!important;
+  width:max-content!important;
+  max-width:min(94vw,390px)!important;
+  box-sizing:border-box!important;
+  transform:translateX(0)!important;
+  flex-wrap:wrap!important;
+  justify-content:flex-end!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-picker .comment-inline-actions .comment-icon-action{
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  padding:5px!important;
+  border-radius:10px!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-picker .comment-inline-actions .comment-icon-action svg{
+  width:16px!important;
+  height:16px!important;
+}
