@@ -36,7 +36,10 @@ onAuthStateChanged(auth,async user=>{
    const button=e.currentTarget;button.disabled=true;button.textContent='Abriendo chat…';
    try{
     const qs=await getDocs(query(collection(db,'conversations'),where('members','array-contains',user.uid)));
-    const existing=qs.docs.find(d=>d.data().type==='private'&&(d.data().members||[]).includes(uid));
+    const existing=qs.docs.filter(d=>d.data().type!=='group'&&(d.data().members||[]).includes(uid)).sort((a,b)=>{
+     const ah=a.data().type==='help'?1:0,bh=b.data().type==='help'?1:0;
+     return bh-ah||(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0);
+    })[0];
     let conversationId=existing?.id;
     if(!conversationId){
      const created=await addDoc(collection(db,'conversations'),{

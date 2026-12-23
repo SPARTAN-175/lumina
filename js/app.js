@@ -226,7 +226,7 @@ async function helpPage(){if(!churchId())return $('counselorList').innerHTML='<d
 function pairKey(a,b){return [a,b].sort().join('__')}
 async function areFriends(uid){const s=await getDocs(query(collection(db,'friendships'),where('members','array-contains',currentUser.uid)));return s.docs.some(d=>d.id===pairKey(currentUser.uid,uid))}
 async function sendFriendRequest(uid){if(uid===currentUser.uid)return;const key=pairKey(currentUser.uid,uid);try{if(await areFriends(uid))return toast('Ya son contactos.');const outgoing=await getDocs(query(collection(db,'friendRequests'),where('fromUid','==',currentUser.uid),where('toUid','==',uid)));if(outgoing.docs.some(d=>d.data().status==='pending'))return toast('Ya hay una solicitud pendiente.');const incoming=await getDocs(query(collection(db,'friendRequests'),where('fromUid','==',uid),where('toUid','==',currentUser.uid)));if(incoming.docs.some(d=>d.data().status==='pending'))return toast('Esta persona ya te envió una solicitud. Revísala en Solicitudes recibidas.');await setDoc(doc(db,'friendRequests',key),{fromUid:currentUser.uid,toUid:uid,fromName:userData.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()});try{await addDoc(collection(db,'notifications'),{uid,requestId:key,title:'Solicitud de amistad',body:(userData.displayName||'Una persona')+' quiere agregarte a sus contactos.',type:'friend_request',requesterUid:currentUser.uid,createdAt:serverTimestamp(),read:false})}catch(notifyErr){console.warn('Solicitud guardada, pero no se pudo crear la notificación:',notifyErr)}toast('Solicitud enviada.')}catch(e){toast('No se pudo enviar la solicitud: '+e.message)}}
-async function openConversation(otherUid,type='private'){if(type==='private'&&!(await areFriends(otherUid)))return toast('Primero deben aceptar la solicitud de amistad.');const q0=query(collection(db,'conversations'),where('members','array-contains',currentUser.uid),where('type','==',type));const s=await getDocs(q0);let found=s.docs.find(d=>d.data().members?.includes(otherUid));if(!found){const data={churchId:churchId()||null,type,members:[currentUser.uid,otherUid],unreadCount:{[currentUser.uid]:0,[otherUid]:0},createdAt:serverTimestamp(),updatedAt:serverTimestamp()};const ref=await addDoc(collection(db,'conversations'),data);location.href='chat.html?id='+ref.id}else location.href='chat.html?id='+found.id}
+async function openConversation(otherUid,type='private'){if(type==='private'&&!(await areFriends(otherUid)))return toast('Primero deben aceptar la solicitud de amistad.');const q0=query(collection(db,'conversations'),where('members','array-contains',currentUser.uid));const s=await getDocs(q0);let found=s.docs.filter(d=>d.data().type!=='group'&&(d.data().members||[]).includes(otherUid)).sort((a,b)=>{const ah=a.data().type==='help'?1:0,bh=b.data().type==='help'?1:0;return bh-ah||(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0)})[0];if(!found){const data={churchId:churchId()||null,type,members:[currentUser.uid,otherUid],unreadCount:{[currentUser.uid]:0,[otherUid]:0},createdAt:serverTimestamp(),updatedAt:serverTimestamp()};const ref=await addDoc(collection(db,'conversations'),data);location.href='chat.html?id='+ref.id}else location.href='chat.html?id='+found.id}
 async function chatsPage(){
  const privateList=$('privateConversationList'),groupList=$('groupConversationList');
  if(!privateList||!groupList)return;
@@ -262,19 +262,36 @@ async function chatsPage(){
  }
  const q0=query(collection(db,'conversations'),where('members','array-contains',currentUser.uid));
  const stopConversations=onSnapshot(q0,async snap=>{
-  const rows=snap.docs.sort((a,b)=>(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0));
-  const priv=[],groups=[];
+  const rows=snap.docs.slice().sort((a,b)=>(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0));
+  const priv=[],groups=[],oneChatPerMember=new Map();
+  // Agrupar todas las conversaciones no grupales por el UID del otro integrante.
+  // Si existían hilos privados duplicados o un hilo de ayuda y otro privado, mostrar solo uno.
   for(const d of rows){
    const x=d.data(),members=Array.isArray(x.members)?x.members:[],other=members.find(m=>m!==currentUser.uid);
-   const isGroup=x.type==='group',profile=!isGroup&&other?await safeProfile(other):null;
-   const name=isGroup?(x.title||'Grupo'):(profile?.displayName||'Conversación');
-   const handle=profile?.handle||'',photo=profile?.photoURL||'',unread=Number(x.unreadCount?.[currentUser.uid]||0);
-   const avatar=photo?`<img src="${esc(photo)}" alt="">`:esc((name||'U').slice(0,1).toUpperCase());
-   const card=`<a class="list-item conversation-item" href="chat.html?id=${encodeURIComponent(d.id)}">
-    <div class="conversation-main"><span class="avatar-placeholder">${avatar}</span><div class="conversation-copy"><div class="row between"><h3>${esc(name)}</h3>${unread?`<span class="unread-badge">${unread>99?'99+':unread}</span>`:''}</div><p>${esc(x.lastMessage||'Abrir conversación')}</p><small class="muted">${isGroup?`${members.length} integrantes`:handle?'@'+esc(handle):'Chat privado'} · ${ts(x.updatedAt)}</small></div></div>
-   </a>`;
-   (isGroup?groups:priv).push(card);
+   if(x.type==='group'){groups.push(d);continue}
+   if(!other)continue;
+   const current=oneChatPerMember.get(other);
+   if(!current || (x.type==='help' && current.data().type!=='help'))oneChatPerMember.set(other,d);
   }
+  const privateRows=[...oneChatPerMember.values()].sort((a,b)=>(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0));
+  for(const d of privateRows){
+   const x=d.data(),members=Array.isArray(x.members)?x.members:[],other=members.find(m=>m!==currentUser.uid);
+   const profile=other?await safeProfile(other):null;
+   const name=profile?.displayName||'Conversación',photo=profile?.photoURL||'',unread=Number(x.unreadCount?.[currentUser.uid]||0);
+   const avatar=photo?`<img src="${esc(photo)}" alt="">`:esc((name||'U').slice(0,1).toUpperCase());
+   const isHelp=x.type==='help';
+   const card=`<a class="list-item conversation-item ${isHelp?'conversation-item-help':''}" href="chat.html?id=${encodeURIComponent(d.id)}">
+    <span class="avatar-placeholder">${avatar}</span><div class="conversation-copy"><div class="row between"><h3>${esc(name)}</h3>${unread?`<span class="unread-badge">${unread>99?'99+':unread}</span>`:''}</div><p>${esc(x.lastMessage||'Abrir conversación')}</p></div>
+   </a>`;
+   priv.push(card);
+  }
+  const groupCards=[];
+  for(const d of groups){
+   const x=d.data(),members=Array.isArray(x.members)?x.members:[],name=x.title||'Grupo',unread=Number(x.unreadCount?.[currentUser.uid]||0);
+   const avatar=esc(name.slice(0,1).toUpperCase());
+   groupCards.push(`<a class="list-item conversation-item" href="chat.html?id=${encodeURIComponent(d.id)}"><span class="avatar-placeholder">${avatar}</span><div class="conversation-copy"><div class="row between"><h3>${esc(name)}</h3>${unread?`<span class="unread-badge">${unread>99?'99+':unread}</span>`:''}</div><p>${esc(x.lastMessage||'Abrir conversación')}</p></div></a>`);
+  }
+  groups.length=0;groups.push(...groupCards);
   privateList.innerHTML=priv.join('')||'<div class="empty">Aún no tienes chats privados.</div>';
   groupList.innerHTML=groups.join('')||'<div class="empty">Aún no perteneces a grupos.</div>';
  },err=>{

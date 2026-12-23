@@ -2063,3 +2063,35 @@ body[data-page="chats"] .conversation-item-help .avatar-placeholder{background:#
 body[data-page="chats"] .conversation-search-results{margin:0 0 14px}
 body[data-page="chats"] .conversation-search-results .conversation-item{width:calc(100% - 12px)}
 body[data-page="chats"] .chat-mode-panel .list{padding-top:2px}
+
+
+/* LUMINA · Lista compacta de chats privados sin datos secundarios ni separación. */
+body[data-page="chats"] .chat-mode-panel .list{
+  display:flex;
+  flex-direction:column;
+  gap:0!important;
+  padding:0!important;
+  overflow:hidden;
+  border:1px solid #e3eaf5;
+  border-radius:15px;
+  background:#fff;
+}
+body[data-page="chats"] .chat-mode-panel .conversation-item{
+  width:100%;
+  max-width:none;
+  min-height:62px;
+  margin:0!important;
+  padding:8px 11px;
+  border:0!important;
+  border-bottom:1px solid #edf1f7!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:#fff;
+}
+body[data-page="chats"] .chat-mode-panel .conversation-item:last-child{border-bottom:0!important}
+body[data-page="chats"] .chat-mode-panel .conversation-item-help{
+  background:#fff8e8!important;
+  border-left:4px solid #e5a12a!important;
+}
+body[data-page="chats"] .conversation-copy h3{margin:0!important}
+body[data-page="chats"] .conversation-copy p{margin:2px 0 0!important}
