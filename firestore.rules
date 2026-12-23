@@ -78,8 +78,10 @@ service cloud.firestore {
 
   match /peticiones_oracion/{id} {
    allow read: if signed() && (
-    (resource.data.keys().hasAny(['churchId']) && churchMember(resource.data.churchId)) ||
-    !resource.data.keys().hasAny(['churchId'])
+    resource.data.uid == request.auth.uid ||
+    resource.data.usuarioId == request.auth.uid ||
+    (resource.data.activa == true && resource.data.keys().hasAny(['churchId']) && churchMember(resource.data.churchId)) ||
+    (!resource.data.keys().hasAny(['churchId']) && resource.data.activa == true)
    );
    allow create: if hasUser() && request.resource.data.uid == request.auth.uid && request.resource.data.usuarioId == request.auth.uid && request.resource.data.churchId == me().churchId && request.resource.data.activa == true;
    allow update: if signed() && (
@@ -88,12 +90,14 @@ service cloud.firestore {
    );
    allow delete: if platformAdmin();
    match /reacciones/{uid} {
-    allow read: if signed() && (
-     get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.churchId == me().churchId ||
-     !get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.keys().hasAny(['churchId'])
-    );
-    allow create, update: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.reaction in ['amen','love','joy','fun','moved','strength'];
-    allow delete: if signed() && request.auth.uid == uid;
+    allow read: if signed() &&
+     get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.activa == true &&
+     get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.churchId == me().churchId;
+    allow create, update: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.reaction == 'amen' &&
+     get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.activa == true &&
+     churchMember(get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.churchId);
+    allow delete: if signed() && request.auth.uid == uid &&
+     get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.activa == true;
    }
   }
   match /comments/{id} {
