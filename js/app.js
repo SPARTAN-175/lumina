@@ -158,7 +158,6 @@ async function publicationPage(){
    return `${divider}<article class="comment-row ${mine?'mine':''}" data-comment="${d.id}">
     <div class="comment-body">
      <div class="comment-heading"><strong>${esc(x.authorName||'Miembro')}</strong><time>${ts(x.createdAt)}</time></div>
-     ${x.replyToText?`<button type="button" class="reply-preview" data-jump="${esc(x.replyTo||'')}">Respondiendo a: ${esc(x.replyToText)}</button>`:''}
      <p class="comment-text ${long?'comment-text-collapsed':''}" data-comment-text>${esc(x.text||'')}</p>
      ${long?'<button type="button" class="comment-expand" data-comment-expand>Ver más</button>':''}
      ${x.editedAt?'<small class="comment-edited">Mensaje editado</small>':''}
