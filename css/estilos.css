@@ -1131,3 +1131,27 @@ body[data-page="publication"] .publication-conversation .lumina-reaction-summary
   gap:4px!important;
   min-height:27px!important;
 }
+
+
+/* LUMINA · Corrección precisa: compositor más compacto y aro propio sin crecer */
+body[data-page="publication"] .publication-conversation #commentForm{
+  padding:4px 9px calc(4px + env(safe-area-inset-bottom))!important;
+  gap:5px!important;
+  border-radius:14px 14px 0 0!important;
+  box-shadow:0 -3px 14px rgba(15,23,42,.10)!important;
+}
+body[data-page="publication"] .publication-conversation #commentForm #commentText{
+  min-height:44px!important;
+  padding:8px 10px!important;
+}
+body[data-page="publication"] .publication-conversation #commentForm #commentReplyPreview{
+  padding:6px 38px 6px 10px!important;
+  margin:0!important;
+  gap:1px!important;
+}
+body[data-page="publication"] .publication-conversation .reaction-stack-item.mine{
+  outline:1.5px solid #93c5fd!important;
+  outline-offset:-2px!important;
+  box-shadow:none!important;
+  box-sizing:border-box!important;
+}
