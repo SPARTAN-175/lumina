@@ -1971,3 +1971,13 @@ body[data-page="publication"] .publication-conversation .chat-compose{
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
 }
+
+
+/* LUMINA · Fondo exterior del compositor de comentarios transparente. */
+body[data-page="publication"] .publication-conversation #commentForm{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
