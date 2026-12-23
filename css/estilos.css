@@ -1468,79 +1468,28 @@ body[data-page="chat"] .publication-nav a{
   font-size:20px!important;
 }
 
-/* LuminaChat · restaurar el selector de reacciones con la presentación definitiva de Reflexión diaria */
-.lumina-chat-container .comment-row,
-.lumina-chat-container .comment-body,
-.lumina-chat-container .message-reactions{
-  overflow:visible!important;
-}
-.lumina-chat-container .comment-body{position:relative!important}
-.lumina-chat-container .message-reactions{
-  position:relative!important;
-  display:flex!important;
+
+/* LuminaChat · compositor más compacto, manteniendo el crecimiento hasta 10 líneas */
+.lumina-chat-container .chat-compose{
+  padding:4px 6px 4px 8px!important;
+  gap:8px!important;
   align-items:center!important;
-  flex-wrap:wrap!important;
-  min-height:0!important;
-  max-width:100%!important;
 }
-.lumina-chat-container .message-reactions .lumina-reaction-picker{
-  position:absolute!important;
-  left:0!important;
-  right:auto!important;
-  bottom:calc(100% + 8px)!important;
-  top:auto!important;
-  z-index:75!important;
-  display:none!important;
-  width:max-content!important;
-  max-width:min(94vw,390px)!important;
-  box-sizing:border-box!important;
-  flex-wrap:wrap!important;
-  justify-content:flex-start!important;
-  align-items:center!important;
-  gap:3px!important;
-  padding:7px!important;
-  overflow:visible!important;
-  white-space:normal!important;
-  border:1px solid #e2e8f0!important;
-  border-radius:28px!important;
-  background:#fff!important;
-  box-shadow:0 8px 30px rgba(15,23,42,.17)!important;
+.lumina-chat-container .chat-compose textarea{
+  min-height:38px!important;
+  height:38px;
+  padding:6px 8px!important;
+  line-height:1.42!important;
+  border-radius:16px!important;
+  max-height:calc(10 * 1.42em + 14px)!important;
 }
-.lumina-chat-container .message-reactions .lumina-reaction-picker.visible{
-  display:flex!important;
-  visibility:visible!important;
-  opacity:1!important;
-  pointer-events:auto!important;
-}
-.lumina-chat-container .comment-row.mine .message-reactions .lumina-reaction-picker{
-  left:auto!important;
-  right:0!important;
-  justify-content:flex-end!important;
-  max-width:min(94vw,390px)!important;
-}
-.lumina-chat-container .message-reactions .lumina-reaction-option{
-  display:grid!important;
-  justify-items:center!important;
-  min-width:43px!important;
-  padding:5px 6px!important;
-  border:0!important;
-  border-radius:18px!important;
-  background:transparent!important;
-  color:#475569!important;
-}
-.lumina-chat-container .message-reactions .lumina-reaction-option span{
-  display:block!important;
-  font-size:25px!important;
-  line-height:1.2!important;
-}
-.lumina-chat-container .message-reactions .lumina-reaction-option small{
-  font-size:9px!important;
-  white-space:nowrap!important;
-}
-.lumina-chat-container .comment-row.mine .comment-body,
-.lumina-chat-container .comment-row:not(.mine) .comment-body{
-  overflow:visible!important;
-}
-.lumina-chat-container .comment-body>.lumina-desktop-reaction-trigger{
-  z-index:12!important;
+.lumina-chat-container .chat-compose .send-message-btn{
+  flex:0 0 38px!important;
+  width:38px!important;
+  min-width:38px!important;
+  height:38px!important;
+  min-height:38px!important;
+  align-self:center!important;
+  margin:0!important;
+  font-size:19px!important;
 }
