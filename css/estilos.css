@@ -2033,3 +2033,33 @@ body[data-page="publication"] .publication-conversation #commentForm{
  .person-search-actions .btn{font-size:10px;padding:5px 6px}
  .request-result{align-items:flex-start;flex-direction:column}
 }
+
+
+/* LUMINA · Fondo azul suave continuo en el apartado de conversaciones. */
+body[data-page="chats"]{background:#edf4ff!important}
+body[data-page="chats"] .wrap{background:transparent!important}
+body[data-page="chats"] .chat-mode-tabs{margin-bottom:8px}
+body[data-page="chats"] .conversation-search-wrap{margin:8px 0 10px}
+body[data-page="chats"] .conversation-search-wrap input{
+  width:100%;height:39px;padding:8px 13px;border:1px solid #dce6f5;border-radius:12px;
+  background:#fff;color:var(--ink);font-size:13px;outline:none;
+}
+body[data-page="chats"] .conversation-search-wrap input:focus{border-color:#8db3f7;box-shadow:0 0 0 3px rgba(37,99,235,.09)}
+body[data-page="chats"] .conversation-item{
+  width:calc(100% - 12px);max-width:620px;min-height:66px;margin:0 auto 9px;padding:9px 11px;
+  display:flex;align-items:center;gap:10px;border:1px solid #e7edf7;border-radius:15px;
+  background:#fff;box-shadow:0 3px 10px rgba(30,58,138,.035);
+}
+body[data-page="chats"] .conversation-item .avatar-placeholder{
+  flex:0 0 38px;width:38px;height:38px;border-radius:50%;overflow:hidden;
+}
+body[data-page="chats"] .conversation-copy{flex:1;min-width:0}
+body[data-page="chats"] .conversation-copy h3{font-size:13px;line-height:1.25;margin:0 0 2px;font-weight:700}
+body[data-page="chats"] .conversation-copy p{font-size:11px;line-height:1.35;margin:0;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-page="chats"] .conversation-item-help{
+  background:#fff9ed;border-color:#f3d49a;border-left:4px solid #e5a12a;
+}
+body[data-page="chats"] .conversation-item-help .avatar-placeholder{background:#fff0cc;color:#98600c}
+body[data-page="chats"] .conversation-search-results{margin:0 0 14px}
+body[data-page="chats"] .conversation-search-results .conversation-item{width:calc(100% - 12px)}
+body[data-page="chats"] .chat-mode-panel .list{padding-top:2px}

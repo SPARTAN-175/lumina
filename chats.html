@@ -9,6 +9,10 @@
   <button type="button" class="chat-mode-tab active" id="showPrivateChats" role="tab" aria-selected="true">Chats</button>
   <button type="button" class="chat-mode-tab" id="showGroupChats" role="tab" aria-selected="false">Grupos</button>
 </div>
+<div class="conversation-search-wrap" id="conversationSearchWrap">
+  <input type="search" id="conversationSearch" autocomplete="off" placeholder="Buscar en tus conversaciones..." aria-label="Buscar dentro de tus conversaciones">
+</div>
+<div id="conversationSearchResults" class="list conversation-search-results hidden"></div>
 <section class="chat-mode-panel" id="privateChatsPanel" role="tabpanel">
   <div id="privateConversationList" class="list"><div class="empty">Cargando chats privados…</div></div>
 </section>

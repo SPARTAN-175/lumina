@@ -25,13 +25,15 @@ service cloud.firestore {
    allow delete: if signed() && resource.data.uid == request.auth.uid;
   }
   match /friendRequests/{requestId} {
-   allow read: if signed() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+   allow get: if signed() && (!exists(/databases/$(database)/documents/friendRequests/$(requestId)) || resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+   allow list: if signed() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
    allow create: if signed() && requestId == pairId(request.auth.uid, request.resource.data.toUid) && request.resource.data.fromUid == request.auth.uid && request.resource.data.toUid != request.auth.uid && request.resource.data.status == 'pending';
    allow update: if signed() && ((resource.data.toUid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','respondedAt']) && request.resource.data.status in ['accepted','rejected']) || (resource.data.fromUid == request.auth.uid && resource.data.status == 'rejected' && request.resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','createdAt','fromName'])));
    allow delete: if signed() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
   }
   match /friendships/{pair} {
-   allow read: if signed() && request.auth.uid in resource.data.members;
+   allow get: if signed() && (!exists(/databases/$(database)/documents/friendships/$(pair)) || request.auth.uid in resource.data.members);
+   allow list: if signed() && request.auth.uid in resource.data.members;
    allow create: if signed() && request.auth.uid in request.resource.data.members && request.resource.data.members.size() == 2 && get(/databases/$(database)/documents/friendRequests/$(pair)).data.status == 'accepted' && get(/databases/$(database)/documents/friendRequests/$(pair)).data.fromUid in request.resource.data.members && get(/databases/$(database)/documents/friendRequests/$(pair)).data.toUid in request.resource.data.members;
    allow delete: if signed() && request.auth.uid in resource.data.members;
   }
