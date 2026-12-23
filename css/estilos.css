@@ -1281,3 +1281,11 @@ body[data-page="publication"] .publication-conversation .lumina-reaction-picker 
   width:16px!important;
   height:16px!important;
 }
+/* Biblia: indicador discreto de notas y navegación desde categorías */
+.bible-verse{position:relative}
+.verse-note-count{display:inline-flex;align-items:center;gap:3px;margin-left:8px;padding:1px 5px;border-radius:10px;background:#ffffffb8;color:#64748b;font-size:10px;line-height:1.35;vertical-align:middle}
+.verse-note-count svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linejoin:round}
+.bible-note-reference{display:grid;gap:4px;width:100%;padding:0;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer}
+.bible-note-reference strong{color:var(--blue-dark)}
+.bible-note-reference span{font-size:12px;line-height:1.5;color:#64748b}
+.bible-verse.verse-target-flash{outline:2px solid #2563eb;outline-offset:2px}
