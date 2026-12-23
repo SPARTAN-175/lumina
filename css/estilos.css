@@ -1156,3 +1156,28 @@ body[data-page="publication"] .publication-conversation .comment-row.mine .comme
 body[data-page="publication"] .publication-conversation .comment-row.mine .comment-body{
   overflow:visible!important;
 }
+
+
+/* LUMINA · Corrección definitiva del indicador propio y selector sin recorte */
+body[data-page="publication"] .publication-conversation .reaction-stack-item.mine{
+  outline:0!important;
+  outline-offset:0!important;
+  box-shadow:inset 0 0 0 1.5px #93c5fd, 0 1px 2px #0f172a20!important;
+  box-sizing:border-box!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions{
+  position:relative!important;
+  overflow:visible!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
+  left:auto!important;
+  right:0!important;
+  width:min(94vw,390px)!important;
+  max-width:calc(100vw - 20px)!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  flex-wrap:wrap!important;
+  justify-content:flex-end!important;
+  overflow:visible!important;
+  transform-origin:bottom right!important;
+}
