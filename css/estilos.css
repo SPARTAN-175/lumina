@@ -787,57 +787,74 @@ body[data-page="publication"] #latestCommentsBtn{
 }
 
 
-/* LUMINA · Último mensaje pegado al compositor y fila de reacciones contextual */
-body[data-page="publication"] .publication-conversation{
-  display:flex!important;
-  flex-direction:column!important;
-  min-height:calc(100dvh - 64px - 210px)!important;
-  height:auto!important;
-  padding-bottom:calc(150px + env(safe-area-inset-bottom))!important;
-  margin-bottom:0!important;
-}
-body[data-page="publication"] .publication-conversation #publicationComments{
-  display:flex!important;
-  flex:1 0 auto!important;
-  flex-direction:column!important;
-  justify-content:flex-end!important;
-  min-height:0!important;
-  height:auto!important;
-  padding:8px 4px 0!important;
-  margin:0 auto!important;
-  overflow:visible!important;
-  background:transparent!important;
-  background-image:none!important;
-}
-body[data-page="publication"] .publication-conversation #publicationComments>.comment-row:last-child{
-  margin-bottom:0!important;
-}
+/* LUMINA · Ajuste preciso de reacciones, respuesta y burbujas */
+/* El espacio exterior de la fila no pinta una caja; la bandeja de emojis conserva su pastilla blanca. */
 body[data-page="publication"] .publication-conversation .comment-reactions-with-actions{
-  display:none!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
   min-height:0!important;
   margin:0!important;
   padding:0!important;
-  background:transparent!important;
+}
+body[data-page="publication"] .publication-conversation .comment-reactions-with-actions:empty{
+  display:none!important;
 }
 body[data-page="publication"] .publication-conversation .comment-reactions-with-actions:has(.lumina-reaction-summary),
 body[data-page="publication"] .publication-conversation .comment-reactions-with-actions:has(.lumina-reaction-picker.visible){
   display:flex!important;
-  min-height:0!important;
   margin-top:5px!important;
-  padding:0!important;
-  background:transparent!important;
 }
 body[data-page="publication"] .publication-conversation .lumina-reaction-picker{
-  background:transparent!important;
-  box-shadow:none!important;
-  border:0!important;
+  display:none;
+  position:absolute;
+  z-index:75;
+  background:#fff!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:28px!important;
+  padding:7px!important;
+  box-shadow:0 8px 30px rgba(15,23,42,.17)!important;
+  gap:3px!important;
+  align-items:center;
 }
-@media(max-width:600px){
-  body[data-page="publication"] .publication-conversation{
-    min-height:calc(100dvh - 64px - 190px)!important;
-    padding-bottom:calc(150px + env(safe-area-inset-bottom))!important;
-  }
-  body[data-page="publication"] .publication-conversation #publicationComments{
-    padding-bottom:0!important;
-  }
+body[data-page="publication"] .publication-conversation .lumina-reaction-picker.visible{
+  display:flex!important;
+}
+/* La referencia de respuesta se muestra solo en el compositor, nunca como bloque extra en la burbuja. */
+body[data-page="publication"] #commentReplyPreview{
+  width:calc(100% - 28px);
+  margin:0 auto 6px!important;
+  padding:8px 12px!important;
+  border-left:4px solid #2563eb;
+  border-radius:10px;
+  background:#dbeafe;
+  color:#1e3a8a;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+body[data-page="publication"] #commentReplyPreview.hidden{display:none!important}
+body[data-page="publication"] #commentReplyPreview button{
+  position:absolute;
+  right:22px;
+  top:50%;
+  transform:translateY(-50%);
+}
+/* Burbujas un poco más compactas sin reducir la tipografía. */
+body[data-page="publication"] .publication-conversation .comment-body{
+  padding:8px 11px!important;
+  border-radius:14px 14px 14px 5px;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-body{
+  border-radius:14px 14px 5px 14px;
+}
+body[data-page="publication"] .publication-conversation .comment-body p{
+  margin:3px 0!important;
+  line-height:1.38;
+}
+body[data-page="publication"] .publication-conversation .comment-heading{
+  margin-bottom:2px!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row{
+  margin:6px 0!important;
 }
