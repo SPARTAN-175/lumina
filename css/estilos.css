@@ -2139,3 +2139,198 @@ body[data-page="chats"] .member-activity.is-active::before{
   0%,60%,100%{transform:translateY(0);opacity:.4}
   30%{transform:translateY(-4px);opacity:1}
 }
+
+
+/* LUMINA · Conversaciones con la misma vista inmersiva de Reflexión diaria y Escuela Dominical */
+body[data-page="chat"]{
+  min-height:100dvh!important;
+  height:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding-bottom:0!important;
+  background:#f4f7fc;
+}
+body[data-page="chat"] .chat-publication-layout{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:100dvh!important;
+  margin:0!important;
+  padding:0 0 calc(96px + env(safe-area-inset-bottom))!important;
+  overflow:visible!important;
+}
+body[data-page="chat"] .chat-back-link{
+  display:block;
+  width:min(100%,760px);
+  margin:10px auto 7px;
+  padding:0 16px;
+  font-size:12px;
+}
+body[data-page="chat"] .chat-publication-topic{
+  position:sticky!important;
+  top:0!important;
+  z-index:15!important;
+  margin:0!important;
+  padding:10px max(14px,calc((100vw - 760px)/2)) 13px!important;
+  border:0!important;
+  border-radius:0 0 17px 17px!important;
+  background:#fff!important;
+  box-shadow:0 5px 18px #0f172a0c!important;
+}
+body[data-page="chat"] .chat-publication-topic .publication-topic-topline{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:34px;
+  margin-bottom:5px;
+}
+body[data-page="chat"] .chat-publication-topic .publication-topic-topline .publication-menu-toggle{
+  display:grid!important;
+  place-items:center;
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+  padding:0;
+  border-radius:11px;
+  background:#eff6ff;
+  color:#1e3a8a;
+}
+body[data-page="chat"] .chat-publication-topic .eyebrow{margin:0}
+body[data-page="chat"] .chat-publication-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+body[data-page="chat"] .chat-header-identity{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+body[data-page="chat"] .chat-header-identity>.avatar-placeholder{
+  flex:0 0 42px;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  background:#eff6ff;
+  color:#2563eb;
+}
+body[data-page="chat"] .chat-header-identity>.avatar-placeholder img{
+  width:100%;height:100%;object-fit:cover;
+}
+body[data-page="chat"] .chat-title-copy{min-width:0}
+body[data-page="chat"] .chat-title-copy .page-title{
+  margin:0!important;
+  font-size:clamp(18px,4.8vw,24px)!important;
+  line-height:1.16!important;
+}
+body[data-page="chat"] .chat-title-copy .sub{
+  margin:3px 0 0!important;
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+body[data-page="chat"] .chat-publication-heading .bible-open-btn{
+  flex:0 0 auto;
+  min-height:36px!important;
+  height:36px!important;
+  padding:6px 9px!important;
+  font-size:12px!important;
+}
+body[data-page="chat"] #privateChatMount{width:100%;margin:0;padding:0}
+body[data-page="chat"] .lumina-chat-container{
+  width:100%!important;
+  max-width:none!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:12px max(10px,calc((100vw - 760px)/2)) 0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+body[data-page="chat"] .lumina-chat-messages{
+  width:100%!important;
+  max-width:760px!important;
+  height:calc(100dvh - 250px)!important;
+  min-height:260px!important;
+  max-height:none!important;
+  margin:0 auto!important;
+  padding:12px 4px 100px!important;
+  overflow-y:auto!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+body[data-page="chat"] .lumina-chat-container .comment-row{width:100%;margin:9px 0}
+body[data-page="chat"] .lumina-chat-container .comment-body{max-width:min(88%,560px)}
+body[data-page="chat"] .lumina-chat-container .chat-compose{
+  position:fixed!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  z-index:25!important;
+  width:100%!important;
+  max-width:760px!important;
+  margin:0 auto!important;
+  padding:10px max(12px,calc((100vw - 760px)/2)) calc(10px + env(safe-area-inset-bottom))!important;
+  border:0!important;
+  border-radius:18px 18px 0 0!important;
+  background:#ffffffed!important;
+  backdrop-filter:blur(12px);
+  box-shadow:0 -5px 22px #0f172a12!important;
+}
+body[data-page="chat"] .lumina-chat-container .chat-compose textarea{
+  min-height:48px!important;
+  max-height:110px!important;
+  background:#fff!important;
+}
+body[data-page="chat"] .typing-indicator{
+  position:fixed;
+  left:0;right:0;bottom:78px;
+  z-index:24;
+  width:min(100%,760px);
+  margin:0 auto;
+  padding:4px 18px 7px;
+  background:linear-gradient(transparent,#f4f7fc 35%);
+}
+body[data-page="chat"] .typing-indicator.typing-private .typing-label{display:none!important}
+body[data-page="chat"] .typing-indicator .typing-dots{gap:4px}
+body[data-page="chat"] .typing-indicator .typing-dots i{width:6px;height:6px}
+body[data-page="chat"] .publication-nav{
+  display:none!important;
+  position:fixed!important;
+  top:12px!important;
+  left:12px!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:min(260px,calc(100vw - 24px))!important;
+  padding:10px!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:3px!important;
+  background:#fff!important;
+  border:1px solid #e5e7eb!important;
+  border-radius:16px!important;
+  box-shadow:0 16px 44px #0f172a25!important;
+  z-index:60!important;
+}
+body[data-page="chat"].chat-nav-open .publication-nav{display:flex!important}
+body[data-page="chat"] .publication-nav a{
+  width:100%;max-width:none;display:flex;align-items:center;justify-content:flex-start;
+  gap:12px;padding:11px 12px;border-radius:10px;font-size:13px;
+}
+@media(max-width:600px){
+  body[data-page="chat"] .chat-publication-topic{padding:9px 12px 12px!important}
+  body[data-page="chat"] .chat-back-link{margin:8px auto 5px}
+  body[data-page="chat"] .chat-title-copy .sub{font-size:11px}
+  body[data-page="chat"] .chat-publication-heading .bible-open-btn{padding:5px 7px!important;font-size:11px!important}
+  body[data-page="chat"] .lumina-chat-messages{height:calc(100dvh - 230px)!important;padding-bottom:100px!important}
+}

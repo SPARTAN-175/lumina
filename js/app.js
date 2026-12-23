@@ -459,8 +459,9 @@ async function chatPage(){
   if(!indicator)return;
   if(!typers.length){indicator.classList.add('hidden');return}
   const names=typers.map(t=>t.displayName||'Alguien');
-  const label=x.type==='group'?(names.length===1?`${names[0]} está escribiendo`:names.length===2?`${names[0]} y ${names[1]} están escribiendo`:`${names[0]} y ${names.length-1} más están escribiendo`):'Está escribiendo';
+  const label=x.type==='group'?(names.length===1?names[0]:names.length===2?`${names[0]} y ${names[1]}`:`${names[0]} y ${names.length-1} más`):'';
   indicator.querySelector('.typing-label').textContent=label;
+  indicator.classList.toggle('typing-private',x.type!=='group');
   indicator.classList.remove('hidden');
  },err=>console.warn('No se pudo escuchar quién está escribiendo:',err));
  stopListeners.push(typingStop);
