@@ -1094,3 +1094,40 @@ body[data-page="publication"] .publication-topic{
     font-size:12px!important;
   }
 }
+
+
+/* LUMINA · Tamaño uniforme y discreto de emojis de reacción */
+body[data-page="publication"] .publication-conversation .reaction-stack-item,
+body[data-page="publication"] .publication-conversation .lumina-reaction-option span{
+  width:22px!important;
+  height:22px!important;
+  min-width:22px!important;
+  max-width:22px!important;
+  padding:0!important;
+  margin:0!important;
+  font-size:15px!important;
+  line-height:22px!important;
+  display:inline-grid!important;
+  place-items:center!important;
+  text-align:center!important;
+  transform:none!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-option{
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  max-width:30px!important;
+  padding:0!important;
+  margin:0!important;
+  display:inline-grid!important;
+  place-items:center!important;
+  border-radius:50%!important;
+}
+body[data-page="publication"] .publication-conversation .reaction-stack-item{
+  border-width:1.5px!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-summary{
+  padding:2px 6px!important;
+  gap:4px!important;
+  min-height:27px!important;
+}
