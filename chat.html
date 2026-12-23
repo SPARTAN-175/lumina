@@ -28,10 +28,10 @@
           <p class="sub" id="chatSubtitle"></p>
         </div>
       </div>
-      <a href="chats.html" class="btn ghost private-chat-back">Volver</a>
+      <a href="./chats.html" class="btn ghost private-chat-back">Volver</a>
     </div>
   </section>
-  <section class="card publication-conversation private-chat-conversation">
+  <section class="card publication-conversation publication-chat-area private-chat-conversation">
     <div id="messages" class="list chat-wallpaper private-chat-messages"></div>
     <div id="replyComposerPreview" class="message-reply-composer hidden"></div>
     <form id="messageForm" class="chat-compose private-chat-compose">
@@ -40,9 +40,11 @@
     </form>
   </section>
 </main>
-<nav class="nav publication-nav" id="chatNav" aria-label="Navegación principal"><a href="comunidad.html" data-nav="community"><span aria-hidden="true">◉</span>Comunidad</a><a href="index.html" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Inicio</a><a href="iglesias.html" data-nav="churches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V9l7-6 7 6v12M9 21v-7h6v7M12 3v7m-3-4h6"/></svg>Iglesias</a><a href="biblia.html" data-nav="bible">Biblia</a><a href="chats.html" data-nav="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v12H8l-4 4z"/><path d="M8 9h8m-8 4h5"/></svg>Chats</a><a href="perfil.html" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</a></nav>
+<nav class="nav publication-nav chat-dropdown-nav" id="chatNav" aria-label="Navegación principal">
+<a href="comunidad.html">Comunidad</a><a href="index.html">Inicio</a><a href="iglesias.html">Iglesias</a><a href="biblia.html">Biblia</a><a href="oracion.html">Oración</a><a href="chats.html">Chats</a><a href="perfil.html">Perfil</a>
+</nav>
 <div id="toast" class="toast hidden"></div>
-<script src="js/navigation-shell.js?v=nav-recovery-1"></script>
+<script src="js/navigation-shell.js?v=chat-menu-v2"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
