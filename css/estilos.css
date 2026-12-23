@@ -1879,33 +1879,47 @@ body[data-page="chat"] .lumina-chat-container .comment-row.mine .comment-body .l
 }
 
 
-/* LUMINA · Ajuste puntual: selector de reacciones propias abre desde la derecha */
-body[data-page="publication"] .publication-conversation .comment-row.mine .lumina-reaction-picker,
-body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
+/* LUMINA · Recuperación del anclaje original del selector.
+   El picker es hijo directo de .comment-reactions: se posiciona desde ese
+   contenedor, igual que el selector de comentarios ajenos, invirtiendo solo
+   el anclaje horizontal para los mensajes propios. */
+.comment-row .comment-body{
+  overflow:visible!important;
+}
+.comment-row .comment-reactions,
+.comment-row .message-reactions{
+  position:relative!important;
+  overflow:visible!important;
+}
+.comment-row .comment-reactions .lumina-reaction-picker,
+.comment-row .message-reactions .lumina-reaction-picker{
   position:absolute!important;
-  left:auto!important;
-  right:0!important;
   top:auto!important;
-  bottom:calc(100% + 8px)!important;
+  bottom:calc(100% + 7px)!important;
+  left:0!important;
+  right:auto!important;
   transform:none!important;
+  margin:0!important;
+  z-index:999!important;
   width:max-content!important;
   max-width:min(94vw,390px)!important;
   box-sizing:border-box!important;
-  flex-direction:row!important;
-  flex-wrap:nowrap!important;
-  justify-content:flex-end!important;
-  align-items:center!important;
-  gap:3px!important;
 }
-body[data-page="publication"] .publication-conversation .comment-row.mine .lumina-reaction-picker.visible,
-body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker.visible{
-  display:flex!important;
+.comment-row:not(.mine) .comment-reactions .lumina-reaction-picker,
+.comment-row:not(.mine) .message-reactions .lumina-reaction-picker{
+  left:0!important;
+  right:auto!important;
+}
+.comment-row.mine .comment-reactions .lumina-reaction-picker,
+.comment-row.mine .message-reactions .lumina-reaction-picker{
+  left:auto!important;
+  right:0!important;
 }
 
-/* Los emojis ya colocados se cubren aproximadamente a la mitad. */
-body[data-page="publication"] .publication-conversation .comment-row .reaction-stack-item{
-  margin-left:-13px!important;
+/* Solapamiento ligeramente inferior a la mitad, conservando las pastillas. */
+.comment-row .reaction-stack-item{
+  margin-left:-10px!important;
 }
-body[data-page="publication"] .publication-conversation .comment-row .reaction-stack-item:first-child{
+.comment-row .reaction-stack-item:first-child{
   margin-left:0!important;
 }
