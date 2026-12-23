@@ -32,7 +32,30 @@ function showSessionRecovery(error){
  $('retrySessionLoad').onclick=async()=>{const b=$('retrySessionLoad');b.disabled=true;b.textContent='Cargando…';try{await loadUser(auth.currentUser);panel.remove();if(page==='auth')location.replace('index.html');else await initPage()}catch(err){console.error('Reintento de perfil fallido:',err);$('sessionRecoveryMessage').textContent='No se pudo cargar el perfil: '+(err.message||'Error desconocido');}finally{if($('retrySessionLoad')){$('retrySessionLoad').disabled=false;$('retrySessionLoad').textContent='Reintentar'}}};
  $('closeBrokenSession').onclick=async()=>{const b=$('closeBrokenSession');b.disabled=true;b.textContent='Cerrando…';try{await signOut(auth)}catch(err){console.error('Error al cerrar sesión:',err);$('sessionRecoveryMessage').textContent='No se pudo cerrar la sesión: '+(err.message||'Error desconocido');b.disabled=false;b.textContent='Cerrar sesión'}};
 }
-onAuthStateChanged(auth,async u=>{currentUser=u;if(u){if(registrationInProgress)return;try{await loadUser(u);$('sessionRecoveryPanel')?.remove();if(page==='auth')location.replace('index.html');else await initPage()}catch(e){console.error('No se pudo cargar el perfil de la sesión activa:',e);showSessionRecovery(e);if(page==='auth')initAuth()}}else{userData=null;$('sessionRecoveryPanel')?.remove();if(page!=='auth'){showAuthRedirect()}else initAuth()}});
+let presenceTimer=null,presenceCleanup=null;
+function stopPresence(){
+ if(presenceTimer)clearInterval(presenceTimer);
+ presenceTimer=null;
+ if(presenceCleanup)presenceCleanup();
+ presenceCleanup=null;
+}
+function startPresence(user){
+ stopPresence();
+ if(!user)return;
+ let lastInteraction=Date.now();
+ const markInteraction=()=>{lastInteraction=Date.now()};
+ ['pointerdown','keydown','touchstart','focus'].forEach(type=>document.addEventListener(type,markInteraction,{passive:true}));
+ const heartbeat=async()=>{
+  if(document.visibilityState==='hidden'||Date.now()-lastInteraction>120000)return;
+  try{await updateDoc(doc(db,'publicProfiles',user.uid),{lastActiveAt:serverTimestamp()})}
+  catch(err){console.warn('No se pudo actualizar la actividad del perfil:',err)}
+ };
+ document.addEventListener('visibilitychange',heartbeat);
+ heartbeat();
+ presenceTimer=setInterval(heartbeat,45000);
+ presenceCleanup=()=>{['pointerdown','keydown','touchstart','focus'].forEach(type=>document.removeEventListener(type,markInteraction));document.removeEventListener('visibilitychange',heartbeat)};
+}
+onAuthStateChanged(auth,async u=>{currentUser=u;if(u){if(registrationInProgress)return;try{await loadUser(u);startPresence(u);$('sessionRecoveryPanel')?.remove();if(page==='auth')location.replace('index.html');else await initPage()}catch(e){console.error('No se pudo cargar el perfil de la sesión activa:',e);showSessionRecovery(e);if(page==='auth')initAuth()}}else{stopPresence();userData=null;$('sessionRecoveryPanel')?.remove();if(page!=='auth'){showAuthRedirect()}else initAuth()}});
 function initAuth(){let mode='login';const login=$('tabLogin'),reg=$('tabRegister'),form=$('authForm');if(!form)return;function setMode(m){mode=m;login.classList.toggle('active',m==='login');reg.classList.toggle('active',m==='register');$('nameField').classList.toggle('hidden',m!=='register');$('roleField').classList.toggle('hidden',m!=='register');$('authSubmit').textContent=m==='login'?'Iniciar sesión':'Crear cuenta';$('authMessage').textContent=''}login.onclick=()=>setMode('login');reg.onclick=()=>setMode('register');form.onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim().toLowerCase(),password=$('password').value,submit=$('authSubmit');submit.disabled=true;const original=mode==='login'?'Iniciar sesión':'Crear cuenta';submit.textContent='Comprobando…';try{if(mode==='login'){await signInWithEmailAndPassword(auth,email,password)}else{const name=$('displayName').value.trim();if(!name)throw Error('Escribe tu nombre.');const requestedRole=$('requestedRole').value;registrationInProgress=true;const cred=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(cred.user,{displayName:name});await setDoc(doc(db,'users',cred.user.uid),{uid:cred.user.uid,email,displayName:name,role:'member',churchId:null,status:'active',createdAt:serverTimestamp()});if(requestedRole!=='member'){await addDoc(collection(db,'roleRequests'),{uid:cred.user.uid,email,displayName:name,requestedRole,status:'pending',churchId:null,createdAt:serverTimestamp()})}registrationInProgress=false;location.href='index.html'}}catch(err){registrationInProgress=false;if(auth.currentUser){try{await loadUser(auth.currentUser);location.href='index.html';return}catch(profileErr){console.error('No se pudo completar el perfil después de autenticar.',profileErr)}}$('authMessage').textContent=authError(err)}finally{submit.disabled=false;submit.textContent=original}}}
 function authError(e){const map={'auth/email-already-in-use':'Ese correo ya tiene una cuenta.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-email':'El correo no es válido.'};return map[e.code]||e.message||'Ocurrió un error.'}
 function setupPublicationNavigation(){if(!['publication','chat'].includes(page))return;const isChat=page==='chat',toggle=$(isChat?'chatMenuToggle':'publicationMenuToggle'),nav=$(isChat?'chatNav':'publicationNav'),openClass=isChat?'chat-nav-open':'publication-nav-open';if(!toggle||!nav)return;const close=()=>{document.body.classList.remove(openClass);toggle.setAttribute('aria-expanded','false')};toggle.onclick=()=>{const open=!document.body.classList.contains(openClass);document.body.classList.toggle(openClass,open);toggle.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));document.addEventListener('click',e=>{if(!e.target.closest(isChat?'#chatNav,#chatMenuToggle':'#publicationNav,#publicationMenuToggle'))close()});}
@@ -260,6 +283,30 @@ async function chatsPage(){
   try{const snap=await getDoc(doc(db,'publicProfiles',uid));const value=snap.exists()?snap.data():null;profileCache.set(uid,value);return value}
   catch(err){console.warn('No se pudo consultar el perfil público '+uid,err);profileCache.set(uid,null);return null}
  }
+ const activityStops=new Map();
+ const activityRefresh=setInterval(()=>{
+  for(const [uid,profile] of profileCache){
+   const node=$('activity-'+uid);
+   if(node){node.textContent=activityLabel(profile);node.classList.toggle('is-active',!!profile?.lastActiveAt?.toDate&&Date.now()-profile.lastActiveAt.toDate().getTime()<120000)}
+  }
+ },15000);
+ function activityLabel(profile){
+  const date=profile?.lastActiveAt?.toDate?.();
+  if(!date)return 'Actividad no disponible';
+  const age=Date.now()-date.getTime();
+  if(age<120000)return 'Activo ahora';
+  return 'Últ. vez '+date.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
+ }
+ function watchMemberActivity(uid){
+  if(!uid||activityStops.has(uid))return;
+  const stop=onSnapshot(doc(db,'publicProfiles',uid),snap=>{
+   const profile=snap.exists()?snap.data():null;
+   profileCache.set(uid,profile);
+   const node=$('activity-'+uid);
+   if(node){node.textContent=activityLabel(profile);node.classList.toggle('is-active',!!profile?.lastActiveAt?.toDate&&Date.now()-profile.lastActiveAt.toDate().getTime()<120000)}
+  },err=>console.warn('No se pudo actualizar la actividad de un contacto:',err));
+  activityStops.set(uid,stop);
+ }
  const q0=query(collection(db,'conversations'),where('members','array-contains',currentUser.uid));
  const stopConversations=onSnapshot(q0,async snap=>{
   const rows=snap.docs.slice().sort((a,b)=>(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0));
@@ -281,9 +328,10 @@ async function chatsPage(){
    const avatar=photo?`<img src="${esc(photo)}" alt="">`:esc((name||'U').slice(0,1).toUpperCase());
    const isHelp=x.type==='help';
    const card=`<a class="list-item conversation-item ${isHelp?'conversation-item-help':''}" href="chat.html?id=${encodeURIComponent(d.id)}">
-    <span class="avatar-placeholder">${avatar}</span><div class="conversation-copy"><div class="row between"><h3>${esc(name)}</h3>${unread?`<span class="unread-badge">${unread>99?'99+':unread}</span>`:''}</div><p>${esc(x.lastMessage||'Abrir conversación')}</p></div>
+    <span class="avatar-placeholder">${avatar}</span><div class="conversation-copy"><div class="row between"><h3>${esc(name)}</h3>${unread?`<span class="unread-badge">${unread>99?'99+':unread}</span>`:''}</div><p>${esc(x.lastMessage||'Abrir conversación')}</p><small class="member-activity ${profile?.lastActiveAt?.toDate&&Date.now()-profile.lastActiveAt.toDate().getTime()<120000?'is-active':''}" id="activity-${esc(other)}">${esc(activityLabel(profile))}</small></div>
    </a>`;
    priv.push(card);
+   watchMemberActivity(other);
   }
   const groupCards=[];
   for(const d of groups){
@@ -386,6 +434,36 @@ async function chatPage(){
  const ref=doc(db,'conversations',id),s=await getDoc(ref);if(!s.exists()||!s.data().members?.includes(currentUser.uid))return $('messages').textContent='No tienes acceso a esta conversación.';
  try{await updateDoc(ref,{unreadCount:{...(s.data().unreadCount||{}),[currentUser.uid]:0}})}catch(e){console.warn(e)}
  const x=s.data(),members=x.members||[],others=members.filter(m=>m!==currentUser.uid);$('chatTitle').textContent=x.type==='help'?'Acompañamiento':x.type==='group'?(x.title||'Grupo'):'Chat privado';const names=await Promise.all(others.map(async uid=>{const u=await getDoc(doc(db,'publicProfiles',uid));return u.exists()?`${u.data().displayName||'Miembro'}${u.data().handle?' · @'+u.data().handle:''}`:'Miembro'}));$('chatSubtitle').textContent=names.join(', ');if(others.length){const firstProfile=await getDoc(doc(db,'publicProfiles',others[0]));const avatar=$('chatAvatar');if(avatar){const p=firstProfile.exists()?firstProfile.data():{};avatar.innerHTML=p.photoURL?`<img src="${esc(p.photoURL)}" alt="">`:esc((p.displayName||'U').slice(0,1).toUpperCase())}}
+ const messageForm=$('messageForm'),messageInput=$('messageText');
+ if(messageForm&&!$('typingIndicator'))messageForm.insertAdjacentHTML('beforebegin','<div id="typingIndicator" class="typing-indicator hidden" aria-live="polite"><span class="typing-label"></span><span class="typing-dots"><i></i><i></i><i></i></span></div>');
+ let typingTimer=null,lastTypingWrite=0,typingActive=false;
+ const myTypingRef=doc(db,'conversations',id,'typing',currentUser.uid);
+ async function setMyTyping(active){
+  typingActive=active;
+  try{await setDoc(myTypingRef,{uid:currentUser.uid,displayName:userData.displayName||currentUser.displayName||'Miembro',isTyping:active,updatedAt:serverTimestamp()},{merge:true})}
+  catch(err){console.warn('No se pudo actualizar el indicador de escritura:',err)}
+ }
+ if(messageInput){
+  messageInput.addEventListener('input',()=>{
+   const hasText=!!messageInput.value.trim();
+   if(!hasText){clearTimeout(typingTimer);if(typingActive)setMyTyping(false);return}
+   if(!typingActive||Date.now()-lastTypingWrite>2200){lastTypingWrite=Date.now();setMyTyping(true)}
+   clearTimeout(typingTimer);typingTimer=setTimeout(()=>setMyTyping(false),5200);
+  });
+  messageInput.addEventListener('blur',()=>{clearTimeout(typingTimer);if(typingActive)setMyTyping(false)});
+ }
+ const typingStop=onSnapshot(collection(db,'conversations',id,'typing'),snap=>{
+  const now=Date.now();
+  const typers=snap.docs.map(d=>d.data()).filter(t=>t.uid!==currentUser.uid&&t.isTyping&&t.updatedAt?.toMillis&&now-t.updatedAt.toMillis()<12000);
+  const indicator=$('typingIndicator');
+  if(!indicator)return;
+  if(!typers.length){indicator.classList.add('hidden');return}
+  const names=typers.map(t=>t.displayName||'Alguien');
+  const label=x.type==='group'?(names.length===1?`${names[0]} está escribiendo`:names.length===2?`${names[0]} y ${names[1]} están escribiendo`:`${names[0]} y ${names.length-1} más están escribiendo`):'Está escribiendo';
+  indicator.querySelector('.typing-label').textContent=label;
+  indicator.classList.remove('hidden');
+ },err=>console.warn('No se pudo escuchar quién está escribiendo:',err));
+ stopListeners.push(typingStop);
  const mq=query(collection(db,'conversations',id,'messages'),orderBy('createdAt','asc'));onSnapshot(mq,async snap=>{const docs=snap.docs;const firstUnread=docs.findIndex(d=>d.data().uid!==currentUser.uid&&!(d.data().readBy||[]).includes(currentUser.uid));$('messages').innerHTML=docs.map((d,i)=>{const m=d.data(),mine=m.uid===currentUser.uid,read=Array.isArray(m.readBy)&&others.every(uid=>m.readBy.includes(uid)),delivered=Array.isArray(m.deliveredBy)&&others.every(uid=>m.deliveredBy.includes(uid));return `${i===firstUnread?'<div class="new-messages-divider"><span>Mensajes nuevos</span></div>':''}${renderLuminaChatMessage({id:d.id,authorName:m.authorName||'Miembro',time:ts(m.createdAt),text:m.text||'',mine,reactionsId:`message-reactions-${d.id}`,replyHTML:m.replyToText?`<div class="message-reply-preview" data-jump-message="${esc(m.replyTo||'')}"><b>${esc(m.replyToName||'Mensaje')}</b><span>${esc(m.replyToText)}</span></div>`:'',receiptHTML:mine?`<small class="receipt ${read?'read':delivered?'delivered':''}">${read?'✓✓':delivered?'✓':'·'}</small>`:''})}`}).join('');docs.forEach(d=>{const host=$('message-reactions-'+d.id);if(host)attachReactionBar(host,['conversations',id,'messages',d.id])});
   // Swipe right on other messages, left on own messages. Vertical scrolling is preserved.
   $('messages').querySelectorAll('.comment-row').forEach(el=>{let sx=0,sy=0,tracking=false;el.onpointerdown=e=>{if(e.target.closest('button'))return;sx=e.clientX;sy=e.clientY;tracking=true};el.onpointerup=e=>{if(!tracking)return;tracking=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dy)>45||Math.abs(dx)<65)return;const mine=el.dataset.mine==='true';if((!mine&&dx>0)||(mine&&dx<0)){const d=docs.find(z=>z.id===el.dataset.message);$('messageText').dataset.replyTo=d.id;$('messageText').dataset.replyName=d.data().authorName||'Miembro';$('messageText').dataset.replyText=(d.data().text||'').slice(0,180);$('replyComposerPreview').innerHTML=`<b>${esc($('messageText').dataset.replyName)}</b><span>${esc($('messageText').dataset.replyText)}</span><button type="button" id="cancelReply">×</button>`;$('replyComposerPreview').classList.remove('hidden');$('cancelReply').onclick=clearReply;$('messageText').focus()}}});
@@ -393,7 +471,7 @@ async function chatPage(){
   const batch=docs.filter(d=>d.data().uid!==currentUser.uid);for(const d of batch){try{const m=d.data(),deliveredBy=[...new Set([...(m.deliveredBy||[]),currentUser.uid])],readBy=[...new Set([...(m.readBy||[]),currentUser.uid])];if(deliveredBy.length!==(m.deliveredBy||[]).length||readBy.length!==(m.readBy||[]).length)await updateDoc(doc(db,'conversations',id,'messages',d.id),{deliveredBy,readBy})}catch(e){console.warn(e)}}
  });
  function clearReply(){const input=$('messageText');delete input.dataset.replyTo;delete input.dataset.replyName;delete input.dataset.replyText;$('replyComposerPreview')?.classList.add('hidden')}
- $('messageForm').onsubmit=async e=>{e.preventDefault();const input=$('messageText'),text=input.value.trim();if(!text)return;input.disabled=true;try{const unread={...(x.unreadCount||{})};others.forEach(uid=>unread[uid]=(Number(unread[uid])||0)+1);unread[currentUser.uid]=0;const payload={uid:currentUser.uid,authorName:userData.displayName,text,readBy:[currentUser.uid],deliveredBy:[currentUser.uid],createdAt:serverTimestamp()};if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToName=input.dataset.replyName;payload.replyToText=input.dataset.replyText}const msgRef=await addDoc(collection(db,'conversations',id,'messages'),payload);await updateDoc(ref,{lastMessage:text,updatedAt:serverTimestamp(),unreadCount:unread});x.unreadCount=unread;const results=await Promise.allSettled(others.map(uid=>addDoc(collection(db,'notifications'),{uid,title:'Nuevo mensaje',body:(userData.displayName||'Un miembro')+': '+text.slice(0,120),conversationId:id,messageId:msgRef.id,type:'message',createdAt:serverTimestamp(),read:false})));if(results.some(r=>r.status==='rejected'))toast('Mensaje enviado, pero alguna notificación no pudo guardarse. Revisa las reglas de notifications.');input.value='';clearReply()}catch(err){toast('No se pudo enviar: '+err.message)}finally{input.disabled=false}};
+ $('messageForm').onsubmit=async e=>{e.preventDefault();const input=$('messageText'),text=input.value.trim();if(!text)return;clearTimeout(typingTimer);if(typingActive)await setMyTyping(false);input.disabled=true;try{const unread={...(x.unreadCount||{})};others.forEach(uid=>unread[uid]=(Number(unread[uid])||0)+1);unread[currentUser.uid]=0;const payload={uid:currentUser.uid,authorName:userData.displayName,text,readBy:[currentUser.uid],deliveredBy:[currentUser.uid],createdAt:serverTimestamp()};if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToName=input.dataset.replyName;payload.replyToText=input.dataset.replyText}const msgRef=await addDoc(collection(db,'conversations',id,'messages'),payload);await updateDoc(ref,{lastMessage:text,updatedAt:serverTimestamp(),unreadCount:unread});x.unreadCount=unread;const results=await Promise.allSettled(others.map(uid=>addDoc(collection(db,'notifications'),{uid,title:'Nuevo mensaje',body:(userData.displayName||'Un miembro')+': '+text.slice(0,120),conversationId:id,messageId:msgRef.id,type:'message',createdAt:serverTimestamp(),read:false})));if(results.some(r=>r.status==='rejected'))toast('Mensaje enviado, pero alguna notificación no pudo guardarse. Revisa las reglas de notifications.');input.value='';clearReply()}catch(err){toast('No se pudo enviar: '+err.message)}finally{input.disabled=false}};
 }
 async function prayerPage(){
  const list=$('prayerList'),form=$('prayerForm'),input=$('prayerText'),newBtn=$('newPrayerBtn');

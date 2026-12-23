@@ -2095,3 +2095,47 @@ body[data-page="chats"] .chat-mode-panel .conversation-item-help{
 }
 body[data-page="chats"] .conversation-copy h3{margin:0!important}
 body[data-page="chats"] .conversation-copy p{margin:2px 0 0!important}
+
+
+/* LUMINA · Actividad reciente en las conversaciones */
+body[data-page="chats"] .member-activity{
+  display:block;
+  margin-top:3px;
+  color:#8290a3;
+  font-size:10px;
+  line-height:1.2;
+  font-weight:500;
+}
+body[data-page="chats"] .member-activity.is-active{color:#159653;font-weight:700}
+body[data-page="chats"] .member-activity.is-active::before{
+  content:"";
+  display:inline-block;
+  width:6px;height:6px;margin:0 5px 1px 0;
+  border-radius:50%;background:#22c55e;
+  box-shadow:0 0 0 2px rgba(34,197,94,.12);
+}
+
+/* LUMINA · Indicador animado de escritura */
+.typing-indicator{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:25px;
+  padding:3px 14px 7px;
+  color:#64748b;
+  font-size:11px;
+  font-weight:600;
+}
+.typing-indicator.hidden{display:none!important}
+.typing-dots{display:inline-flex;align-items:center;gap:3px;height:14px}
+.typing-dots i{
+  display:block;width:5px;height:5px;border-radius:50%;
+  background:#2563eb;opacity:.45;
+  animation:luminaTypingBounce .85s ease-in-out infinite;
+}
+.typing-dots i:nth-child(2){animation-delay:.14s}
+.typing-dots i:nth-child(3){animation-delay:.28s}
+@keyframes luminaTypingBounce{
+  0%,60%,100%{transform:translateY(0);opacity:.4}
+  30%{transform:translateY(-4px);opacity:1}
+}
