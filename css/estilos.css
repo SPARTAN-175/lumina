@@ -1158,26 +1158,51 @@ body[data-page="publication"] .publication-conversation .comment-row.mine .comme
 }
 
 
-/* LUMINA · Corrección definitiva del indicador propio y selector sin recorte */
+/* LUMINA · Selector compacto sin alterar la posición de la pastilla de reacción */
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
+  left:auto!important;
+  right:0!important;
+  width:fit-content!important;
+  max-width:calc(100vw - 24px)!important;
+  flex-wrap:nowrap!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  gap:5px!important;
+  padding:5px 8px!important;
+  box-sizing:border-box!important;
+  white-space:nowrap!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-option{
+  flex:0 0 30px!important;
+  width:30px!important;
+  min-width:30px!important;
+  max-width:30px!important;
+  height:30px!important;
+  padding:0!important;
+  margin:0!important;
+  display:inline-grid!important;
+  place-items:center!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .comment-icon-action{
+  flex:0 0 32px!important;
+  width:32px!important;
+  min-width:32px!important;
+  max-width:32px!important;
+  height:32px!important;
+  padding:4px!important;
+  margin:0!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-option span{
+  width:22px!important;
+  height:22px!important;
+  font-size:15px!important;
+  line-height:22px!important;
+  transform:none!important;
+}
+
+/* El indicador de reacción propia conserva el mismo diámetro y la misma posición que los demás. */
 body[data-page="publication"] .publication-conversation .reaction-stack-item.mine{
   outline:0!important;
   outline-offset:0!important;
   box-shadow:inset 0 0 0 1.5px #93c5fd, 0 1px 2px #0f172a20!important;
-  box-sizing:border-box!important;
-}
-body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions{
-  position:relative!important;
-  overflow:visible!important;
-}
-body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
-  left:auto!important;
-  right:0!important;
-  width:min(94vw,390px)!important;
-  max-width:calc(100vw - 20px)!important;
-  min-width:0!important;
-  box-sizing:border-box!important;
-  flex-wrap:wrap!important;
-  justify-content:flex-end!important;
-  overflow:visible!important;
-  transform-origin:bottom right!important;
 }
