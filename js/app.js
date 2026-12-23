@@ -475,7 +475,7 @@ async function chatPage(){
    const read=Array.isArray(m.readBy)&&others.every(uid=>m.readBy.includes(uid));
    const delivered=Array.isArray(m.deliveredBy)&&others.every(uid=>m.deliveredBy.includes(uid));
    const replyHTML=m.replyTo?`<div class="message-reply-preview" data-jump-message="${esc(m.replyTo)}"><b>${esc(m.replyToName||'Mensaje')}</b><span>${esc(m.replyToText||'')}</span></div>`:'';
-   return `${i===firstUnread?'<div class="new-messages-divider"><span>Mensajes nuevos</span></div>':''}${renderPrivateLuminaChatMessage({id:d.id,authorName:m.authorName||'Miembro',showAuthor:x.type==='group',time:ts(m.createdAt),text:m.text||'',mine,reactionsId:\`message-reactions-${d.id}\`,replyHTML,receiptHTML:mine?\`<small class="receipt ${read?'read':delivered?'delivered':''}">${read?'✓✓':delivered?'✓':'·'}</small>\`:'',editedHTML:m.editedAt?'<small class="comment-edited">Mensaje editado</small>':''})}`;
+   return `${i===firstUnread?'<div class="new-messages-divider"><span>Mensajes nuevos</span></div>':''}${renderPrivateLuminaChatMessage({id:d.id,authorName:m.authorName||'Miembro',showAuthor:x.type==='group',time:ts(m.createdAt),text:m.text||'',mine,reactionsId:`message-reactions-${d.id}`,replyHTML,receiptHTML:mine?`<small class="receipt ${read?'read':delivered?'delivered':''}">${read?'✓✓':delivered?'✓':'·'}</small>`:'',editedHTML:m.editedAt?'<small class="comment-edited">Mensaje editado</small>':''})}`;
   }).join('');
   docs.forEach(d=>{
    const host=$('message-reactions-'+d.id);
@@ -509,7 +509,7 @@ async function chatPage(){
    }
    const reference=e.target.closest('[data-jump-message]');
    if(reference){
-    const target=messages.querySelector(\`[data-message="\${reference.dataset.jumpMessage}"]\`);
+    const target=messages.querySelector(`[data-message="${reference.dataset.jumpMessage}"]`);
     if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.remove('message-reference-highlight');void target.offsetWidth;target.classList.add('message-reference-highlight');setTimeout(()=>target.classList.remove('message-reference-highlight'),1450)}
    }
   };
@@ -527,7 +527,7 @@ async function chatPage(){
     if(!allowed)return;
     dx=Math.max(-92,Math.min(92,mx));
     el.classList.add('comment-dragging');
-    if(bubble)bubble.style.transform=\`translateX(\${dx}px)\`;
+    if(bubble)bubble.style.transform=`translateX(${dx}px)`;
     el.classList.toggle('comment-reply-ready',Math.abs(dx)>48);
    };
    el.onpointerup=()=>{
@@ -541,7 +541,7 @@ async function chatPage(){
       input.dataset.replyName=m.authorName||'Miembro';
       input.dataset.replyText=(m.text||'').slice(0,180);
       input.placeholder='Respondiendo a '+input.dataset.replyName+'…';
-      $('replyComposerPreview').innerHTML=\`<b>\${esc(input.dataset.replyName)}</b><span>\${esc(input.dataset.replyText)}</span><button type="button" id="cancelReply" aria-label="Cancelar respuesta">×</button>\`;
+      $('replyComposerPreview').innerHTML=`<b>${esc(input.dataset.replyName)}</b><span>${esc(input.dataset.replyText)}</span><button type="button" id="cancelReply" aria-label="Cancelar respuesta">×</button>`;
       $('replyComposerPreview').classList.remove('hidden');
       $('cancelReply').onclick=clearReply;
       input.focus();
