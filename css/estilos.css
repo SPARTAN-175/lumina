@@ -951,3 +951,103 @@ body[data-page="publication"] .publication-conversation .lumina-reaction-picker{
   border-radius:28px!important;
   box-shadow:0 8px 30px rgba(15,23,42,.17)!important;
 }
+
+
+/* LUMINA · Ajuste final de emojis, separación y anclaje del compositor */
+body[data-page="publication"] .publication-conversation #commentForm{
+  position:fixed!important;
+  top:auto!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  transform:none!important;
+  z-index:99999!important;
+  box-sizing:border-box!important;
+  width:100vw!important;
+  max-width:760px!important;
+  margin:0 auto!important;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:end!important;
+  gap:10px!important;
+  background:rgba(255,255,255,.97)!important;
+  border-radius:18px 18px 0 0!important;
+  box-shadow:0 -5px 20px rgba(15,23,42,.12)!important;
+}
+body[data-page="publication"] .publication-conversation #commentForm #commentReplyPreview{
+  grid-column:1/-1!important;
+  grid-row:1!important;
+  width:100%!important;
+  margin:0 0 2px!important;
+}
+body[data-page="publication"] .publication-conversation #commentForm #commentText{
+  grid-column:1!important;
+  grid-row:2!important;
+  min-height:54px!important;
+  max-height:110px!important;
+  box-sizing:border-box!important;
+}
+body[data-page="publication"] .publication-conversation #commentForm .send-message-btn{
+  grid-column:2!important;
+  grid-row:2!important;
+}
+
+/* Separación adicional entre burbujas para que la pastilla de reacción no roce el siguiente mensaje. */
+body[data-page="publication"] .publication-conversation #publicationComments .comment-row{
+  margin-top:9px!important;
+  margin-bottom:24px!important;
+}
+body[data-page="publication"] .publication-conversation #publicationComments .comment-row:last-child{
+  margin-bottom:24px!important;
+}
+body[data-page="publication"] .publication-conversation .comment-reactions-with-actions{
+  bottom:-15px!important;
+  z-index:8!important;
+}
+
+/* Todos los emojis usan una caja visual uniforme; pequeños ajustes ópticos compensan glifos desiguales. */
+body[data-page="publication"] .publication-conversation .reaction-stack-item{
+  width:27px!important;
+  height:27px!important;
+  min-width:27px!important;
+  font-size:19px!important;
+  line-height:1!important;
+  display:inline-grid!important;
+  place-items:center!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-option{
+  width:39px!important;
+  height:39px!important;
+  min-width:39px!important;
+  padding:0!important;
+  display:inline-grid!important;
+  place-items:center!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-option span{
+  display:block!important;
+  font-size:23px!important;
+  line-height:1!important;
+  width:1.25em!important;
+  height:1.25em!important;
+  text-align:center!important;
+}
+body[data-page="publication"] .publication-conversation [data-pick-reaction="love"] span,
+body[data-page="publication"] .publication-conversation [data-toggle-reaction="love"]{
+  transform:scale(1.12);
+}
+body[data-page="publication"] .publication-conversation [data-pick-reaction="amen"] span,
+body[data-page="publication"] .publication-conversation [data-toggle-reaction="amen"]{
+  transform:scale(.92);
+}
+
+/* Reserva espacio solo para el compositor fijo; evita que tape el último comentario. */
+body[data-page="publication"] .publication-conversation #publicationComments{
+  padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
+}
+@media(max-width:600px){
+  body[data-page="publication"] .publication-conversation #commentForm{
+    padding-left:12px!important;
+    padding-right:12px!important;
+  }
+}
