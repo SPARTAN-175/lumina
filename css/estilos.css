@@ -1311,3 +1311,62 @@ body[data-page="publication"] .publication-conversation .lumina-reaction-picker 
 /* Ajuste puntual: etiqueta de petición en una sola línea */
 .prayer-author-meta{flex:1 1 auto;min-width:0}
 .prayer-author>.pill{white-space:nowrap;flex:0 0 auto;max-width:none}
+
+
+/* Chat privado: cabecera de contacto y composición visual alineadas con la conversación de publicaciones */
+body[data-page="chat"] .private-chat-shell{
+  width:min(100% - 24px,760px);
+  min-height:calc(100dvh - 132px);
+  padding-bottom:calc(104px + env(safe-area-inset-bottom));
+}
+body[data-page="chat"] .private-chat-profile-card{
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 18px;margin:10px 0 0;
+  background:#fff;border:1px solid #edf1f7;border-radius:0 0 20px 20px;
+  box-shadow:0 5px 18px #0f172a0b;
+}
+body[data-page="chat"] .private-chat-profile-main{display:flex;align-items:center;gap:12px;min-width:0}
+body[data-page="chat"] .private-chat-avatar{
+  width:52px;height:52px;flex:0 0 52px;border-radius:50%;overflow:hidden;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#e8f0ff;color:#2563eb;font-size:20px;font-weight:800;
+  border:2px solid #fff;box-shadow:0 2px 8px #0f172a18;
+}
+body[data-page="chat"] .private-chat-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+body[data-page="chat"] .private-chat-profile-copy{min-width:0}
+body[data-page="chat"] .private-chat-kicker{display:block;color:#2563eb;font-size:9px;font-weight:800;letter-spacing:.09em;margin-bottom:3px}
+body[data-page="chat"] .private-chat-profile-card .page-title{font-size:clamp(18px,4vw,23px);line-height:1.15;margin:0;overflow-wrap:anywhere}
+body[data-page="chat"] .private-chat-profile-card .sub{font-size:12px;margin:4px 0 0;color:#64748b;overflow-wrap:anywhere}
+body[data-page="chat"] .private-chat-back{white-space:nowrap;align-self:center}
+body[data-page="chat"] .private-chat-messages{
+  position:relative;z-index:1;
+  min-height:calc(100dvh - 330px)!important;
+  max-height:none;overflow-y:auto;
+  margin:0;padding:14px 12px 110px;
+  border:0;border-radius:0 0 18px 18px;
+  background-color:#f4f8ff;
+  background-image:radial-gradient(circle at 20px 20px,#2563eb12 2px,transparent 2.5px),radial-gradient(circle at 60px 55px,#16a34a12 2px,transparent 2.5px),linear-gradient(135deg,#f8fbff,#edf4ff);
+  background-size:80px 80px,110px 110px,100% 100%;
+}
+body[data-page="chat"] .private-chat-compose{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  width:min(100%,760px);margin:0 auto;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  border-radius:18px 18px 0 0;background:#ffffffed;
+  backdrop-filter:blur(12px);box-shadow:0 -5px 22px #0f172a16;
+}
+body[data-page="chat"] .private-chat-compose textarea{
+  min-height:48px;max-height:110px;background:#fff;
+}
+body[data-page="chat"] #replyComposerPreview{
+  position:fixed;left:0;right:0;bottom:calc(68px + env(safe-area-inset-bottom));
+  z-index:31;width:min(100%,760px);margin:0 auto;background:#fff;
+}
+@media(max-width:480px){
+ body[data-page="chat"] .private-chat-shell{width:100%;padding-left:10px;padding-right:10px}
+ body[data-page="chat"] .private-chat-profile-card{padding:13px 12px;gap:7px}
+ body[data-page="chat"] .private-chat-avatar{width:46px;height:46px;flex-basis:46px}
+ body[data-page="chat"] .private-chat-back{padding:7px 9px;font-size:12px}
+ body[data-page="chat"] .private-chat-messages{min-height:calc(100dvh - 300px)!important;padding:12px 8px 115px}
+}
