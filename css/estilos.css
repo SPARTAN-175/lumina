@@ -1188,3 +1188,39 @@ body[data-page="publication"] .publication-conversation .lumina-reaction-picker.
   opacity:1!important;
   pointer-events:auto!important;
 }
+
+
+/* LUMINA · En escritorio, botón de reacciones visible solo al pasar el cursor */
+body[data-page="publication"] .publication-conversation .comment-body{
+  position:relative;
+}
+body[data-page="publication"] .publication-conversation .lumina-desktop-reaction-trigger{
+  display:none;
+  position:absolute;
+  right:8px;
+  top:8px;
+  z-index:5;
+  width:30px;
+  height:30px;
+  border:1px solid #dbe5f2;
+  border-radius:50%;
+  background:#fff;
+  color:#315b9d;
+  font-size:19px;
+  line-height:1;
+  padding:0;
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(20,45,80,.12);
+}
+@media (hover:hover) and (pointer:fine){
+  body[data-page="publication"] .publication-conversation .comment-body:hover .lumina-desktop-reaction-trigger,
+  body[data-page="publication"] .publication-conversation .lumina-desktop-reaction-trigger:focus-visible{
+    display:grid;
+    place-items:center;
+  }
+}
+@media (hover:none), (pointer:coarse){
+  body[data-page="publication"] .publication-conversation .lumina-desktop-reaction-trigger{
+    display:none!important;
+  }
+}
