@@ -83,16 +83,21 @@ service cloud.firestore {
    );
    allow create: if hasUser() && request.resource.data.uid == request.auth.uid && request.resource.data.usuarioId == request.auth.uid && request.resource.data.churchId == me().churchId && request.resource.data.activa == true;
    allow update: if signed() && (
-    (resource.data.uid == request.auth.uid || resource.data.usuarioId == request.auth.uid) &&
-    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activa']) && request.resource.data.activa == false
+    ((resource.data.uid == request.auth.uid || resource.data.usuarioId == request.auth.uid) &&
+     request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activa']) && request.resource.data.activa == false) ||
+    ((resource.data.uid == request.auth.uid || resource.data.usuarioId == request.auth.uid) &&
+     resource.data.activa == true &&
+     request.resource.data.diff(resource.data).affectedKeys().hasOnly(['peticion','editedAt']) &&
+     request.resource.data.peticion is string && request.resource.data.peticion.size() > 0 &&
+     request.resource.data.peticion.size() <= 2000)
    );
    allow delete: if platformAdmin();
    match /reacciones/{uid} {
-    allow read: if signed() && hasUser() && (
+    allow read: if signed() && (
      get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.churchId == me().churchId ||
      !get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.keys().hasAny(['churchId'])
     );
-    allow create, update: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.reaction == 'amen' && get(/databases/$(database)/documents/peticiones_oracion/$(id)).data.churchId == me().churchId;
+    allow create, update: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.reaction in ['amen','love','joy','fun','moved','strength'];
     allow delete: if signed() && request.auth.uid == uid;
    }
   }
