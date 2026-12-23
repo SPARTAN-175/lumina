@@ -1253,3 +1253,31 @@ body[data-page="publication"] .publication-conversation .comment-body > .lumina-
 @media (hover:none), (pointer:coarse){
  body[data-page="publication"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger{display:none!important}
 }
+
+/* LUMINA · Último ajuste: selector propio hacia el borde derecho y acciones compactas */
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions{
+  position:relative!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
+  left:auto!important;
+  right:0!important;
+  bottom:calc(100% + 8px)!important;
+  top:auto!important;
+  width:max-content!important;
+  max-width:min(94vw,390px)!important;
+  box-sizing:border-box!important;
+  transform:translateX(0)!important;
+  flex-wrap:wrap!important;
+  justify-content:flex-end!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-picker .comment-inline-actions .comment-icon-action{
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  padding:5px!important;
+  border-radius:10px!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-picker .comment-inline-actions .comment-icon-action svg{
+  width:16px!important;
+  height:16px!important;
+}
