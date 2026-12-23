@@ -200,7 +200,7 @@ async function publicationPage(){
    el.onpointercancel=reset;
   });
   comments.querySelectorAll('[data-comment-expand]').forEach(btn=>btn.onclick=()=>{const text=btn.closest('.comment-body')?.querySelector('[data-comment-text]');if(!text)return;const expanded=text.classList.toggle('comment-text-expanded');text.classList.toggle('comment-text-collapsed',!expanded);btn.textContent=expanded?'Ver menos':'Ver más'});
-  comments.querySelectorAll('[data-jump]').forEach(btn=>btn.onclick=()=>comments.querySelector(`[data-comment="${btn.dataset.jump}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}));
+  comments.querySelectorAll('[data-jump]').forEach(btn=>btn.onclick=()=>{const target=comments.querySelector(`[data-comment="${btn.dataset.jump}"]`);if(!target)return;target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.remove('comment-reference-highlight');void target.offsetWidth;target.classList.add('comment-reference-highlight');setTimeout(()=>target.classList.remove('comment-reference-highlight'),1450)});
   const addedCount=newIds.filter(messageId=>!knownIds.has(messageId)).length;knownIds=new Set(newIds);
   const latestButton=$('latestCommentsBtn');
   if(firstRender){goLatest()}

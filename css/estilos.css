@@ -1950,3 +1950,24 @@ body[data-page="chat"] .lumina-chat-container .comment-row.mine .comment-body .l
 /* Reacciones colocadas: algo más juntas, sin cambiar sus pastillas. */
 .comment-row .reaction-stack-item{margin-left:-21px!important}
 .comment-row .reaction-stack-item:first-child{margin-left:0!important}
+
+
+/* LUMINA · Destello breve para identificar el comentario citado. */
+.comment-row.comment-reference-highlight{
+  animation:lumina-comment-reference-highlight 1.35s ease-out!important;
+}
+@keyframes lumina-comment-reference-highlight{
+  0%{background-color:rgba(59,130,246,.24);box-shadow:0 0 0 5px rgba(59,130,246,.16)}
+  55%{background-color:rgba(59,130,246,.13);box-shadow:0 0 0 3px rgba(59,130,246,.08)}
+  100%{background-color:transparent;box-shadow:0 0 0 0 rgba(59,130,246,0)}
+}
+
+/* LUMINA · Solo la bandeja exterior del campo y botón queda transparente. */
+body[data-page="chat"] .lumina-chat-container .chat-compose,
+body[data-page="publication"] .publication-conversation .chat-compose{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
