@@ -1319,3 +1319,124 @@ body[data-page="chat"] .lumina-chat-container .comment-row{width:100%;margin:9px
 body[data-page="chat"] .lumina-chat-container .comment-body{max-width:min(88%,560px)}
 body[data-page="chat"] .lumina-chat-container .chat-compose{position:sticky;bottom:70px;z-index:5;margin:0 auto 8px;width:100%;max-width:760px}
 body[data-page="chat"] .lumina-chat-container .message-reactions{display:flex;align-items:center;flex-wrap:wrap;gap:5px;max-width:100%;font-size:12px}
+
+
+/* LuminaChat shared composer: WhatsApp-like expanding field, blue send control. */
+.lumina-chat-container .chat-compose{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:flex-end!important;
+  gap:8px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding:8px 10px!important;
+  border:1px solid #e8edf4!important;
+  border-radius:30px!important;
+  background:#fff!important;
+  box-shadow:0 3px 14px #142d5010!important;
+}
+.lumina-chat-container .chat-compose textarea{
+  display:block!important;
+  flex:1 1 0!important;
+  width:0!important;
+  min-width:0!important;
+  min-height:52px!important;
+  max-height:calc(10 * 1.42em + 20px)!important;
+  height:52px;
+  margin:0!important;
+  padding:14px 10px!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:22px!important;
+  background:transparent!important;
+  color:#1f2937!important;
+  font:inherit!important;
+  font-size:16px!important;
+  line-height:1.42!important;
+  resize:none!important;
+  overflow-y:hidden;
+  box-shadow:none!important;
+}
+.lumina-chat-container .chat-compose textarea:focus{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.lumina-chat-container .chat-compose .send-message-btn{
+  flex:0 0 56px!important;
+  width:56px!important;
+  min-width:56px!important;
+  height:56px!important;
+  min-height:56px!important;
+  align-self:flex-end!important;
+  display:grid!important;
+  place-items:center!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#2563eb!important;
+  color:#fff!important;
+  font-size:25px!important;
+  line-height:1!important;
+  box-shadow:none!important;
+}
+.lumina-chat-container .chat-compose .send-message-btn:active{transform:scale(.96)}
+.lumina-chat-container .message-reply-composer{
+  flex:1 0 100%!important;
+  order:-1!important;
+  margin:0 0 2px!important;
+}
+
+/* Hide the global LUMINA/notification/profile strip on conversation surfaces. */
+body[data-page="publication"]>.topbar,
+body[data-page="chat"]>.topbar{display:none!important}
+
+/* Keep the hamburger inside the contextual card, not in a separate global header. */
+body[data-page="publication"] .publication-topic{
+  top:0!important;
+  padding:10px 14px 12px!important;
+  border-radius:0 0 17px 17px!important;
+}
+body[data-page="publication"] .publication-topic-topline{
+  display:flex;align-items:center;gap:10px;min-height:34px;margin-bottom:4px;
+}
+body[data-page="publication"] .publication-topic-topline .publication-menu-toggle{
+  display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;
+  padding:0;border-radius:11px;background:#eff6ff;color:#1e3a8a;
+}
+body[data-page="publication"] .publication-topic-topline .eyebrow{margin:0}
+body[data-page="publication"] .publication-topic-heading{gap:10px;align-items:center}
+body[data-page="publication"] .publication-topic-heading .page-title{
+  font-size:clamp(18px,4.8vw,24px)!important;line-height:1.16!important;margin:0!important;
+}
+body[data-page="publication"] .publication-topic .publication-info{margin-top:7px}
+body[data-page="publication"] .publication-nav{
+  top:12px!important;left:12px!important;right:auto!important;bottom:auto!important;
+}
+body[data-page="publication"] .publication-topic .bible-open-btn{
+  min-height:36px!important;height:36px!important;padding:6px 9px!important;font-size:12px!important;
+}
+
+/* Private conversations use the same contextual hamburger placement. */
+body[data-page="chat"] .chat-header-identity{
+  display:flex;align-items:center;gap:9px;
+}
+body[data-page="chat"] .chat-header-identity .publication-menu-toggle{
+  display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;
+  padding:0;border-radius:11px;background:#eff6ff;color:#1e3a8a;
+}
+body[data-page="chat"] .chatNav,
+body[data-page="chat"] .publication-nav{
+  display:none!important;position:fixed!important;top:12px!important;left:12px!important;right:auto!important;bottom:auto!important;
+  width:min(260px,calc(100vw - 24px))!important;padding:10px!important;flex-direction:column!important;
+  align-items:stretch!important;gap:3px!important;background:#fff!important;border:1px solid #e5e7eb!important;
+  border-radius:16px!important;box-shadow:0 16px 44px #0f172a25!important;z-index:9999!important;
+}
+body[data-page="chat"].chat-nav-open .publication-nav{
+  display:flex!important;visibility:visible!important;pointer-events:auto!important;
+}
+body[data-page="chat"] .publication-nav a{
+  display:flex!important;width:100%!important;max-width:none!important;align-items:center!important;justify-content:flex-start!important;
+  gap:12px!important;padding:11px 12px!important;border-radius:10px!important;font-size:13px!important;
+}
