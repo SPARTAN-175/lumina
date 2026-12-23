@@ -1948,188 +1948,1276 @@ body[data-page="chat"] .lumina-chat-container .comment-row.mine .comment-body .l
 }
 
 /* Reacciones colocadas: algo más juntas, sin cambiar sus pastillas. */
-.comment-row .reaction-stack-item{margin-left:-21px!important}
+.comment-row .reaction-stack-item{margin-left:-11px!important}
 .comment-row .reaction-stack-item:first-child{margin-left:0!important}
 
 
-/* LUMINA · Destello breve para identificar el comentario citado. */
-.comment-row.comment-reference-highlight{
-  animation:lumina-comment-reference-highlight 1.35s ease-out!important;
-}
-@keyframes lumina-comment-reference-highlight{
-  0%{background-color:rgba(59,130,246,.24);box-shadow:0 0 0 5px rgba(59,130,246,.16)}
-  55%{background-color:rgba(59,130,246,.13);box-shadow:0 0 0 3px rgba(59,130,246,.08)}
-  100%{background-color:transparent;box-shadow:0 0 0 0 rgba(59,130,246,0)}
-}
-
-/* LUMINA · Solo la bandeja exterior del campo y botón queda transparente. */
-body[data-page="chat"] .lumina-chat-container .chat-compose,
-body[data-page="publication"] .publication-conversation .chat-compose{
-  background:transparent!important;
-  border-color:transparent!important;
-  box-shadow:none!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-}
+/* LUMINA · Chat reutiliza exactamente los estilos de la conversación de publicaciones */
 
 
-/* LUMINA · Fondo exterior del compositor de comentarios transparente. */
-body[data-page="publication"] .publication-conversation #commentForm{
-  background:transparent!important;
-  border:0!important;
-  box-shadow:none!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
+
+/* =========================================================
+   LUMINA · Vista inmersiva de conversación de publicaciones
+   ========================================================= */
+body[data-page="chat"]{
+  padding-bottom:0;
+  min-height:100dvh;
+  overflow-x:hidden;
 }
 
-
-/* LUMINA · Reestructuración del apartado Mis conversaciones */
-.chats-page{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
-.chats-heading-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.chat-contacts-trigger{flex:0 0 40px;width:40px;height:40px;margin-top:2px;display:grid;place-items:center;border:1px solid #e5eaf2;border-radius:13px;background:transparent;color:#52647d}
-.chat-contacts-trigger:active{transform:scale(.96)}
-.chat-mode-tabs{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);margin:10px 0 14px}
-.chat-mode-tab{flex:1;min-height:43px;padding:8px 12px;border:0;border-bottom:3px solid transparent;border-radius:10px 10px 0 0;background:transparent;color:#64748b;font-weight:700}
-.chat-mode-tab.active{color:var(--blue-dark);border-bottom-color:var(--blue);background:#eff6ff}
-.chat-mode-panel{min-height:100px}
-.chats-group-heading{margin:8px 0 12px}
-.chats-group-heading h2,.contacts-search-heading h2{margin:0;font-size:17px}
-.conversation-item{display:block;padding:12px 13px}
-.conversation-main{display:flex;align-items:center;gap:11px;min-width:0}
-.conversation-copy{flex:1;min-width:0}
-.conversation-copy h3{font-size:15px;margin:0;min-width:0}
-.conversation-copy p{font-size:13px;color:#64748b;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.conversation-copy small{font-size:11px}
-.conversation-item .avatar-placeholder{flex:0 0 44px;width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#eaf0fb;color:#315b9d;font-weight:700}
-.conversation-item .avatar-placeholder img{width:100%;height:100%;object-fit:cover}
-.contacts-search-view{padding:4px 0 20px}
-.contacts-search-heading{margin:4px 0 12px}
-.contacts-search-bar{position:relative;display:block;padding-top:28px}
-.contacts-search-bar .field{margin:0}
-.contacts-search-bar .field input{width:100%;min-width:0}
-.discover-people-compact{position:absolute;right:0;top:0;min-height:27px;padding:3px 9px;font-size:11px;border-radius:9px}
-.contacts-results{margin-top:10px}
-.person-search-result{display:flex;align-items:center;gap:10px;padding:11px 10px}
-.person-search-avatar{flex:0 0 42px;width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#eaf0fb;color:#315b9d;font-weight:700}
-.person-search-avatar img{width:100%;height:100%;object-fit:cover}
-.person-search-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.person-search-info strong{font-size:14px;line-height:1.3}
-.person-search-info small{font-size:11px}
-.person-group-label{color:#16804a;font-weight:600}
-.person-search-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.person-search-actions .btn{min-height:32px;padding:5px 8px;font-size:11px;white-space:nowrap}
-.contacts-requests{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
-.contacts-requests h3{font-size:15px;margin:0 0 10px}
-.request-result{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.request-result-user{display:flex;flex-direction:column;min-width:0}
-.request-result-user strong{font-size:13px}
-.request-result-user small{font-size:11px}
-.request-result-actions{display:flex;gap:5px}
-.request-result-actions .btn{padding:6px 9px;font-size:11px}
-@media(max-width:480px){
- .person-search-result{gap:7px;padding:9px 7px}
- .person-search-avatar{width:38px;height:38px;flex-basis:38px}
- .person-search-actions{gap:3px}
- .person-search-actions .btn{font-size:10px;padding:5px 6px}
- .request-result{align-items:flex-start;flex-direction:column}
-}
-
-
-/* LUMINA · Fondo azul suave continuo en el apartado de conversaciones. */
-body[data-page="chats"]{background:#edf4ff!important}
-body[data-page="chats"] .wrap{background:transparent!important}
-body[data-page="chats"] .chat-mode-tabs{margin-bottom:8px}
-body[data-page="chats"] .conversation-search-wrap{margin:8px 0 10px}
-body[data-page="chats"] .conversation-search-wrap input{
-  width:100%;height:39px;padding:8px 13px;border:1px solid #dce6f5;border-radius:12px;
-  background:#fff;color:var(--ink);font-size:13px;outline:none;
-}
-body[data-page="chats"] .conversation-search-wrap input:focus{border-color:#8db3f7;box-shadow:0 0 0 3px rgba(37,99,235,.09)}
-body[data-page="chats"] .conversation-item{
-  width:calc(100% - 12px);max-width:620px;min-height:66px;margin:0 auto 9px;padding:9px 11px;
-  display:flex;align-items:center;gap:10px;border:1px solid #e7edf7;border-radius:15px;
-  background:#fff;box-shadow:0 3px 10px rgba(30,58,138,.035);
-}
-body[data-page="chats"] .conversation-item .avatar-placeholder{
-  flex:0 0 38px;width:38px;height:38px;border-radius:50%;overflow:hidden;
-}
-body[data-page="chats"] .conversation-copy{flex:1;min-width:0}
-body[data-page="chats"] .conversation-copy h3{font-size:13px;line-height:1.25;margin:0 0 2px;font-weight:700}
-body[data-page="chats"] .conversation-copy p{font-size:11px;line-height:1.35;margin:0;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body[data-page="chats"] .conversation-item-help{
-  background:#fff9ed;border-color:#f3d49a;border-left:4px solid #e5a12a;
-}
-body[data-page="chats"] .conversation-item-help .avatar-placeholder{background:#fff0cc;color:#98600c}
-body[data-page="chats"] .conversation-search-results{margin:0 0 14px}
-body[data-page="chats"] .conversation-search-results .conversation-item{width:calc(100% - 12px)}
-body[data-page="chats"] .chat-mode-panel .list{padding-top:2px}
-
-
-/* LUMINA · Lista compacta de chats privados sin datos secundarios ni separación. */
-body[data-page="chats"] .chat-mode-panel .list{
-  display:flex;
-  flex-direction:column;
-  gap:0!important;
-  padding:0!important;
-  overflow:hidden;
-  border:1px solid #e3eaf5;
-  border-radius:15px;
-  background:#fff;
-}
-body[data-page="chats"] .chat-mode-panel .conversation-item{
+body[data-page="chat"] .publication-layout{
   width:100%;
   max-width:none;
-  min-height:62px;
-  margin:0!important;
-  padding:8px 11px;
-  border:0!important;
-  border-bottom:1px solid #edf1f7!important;
-  border-radius:0!important;
-  box-shadow:none!important;
+  margin:0;
+  padding:0 0 calc(92px + env(safe-area-inset-bottom));
+  display:flex;
+  flex-direction:column;
+  gap:0;
+}
+
+body[data-page="chat"] .publication-topic{
+  position:sticky;
+  top:64px;
+  z-index:15;
+  margin:0;
+  border-radius:0 0 18px 18px;
+  padding:14px max(18px,calc((100vw - 760px)/2));
+  background:#fff;
+  box-shadow:0 5px 18px #0f172a0c;
+}
+
+body[data-page="chat"] .publication-topic .page-title{
+  font-size:clamp(21px,5vw,29px);
+}
+
+body[data-page="chat"] .publication-conversation{
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:14px max(12px,calc((100vw - 760px)/2)) 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+}
+
+body[data-page="chat"] .publication-conversation>.row{
+  padding:0 5px;
+  margin-bottom:4px;
+}
+
+body[data-page="chat"] .publication-conversation h2{
+  margin:0;
+  font-size:23px;
+}
+
+body[data-page="chat"] .publication-conversation #publicationComments{
+  width:100%;
+  max-width:760px;
+  margin:0 auto;
+  flex:1;
+  height:calc(100dvh - 355px);
+  min-height:190px;
+  max-height:none;
+  overflow-y:auto;
+  padding:10px 4px 18px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  scroll-padding-bottom:20px;
+}
+
+body[data-page="chat"] .publication-conversation .comment-row{
+  width:100%;
+}
+
+body[data-page="chat"] .publication-conversation .comment-body{
+  max-width:min(88%,560px);
+}
+
+body[data-page="chat"] .publication-conversation .comment-actions-row{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  flex-wrap:wrap;
+  min-height:32px;
+  margin-top:5px;
+}
+
+body[data-page="chat"] .publication-conversation .comment-reactions{
+  display:flex;
+  align-items:center;
+  min-width:0;
+  margin:0;
+}
+
+body[data-page="chat"] .publication-conversation .comment-own-actions{
+  display:inline-flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:7px;
+  margin:0;
+  position:static;
+}
+
+body[data-page="chat"] .comment-icon-action{
+  width:31px;
+  height:31px;
+  display:grid;
+  place-items:center;
+  padding:6px;
+  border:1px solid #dbe3ef;
+  border-radius:10px;
+  background:#fff;
+  color:#475569;
+}
+
+body[data-page="chat"] .comment-icon-action svg{
+  width:17px;
+  height:17px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+body[data-page="chat"] .comment-icon-action.delete{
+  color:#dc2626;
+  border-color:#fecaca;
+  background:#fff7f7;
+}
+
+body[data-page="chat"] .comment-icon-action:active{
+  transform:scale(.94);
+}
+
+body[data-page="chat"] .publication-conversation .chat-compose{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:25;
+  width:100%;
+  max-width:760px;
+  margin:0 auto;
+  padding:10px max(12px,calc((100vw - 760px)/2)) calc(10px + env(safe-area-inset-bottom));
+  border-radius:18px 18px 0 0;
+  background:#ffffffed;
+  backdrop-filter:blur(12px);
+  box-shadow:0 -5px 22px #0f172a12;
+}
+
+body[data-page="chat"] .publication-conversation .chat-compose textarea{
+  min-height:48px;
+  max-height:110px;
   background:#fff;
 }
-body[data-page="chats"] .chat-mode-panel .conversation-item:last-child{border-bottom:0!important}
-body[data-page="chats"] .chat-mode-panel .conversation-item-help{
-  background:#fff8e8!important;
-  border-left:4px solid #e5a12a!important;
+
+body[data-page="chat"] .publication-menu-toggle{
+  display:grid;
 }
-body[data-page="chats"] .conversation-copy h3{margin:0!important}
-body[data-page="chats"] .conversation-copy p{margin:2px 0 0!important}
+
+body[data-page="chat"] .publication-nav{
+  display:none;
+  position:fixed;
+  top:70px;
+  right:12px;
+  left:auto;
+  bottom:auto;
+  width:min(260px,calc(100vw - 24px));
+  padding:10px;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:3px;
+  background:#fff;
+  border:1px solid #e5e7eb;
+  border-radius:16px;
+  box-shadow:0 16px 44px #0f172a25;
+  z-index:60;
+}
+
+body[data-page="chat"].publication-nav-open .publication-nav{
+  display:flex;
+}
+
+body[data-page="chat"] .publication-nav a{
+  width:100%;
+  max-width:none;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  padding:11px 12px;
+  border-radius:10px;
+  font-size:13px;
+}
+
+body[data-page="chat"] .publication-nav a:active{
+  background:#eff6ff;
+}
+
+  body[data-page="chat"] .publication-topic{
+    padding:12px 18px;
+  }
+
+  body[data-page="chat"] .publication-conversation{
+    padding-left:10px;
+    padding-right:10px;
+  }
+
+  body[data-page="chat"] .publication-conversation #publicationComments{
+    height:calc(100dvh - 345px);
+    min-height:180px;
+  }
 
 
-/* LUMINA · Actividad reciente en las conversaciones */
-body[data-page="chats"] .member-activity{
+
+/* LUMINA · Ajuste de interacción y distribución de publicación */
+body[data-page="chat"]{
+  height:auto!important;
+  min-height:100dvh;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  touch-action:pan-y;
+  overscroll-behavior-y:contain;
+}
+
+body[data-page="chat"] .publication-layout{
   display:block;
-  margin-top:3px;
-  color:#8290a3;
-  font-size:10px;
-  line-height:1.2;
-  font-weight:500;
-}
-body[data-page="chats"] .member-activity.is-active{color:#159653;font-weight:700}
-body[data-page="chats"] .member-activity.is-active::before{
-  content:"";
-  display:inline-block;
-  width:6px;height:6px;margin:0 5px 1px 0;
-  border-radius:50%;background:#22c55e;
-  box-shadow:0 0 0 2px rgba(34,197,94,.12);
+  min-height:0;
+  height:auto;
+  overflow:visible;
+  padding-bottom:calc(100px + env(safe-area-inset-bottom));
 }
 
-/* LUMINA · Indicador animado de escritura */
+body[data-page="chat"] .publication-topic{
+  position:sticky;
+  top:64px;
+}
+
+body[data-page="chat"] .publication-conversation{
+  display:block;
+  min-height:0;
+  overflow:visible;
+}
+
+body[data-page="chat"] .publication-conversation #publicationComments{
+  display:flex;
+  flex-direction:column;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  overscroll-behavior:initial;
+  touch-action:pan-y;
+  padding-bottom:20px;
+}
+
+body[data-page="chat"] .publication-conversation .comment-row,
+body[data-page="chat"] .publication-conversation .comment-body{
+  touch-action:pan-y;
+}
+
+body[data-page="chat"] .comment-reactions-with-actions{
+  width:100%;
+  max-width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:7px;
+  min-height:30px;
+}
+
+body[data-page="chat"] .comment-reactions-with-actions .lumina-reaction-picker{
+  z-index:70;
+}
+
+body[data-page="chat"] .comment-inline-actions{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-left:2px;
+}
+
+body[data-page="chat"] .comment-inline-actions .comment-icon-action{
+  width:29px;
+  height:29px;
+  padding:5px;
+  display:inline-grid;
+  place-items:center;
+  border:0;
+  border-radius:50%;
+  background:#f1f5f9;
+  color:#475569;
+}
+
+body[data-page="chat"] .comment-inline-actions .comment-icon-action.delete{
+  background:#fff1f2;
+  color:#dc2626;
+}
+
+body[data-page="chat"] .comment-inline-actions .comment-icon-action svg{
+  width:16px;
+  height:16px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+body[data-page="chat"] .publication-brand-group{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+
+body[data-page="chat"] .publication-menu-toggle{
+  width:36px;
+  height:36px;
+  flex:0 0 36px;
+  background:#eff6ff;
+  color:#1e3a8a;
+  border-radius:11px;
+}
+
+body[data-page="chat"] .publication-nav,
+body[data-page="chat"] .lumina-global-nav,
+body[data-page="chat"] nav.nav{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+
+body[data-page="chat"].publication-nav-open .publication-nav{
+  display:flex!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  position:fixed!important;
+  top:72px!important;
+  left:12px!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:min(270px,calc(100vw - 24px))!important;
+  z-index:100000!important;
+}
+
+body[data-page="chat"] .publication-nav a{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  max-width:none;
+  width:100%;
+  font-size:13px;
+  padding:11px 12px;
+}
+
+body[data-page="chat"] .publication-conversation .chat-compose{
+  position:fixed!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  z-index:9990!important;
+  width:100%!important;
+  max-width:760px;
+  margin:0 auto!important;
+  padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;
+}
+
+
+
+/* Acciones de propietario integradas en la misma bandeja de reacciones */
+body[data-page="chat"] .lumina-reaction-picker .comment-inline-actions{
+  display:contents;
+  margin:0;
+}
+
+body[data-page="chat"] .lumina-reaction-picker .comment-icon-action{
+  width:43px;
+  height:43px;
+  min-width:43px;
+  padding:6px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:18px;
+  background:transparent;
+  color:#475569;
+}
+
+body[data-page="chat"] .lumina-reaction-picker .comment-icon-action.delete{
+  background:transparent;
+  color:#dc2626;
+}
+
+body[data-page="chat"] .lumina-reaction-picker .comment-icon-action svg{
+  width:25px;
+  height:25px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+body[data-page="chat"] .lumina-reaction-picker .comment-icon-action:active{
+  background:#eff6ff;
+  transform:scale(1.08);
+}
+
+
+/* Fondo cristiano seleccionado para la conversación de publicaciones */
+body[data-page="chat"] .publication-conversation #publicationComments{
+  background-color:#eaf2ff;
+  background-image:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),url('../assets/fondo-chat-cristiano.png');
+  background-repeat:repeat-y;
+  background-position:center top;
+  background-size:100% auto;
+  border-radius:18px;
+}
+
+
+
+/* LUMINA · Fondo fijo y panel continuo hasta el compositor */
+body[data-page="chat"] .publication-conversation{
+  position:relative;
+  box-sizing:border-box;
+  width:100%;
+  min-height:calc(100dvh - 64px - 250px);
+  padding-bottom:calc(112px + env(safe-area-inset-bottom));
+  background-color:#eaf2ff;
+  background-image:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),url('../assets/fondo-chat-cristiano.png');
+  background-repeat:repeat;
+  background-position:center top;
+  background-size: min(100%, 520px) auto;
+  background-attachment:fixed;
+  border-radius:0;
+}
+
+body[data-page="chat"] .publication-conversation #publicationComments{
+  background:transparent!important;
+  background-image:none!important;
+  border-radius:0;
+  min-height:calc(100dvh - 64px - 250px - 115px);
+  padding-bottom:24px;
+}
+
+body[data-page="chat"] .publication-conversation .row.between{
+  position:relative;
+  z-index:1;
+}
+
+  body[data-page="chat"] .publication-conversation{
+    min-height:calc(100dvh - 64px - 250px);
+    padding-bottom:calc(120px + env(safe-area-inset-bottom));
+    background-size:100% auto;
+    background-attachment:fixed;
+  }
+
+  body[data-page="chat"] .publication-conversation #publicationComments{
+    min-height:calc(100dvh - 64px - 250px - 120px);
+  }
+
+
+
+/* LUMINA · Botón Biblia junto al tema y panel hasta el compositor */
+body[data-page="chat"] .publication-topic-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+body[data-page="chat"] .publication-topic-heading .page-title{
+  flex:1 1 220px;
+  min-width:0;
+  margin:0;
+}
+
+body[data-page="chat"] .publication-topic-heading .bible-open-btn{
+  flex:0 0 auto;
+  white-space:nowrap;
+  margin:0;
+}
+
+body[data-page="chat"] .publication-conversation{
+  box-sizing:border-box;
+  min-height:calc(100dvh - 64px - 120px)!important;
+  padding-bottom:calc(130px + env(safe-area-inset-bottom))!important;
+  margin-bottom:0!important;
+}
+
+body[data-page="chat"] .publication-layout{
+  padding-bottom:0!important;
+}
+
+  body[data-page="chat"] .publication-topic-heading{
+    align-items:flex-start;
+    gap:10px;
+  }
+
+  body[data-page="chat"] .publication-topic-heading .bible-open-btn{
+    min-height:38px;
+    padding:8px 12px;
+    font-size:13px;
+  }
+
+  body[data-page="chat"] .publication-conversation{
+    min-height:calc(100dvh - 64px - 110px)!important;
+    padding-bottom:calc(145px + env(safe-area-inset-bottom))!important;
+  }
+
+
+
+/* LUMINA · Conversación compacta, fechas y contraste */
+body[data-page="chat"] .publication-conversation{
+  min-height:0!important;
+  height:auto!important;
+  padding-bottom:calc(86px + env(safe-area-inset-bottom))!important;
+  margin-bottom:0!important;
+}
+
+body[data-page="chat"] .publication-conversation #publicationComments{
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  gap:0;
+  min-height:calc(100dvh - 64px - 235px - 100px)!important;
+  height:auto!important;
+  padding:10px 4px 16px!important;
+  margin:0 auto!important;
+  overflow:visible!important;
+  background:transparent!important;
+  background-image:none!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-row.mine .comment-body{
+  background:#d5e6ff!important;
+  border:1px solid #a9c9f7!important;
+  box-shadow:0 2px 7px rgba(37,99,235,.10);
+}
+
+body[data-page="chat"] .publication-conversation .comment-row:not(.mine) .comment-body{
+  background:#fff!important;
+  border:1px solid #e4eaf2!important;
+  box-shadow:0 2px 7px rgba(15,23,42,.06);
+}
+
+body[data-page="chat"] .comment-date-divider{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  width:100%;
+  margin:15px 0 12px;
+  color:#52647d;
+  font-size:12px;
+  font-weight:650;
+  line-height:1;
+}
+
+body[data-page="chat"] .comment-date-divider::before,
+body[data-page="chat"] .comment-date-divider::after{
+  content:"";
+  height:1px;
+  flex:1;
+  background:rgba(100,116,139,.35);
+}
+
+body[data-page="chat"] #latestCommentsBtn{
+  position:sticky;
+  bottom:calc(92px + env(safe-area-inset-bottom));
+  z-index:20;
+  align-self:center;
+  box-shadow:0 5px 18px rgba(15,23,42,.16);
+}
+
+  body[data-page="chat"] .publication-conversation{
+    padding-bottom:calc(82px + env(safe-area-inset-bottom))!important;
+  }
+
+  body[data-page="chat"] .publication-conversation #publicationComments{
+    min-height:calc(100dvh - 64px - 225px - 96px)!important;
+  }
+
+
+
+/* LUMINA · Ajuste preciso de reacciones, respuesta y burbujas */
+/* El espacio exterior de la fila no pinta una caja; la bandeja de emojis conserva su pastilla blanca. */
+body[data-page="chat"] .publication-conversation .comment-reactions-with-actions{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-reactions-with-actions:empty{
+  display:none!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-reactions-with-actions:has(.lumina-reaction-summary),
+body[data-page="chat"] .publication-conversation .comment-reactions-with-actions:has(.lumina-reaction-picker.visible){
+  display:flex!important;
+  margin-top:5px!important;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-reaction-picker{
+  display:none;
+  position:absolute;
+  z-index:75;
+  background:#fff!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:28px!important;
+  padding:7px!important;
+  box-shadow:0 8px 30px rgba(15,23,42,.17)!important;
+  gap:3px!important;
+  align-items:center;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-reaction-picker.visible{
+  display:flex!important;
+}
+
+/* La referencia de respuesta se muestra solo en el compositor, nunca como bloque extra en la burbuja. */
+body[data-page="chat"] #commentReplyPreview{
+  width:calc(100% - 28px);
+  margin:0 auto 6px!important;
+  padding:8px 12px!important;
+  border-left:4px solid #2563eb;
+  border-radius:10px;
+  background:#dbeafe;
+  color:#1e3a8a;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+
+body[data-page="chat"] #commentReplyPreview.hidden{display:none!important}
+
+body[data-page="chat"] #commentReplyPreview button{
+  position:absolute;
+  right:22px;
+  top:50%;
+  transform:translateY(-50%);
+}
+
+/* Burbujas un poco más compactas sin reducir la tipografía. */
+body[data-page="chat"] .publication-conversation .comment-body{
+  padding:8px 11px!important;
+  border-radius:14px 14px 14px 5px;
+}
+
+body[data-page="chat"] .publication-conversation .comment-row.mine .comment-body{
+  border-radius:14px 14px 5px 14px;
+}
+
+body[data-page="chat"] .publication-conversation .comment-body p{
+  margin:3px 0!important;
+  line-height:1.38;
+}
+
+body[data-page="chat"] .publication-conversation .comment-heading{
+  margin-bottom:2px!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-row{
+  margin:6px 0!important;
+}
+
+
+
+/* LUMINA · Ajuste definitivo: respuesta dentro del compositor y reacciones sobre el borde */
+body[data-page="chat"] #commentForm{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:auto auto!important;
+  align-items:end!important;
+  column-gap:10px!important;
+  row-gap:0!important;
+}
+
+body[data-page="chat"] #commentForm #commentReplyPreview{
+  position:relative!important;
+  inset:auto!important;
+  grid-column:1 / -1!important;
+  grid-row:1!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0 0 8px!important;
+  padding:7px 42px 7px 12px!important;
+  border-left:4px solid #2563eb!important;
+  border-radius:10px!important;
+  background:#dbeafe!important;
+  color:#1e3a8a!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:2px!important;
+}
+
+body[data-page="chat"] #commentForm #commentReplyPreview.hidden{
+  display:none!important;
+}
+
+body[data-page="chat"] #commentForm #commentReplyPreview button{
+  position:absolute!important;
+  right:9px!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+}
+
+body[data-page="chat"] #commentForm #commentText{
+  grid-column:1!important;
+  grid-row:2!important;
+  min-width:0!important;
+  width:100%!important;
+}
+
+body[data-page="chat"] #commentForm button[type="submit"],
+body[data-page="chat"] #commentForm .send-btn,
+body[data-page="chat"] #commentForm .send-message-btn{
+  grid-column:2!important;
+  grid-row:2!important;
+}
+
+
+/* La fila exterior no pinta fondo; la pastilla de reacciones conserva su fondo blanco.
+   Se superpone ligeramente al borde inferior de la burbuja, sin crear altura extra. */
+body[data-page="chat"] .publication-conversation .comment-body{
+  position:relative!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-reactions-with-actions{
+  position:absolute!important;
+  left:12px!important;
+  bottom:-15px!important;
+  z-index:5!important;
+  width:auto!important;
+  max-width:calc(100% - 24px)!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-reactions-with-actions:empty{
+  display:none!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-reactions-with-actions:has(.lumina-reaction-summary){
+  display:flex!important;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-reaction-summary{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  padding:3px 8px!important;
+  border-radius:999px!important;
+  background:#fff!important;
+  border:1px solid #e2e8f0!important;
+  box-shadow:0 2px 7px rgba(15,23,42,.14)!important;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-reaction-picker{
+  background:#fff!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:28px!important;
+  box-shadow:0 8px 30px rgba(15,23,42,.17)!important;
+}
+
+
+
+/* LUMINA · Ajuste final de emojis, separación y anclaje del compositor */
+body[data-page="chat"] .publication-conversation #commentForm{
+  position:fixed!important;
+  top:auto!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  transform:none!important;
+  z-index:99999!important;
+  box-sizing:border-box!important;
+  width:100vw!important;
+  max-width:760px!important;
+  margin:0 auto!important;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:end!important;
+  gap:10px!important;
+  background:rgba(255,255,255,.97)!important;
+  border-radius:18px 18px 0 0!important;
+  box-shadow:0 -5px 20px rgba(15,23,42,.12)!important;
+}
+
+body[data-page="chat"] .publication-conversation #commentForm #commentReplyPreview{
+  grid-column:1/-1!important;
+  grid-row:1!important;
+  width:100%!important;
+  margin:0 0 2px!important;
+}
+
+body[data-page="chat"] .publication-conversation #commentForm #commentText{
+  grid-column:1!important;
+  grid-row:2!important;
+  min-height:54px!important;
+  max-height:110px!important;
+  box-sizing:border-box!important;
+}
+
+body[data-page="chat"] .publication-conversation #commentForm .send-message-btn{
+  grid-column:2!important;
+  grid-row:2!important;
+}
+
+
+/* Separación adicional entre burbujas para que la pastilla de reacción no roce el siguiente mensaje. */
+body[data-page="chat"] .publication-conversation #publicationComments .comment-row{
+  margin-top:9px!important;
+  margin-bottom:24px!important;
+}
+
+body[data-page="chat"] .publication-conversation #publicationComments .comment-row:last-child{
+  margin-bottom:24px!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-reactions-with-actions{
+  bottom:-15px!important;
+  z-index:8!important;
+}
+
+
+/* Todos los emojis usan una caja visual uniforme; pequeños ajustes ópticos compensan glifos desiguales. */
+body[data-page="chat"] .publication-conversation .reaction-stack-item{
+  width:27px!important;
+  height:27px!important;
+  min-width:27px!important;
+  font-size:19px!important;
+  line-height:1!important;
+  display:inline-grid!important;
+  place-items:center!important;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-reaction-option{
+  width:39px!important;
+  height:39px!important;
+  min-width:39px!important;
+  padding:0!important;
+  display:inline-grid!important;
+  place-items:center!important;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-reaction-option span{
+  display:block!important;
+  font-size:23px!important;
+  line-height:1!important;
+  width:1.25em!important;
+  height:1.25em!important;
+  text-align:center!important;
+}
+
+body[data-page="chat"] .publication-conversation [data-pick-reaction="love"] span,
+body[data-page="chat"] .publication-conversation [data-toggle-reaction="love"]{
+  transform:scale(1.12);
+}
+
+body[data-page="chat"] .publication-conversation [data-pick-reaction="amen"] span,
+body[data-page="chat"] .publication-conversation [data-toggle-reaction="amen"]{
+  transform:scale(.92);
+}
+
+
+/* Reserva espacio solo para el compositor fijo; evita que tape el último comentario. */
+body[data-page="chat"] .publication-conversation #publicationComments{
+  padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
+}
+
+  body[data-page="chat"] .publication-conversation #commentForm{
+    padding-left:12px!important;
+    padding-right:12px!important;
+  }
+
+
+
+/* LUMINA · Botón Biblia en esquina superior derecha del título */
+body[data-page="chat"] .publication-topic-heading{
+  display:block!important;
+  position:relative!important;
+  min-height:44px;
+  padding-right:154px;
+}
+
+body[data-page="chat"] .publication-topic-heading .page-title{
+  display:block!important;
+  width:100%;
+  margin:0!important;
+  padding:0!important;
+}
+
+body[data-page="chat"] .publication-topic-heading .bible-open-btn{
+  position:absolute!important;
+  top:0!important;
+  right:0!important;
+  margin:0!important;
+  min-height:42px!important;
+  height:42px!important;
+  padding:8px 11px!important;
+  font-size:13px!important;
+  line-height:1.1!important;
+  white-space:nowrap!important;
+  border-radius:12px!important;
+}
+
+body[data-page="chat"] .publication-topic{
+  padding-bottom:14px!important;
+}
+
+  body[data-page="chat"] .publication-topic-heading{
+    padding-right:142px;
+    min-height:42px;
+  }
+
+  body[data-page="chat"] .publication-topic-heading .bible-open-btn{
+    min-height:40px!important;
+    height:40px!important;
+    padding:7px 9px!important;
+    font-size:12px!important;
+  }
+
+
+
+/* LUMINA · Tamaño uniforme y discreto de emojis de reacción */
+body[data-page="chat"] .publication-conversation .reaction-stack-item,
+body[data-page="chat"] .publication-conversation .lumina-reaction-option span{
+  width:22px!important;
+  height:22px!important;
+  min-width:22px!important;
+  max-width:22px!important;
+  padding:0!important;
+  margin:0!important;
+  font-size:15px!important;
+  line-height:22px!important;
+  display:inline-grid!important;
+  place-items:center!important;
+  text-align:center!important;
+  transform:none!important;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-reaction-option{
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  max-width:30px!important;
+  padding:0!important;
+  margin:0!important;
+  display:inline-grid!important;
+  place-items:center!important;
+  border-radius:50%!important;
+}
+
+body[data-page="chat"] .publication-conversation .reaction-stack-item{
+  border-width:1.5px!important;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-reaction-summary{
+  padding:2px 6px!important;
+  gap:4px!important;
+  min-height:27px!important;
+}
+
+
+
+/* LUMINA · Evitar que el selector de reacciones de mensajes propios se corte */
+body[data-page="chat"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
+  left:auto!important;
+  right:0!important;
+  width:max-content!important;
+  max-width:calc(100vw - 20px)!important;
+  box-sizing:border-box!important;
+  display:none;
+  flex-wrap:wrap!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:4px!important;
+  overflow:visible!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker.visible{
+  display:flex!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-row.mine .comment-reactions-with-actions{
+  overflow:visible!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-row.mine .comment-body{
+  overflow:visible!important;
+}
+
+
+
+/* LUMINA · Selector propio alineado sobre la burbuja */
+body[data-page="chat"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
+  margin:0!important;
+  transform:none!important;
+  gap:3px!important;
+  justify-content:center!important;
+  align-items:center!important;
+}
+
+
+
+/* LUMINA · La reacción propia conserva exactamente el tamaño de las demás */
+body[data-page="chat"] .publication-conversation .reaction-stack-item.mine{
+  outline:0!important;
+  outline-offset:0!important;
+  box-shadow:0 0 0 1px #93c5fd!important;
+}
+
+
+
+/* LUMINA · El selector prolongado debe quedar visible sobre cualquier burbuja */
+body[data-page="chat"] .publication-conversation .comment-row,
+body[data-page="chat"] .publication-conversation .comment-body,
+body[data-page="chat"] .publication-conversation .comment-reactions-with-actions{
+  overflow:visible!important;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-reaction-picker.visible{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+
+
+
+/* LUMINA · En escritorio, botón de reacciones visible solo al pasar el cursor */
+body[data-page="chat"] .publication-conversation .comment-body{
+  position:relative;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-desktop-reaction-trigger{
+  display:none;
+  position:absolute;
+  right:8px;
+  top:8px;
+  z-index:5;
+  width:30px;
+  height:30px;
+  border:1px solid #dbe5f2;
+  border-radius:50%;
+  background:#fff;
+  color:#315b9d;
+  font-size:19px;
+  line-height:1;
+  padding:0;
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(20,45,80,.12);
+}
+
+  body[data-page="chat"] .publication-conversation .comment-body:hover .lumina-desktop-reaction-trigger,
+  body[data-page="chat"] .publication-conversation .lumina-desktop-reaction-trigger:focus-visible{
+    display:grid;
+    place-items:center;
+  }
+
+  body[data-page="chat"] .publication-conversation .lumina-desktop-reaction-trigger{
+    display:none!important;
+  }
+
+
+
+/* LUMINA · Botón de reacción anclado a la burbuja, no a la fila inferior */
+body[data-page="chat"] .publication-conversation .comment-body{
+  position:relative!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger{
+  display:none;
+  position:absolute!important;
+  top:6px!important;
+  right:6px!important;
+  z-index:12!important;
+  width:28px!important;
+  height:28px!important;
+  border-radius:50%!important;
+  border:1px solid #dbe5f2!important;
+  background:#fff!important;
+  color:#315b9d!important;
+  padding:0!important;
+  line-height:1!important;
+  cursor:pointer!important;
+}
+
+ body[data-page="chat"] .publication-conversation .comment-body:hover > .lumina-desktop-reaction-trigger,
+ body[data-page="chat"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger:focus-visible{display:grid!important;place-items:center!important}
+
+ body[data-page="chat"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger{display:none!important}
+
+
+/* LUMINA · Último ajuste: selector propio hacia el borde derecho y acciones compactas */
+body[data-page="chat"] .publication-conversation .comment-row.mine .comment-reactions-with-actions{
+  position:relative!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
+  left:auto!important;
+  right:0!important;
+  bottom:calc(100% + 8px)!important;
+  top:auto!important;
+  width:max-content!important;
+  max-width:min(94vw,390px)!important;
+  box-sizing:border-box!important;
+  transform:translateX(0)!important;
+  flex-wrap:wrap!important;
+  justify-content:flex-end!important;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-reaction-picker .comment-inline-actions .comment-icon-action{
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  padding:5px!important;
+  border-radius:10px!important;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-reaction-picker .comment-inline-actions .comment-icon-action svg{
+  width:16px!important;
+  height:16px!important;
+}
+
+
+/* Hide the global LUMINA/notification/profile strip on conversation surfaces. */
+body[data-page="chat"]>.topbar,
+body[data-page="chat"]>.topbar{display:none!important}
+
+
+/* Keep the hamburger inside the contextual card, not in a separate global header. */
+body[data-page="chat"] .publication-topic{
+  top:0!important;
+  padding:10px 14px 12px!important;
+  border-radius:0 0 17px 17px!important;
+}
+
+body[data-page="chat"] .publication-topic-topline{
+  display:flex;align-items:center;gap:10px;min-height:34px;margin-bottom:4px;
+}
+
+body[data-page="chat"] .publication-topic-topline .publication-menu-toggle{
+  display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;
+  padding:0;border-radius:11px;background:#eff6ff;color:#1e3a8a;
+}
+
+body[data-page="chat"] .publication-topic-topline .eyebrow{margin:0}
+
+body[data-page="chat"] .publication-topic-heading{gap:10px;align-items:center}
+
+body[data-page="chat"] .publication-topic-heading .page-title{
+  font-size:clamp(18px,4.8vw,24px)!important;line-height:1.16!important;margin:0!important;
+}
+
+body[data-page="chat"] .publication-topic .publication-info{margin-top:7px}
+
+body[data-page="chat"] .publication-nav{
+  top:12px!important;left:12px!important;right:auto!important;bottom:auto!important;
+}
+
+body[data-page="chat"] .publication-topic .bible-open-btn{
+  min-height:36px!important;height:36px!important;padding:6px 9px!important;font-size:12px!important;
+}
+
+body[data-page="chat"] .publication-conversation .lumina-reaction-picker,
+body[data-page="chat"] .private-chat-conversation .lumina-reaction-picker{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+
+
+
+/* LUMINA · ajuste solicitado: contenedor exterior transparente */
+body[data-page="chat"] .publication-conversation .chat-compose,
+body[data-page="chat"] .lumina-chat-container .chat-compose{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  border-radius:0!important;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;
+}
+
+
+/* El campo conserva su fondo blanco; placeholder centrado verticalmente. */
+body[data-page="chat"] .publication-conversation .chat-compose textarea,
+body[data-page="chat"] .lumina-chat-container .chat-compose textarea{
+  display:flex!important;
+  align-items:center!important;
+  box-sizing:border-box!important;
+  text-align:left!important;
+  padding-top:8px!important;
+  padding-bottom:8px!important;
+  line-height:22px!important;
+}
+
+
+/* Selector emergente: fondo visible, pastilla blanca y desplazamiento leve a la derecha. */
+body[data-page="chat"] .publication-conversation .comment-row .comment-body .lumina-reaction-picker,
+body[data-page="chat"] .lumina-chat-container .comment-row .comment-body .lumina-reaction-picker{
+  background:rgba(255,255,255,.98)!important;
+  border:1px solid #e5eaf1!important;
+  box-shadow:0 5px 20px rgba(15,23,42,.18)!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-row:not(.mine) .comment-body .lumina-reaction-picker,
+body[data-page="chat"] .lumina-chat-container .comment-row:not(.mine) .comment-body .lumina-reaction-picker{
+  left:8px!important;
+  right:auto!important;
+}
+
+body[data-page="chat"] .publication-conversation .comment-row.mine .comment-body .lumina-reaction-picker,
+body[data-page="chat"] .lumina-chat-container .comment-row.mine .comment-body .lumina-reaction-picker{
+  right:8px!important;
+  left:auto!important;
+}
+
+/* Indicador de escritura: solo puntos en privado; nombre + puntos en grupos. */
 .typing-indicator{
   display:flex;
   align-items:center;
   gap:8px;
-  min-height:25px;
+  min-height:24px;
   padding:3px 14px 7px;
   color:#64748b;
   font-size:11px;
   font-weight:600;
 }
 .typing-indicator.hidden{display:none!important}
-.typing-dots{display:inline-flex;align-items:center;gap:3px;height:14px}
+.typing-indicator.typing-private .typing-label{display:none!important}
+.typing-dots{display:inline-flex;align-items:center;gap:4px;height:14px}
 .typing-dots i{
-  display:block;width:5px;height:5px;border-radius:50%;
+  display:block;width:6px;height:6px;border-radius:50%;
   background:#2563eb;opacity:.45;
   animation:luminaTypingBounce .85s ease-in-out infinite;
 }
@@ -2138,199 +3226,4 @@ body[data-page="chats"] .member-activity.is-active::before{
 @keyframes luminaTypingBounce{
   0%,60%,100%{transform:translateY(0);opacity:.4}
   30%{transform:translateY(-4px);opacity:1}
-}
-
-
-/* LUMINA · Conversaciones con la misma vista inmersiva de Reflexión diaria y Escuela Dominical */
-body[data-page="chat"]{
-  min-height:100dvh!important;
-  height:auto!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  padding-bottom:0!important;
-  background:#f4f7fc;
-}
-body[data-page="chat"] .chat-publication-layout{
-  display:block!important;
-  width:100%!important;
-  max-width:none!important;
-  min-height:100dvh!important;
-  margin:0!important;
-  padding:0 0 calc(96px + env(safe-area-inset-bottom))!important;
-  overflow:visible!important;
-}
-body[data-page="chat"] .chat-back-link{
-  display:block;
-  width:min(100%,760px);
-  margin:10px auto 7px;
-  padding:0 16px;
-  font-size:12px;
-}
-body[data-page="chat"] .chat-publication-topic{
-  position:sticky!important;
-  top:0!important;
-  z-index:15!important;
-  margin:0!important;
-  padding:10px max(14px,calc((100vw - 760px)/2)) 13px!important;
-  border:0!important;
-  border-radius:0 0 17px 17px!important;
-  background:#fff!important;
-  box-shadow:0 5px 18px #0f172a0c!important;
-}
-body[data-page="chat"] .chat-publication-topic .publication-topic-topline{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  min-height:34px;
-  margin-bottom:5px;
-}
-body[data-page="chat"] .chat-publication-topic .publication-topic-topline .publication-menu-toggle{
-  display:grid!important;
-  place-items:center;
-  flex:0 0 36px;
-  width:36px;
-  height:36px;
-  padding:0;
-  border-radius:11px;
-  background:#eff6ff;
-  color:#1e3a8a;
-}
-body[data-page="chat"] .chat-publication-topic .eyebrow{margin:0}
-body[data-page="chat"] .chat-publication-heading{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-}
-body[data-page="chat"] .chat-header-identity{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  min-width:0;
-}
-body[data-page="chat"] .chat-header-identity>.avatar-placeholder{
-  flex:0 0 42px;
-  width:42px;
-  height:42px;
-  border-radius:50%;
-  overflow:hidden;
-  display:grid;
-  place-items:center;
-  background:#eff6ff;
-  color:#2563eb;
-}
-body[data-page="chat"] .chat-header-identity>.avatar-placeholder img{
-  width:100%;height:100%;object-fit:cover;
-}
-body[data-page="chat"] .chat-title-copy{min-width:0}
-body[data-page="chat"] .chat-title-copy .page-title{
-  margin:0!important;
-  font-size:clamp(18px,4.8vw,24px)!important;
-  line-height:1.16!important;
-}
-body[data-page="chat"] .chat-title-copy .sub{
-  margin:3px 0 0!important;
-  font-size:12px;
-  overflow-wrap:anywhere;
-}
-body[data-page="chat"] .chat-publication-heading .bible-open-btn{
-  flex:0 0 auto;
-  min-height:36px!important;
-  height:36px!important;
-  padding:6px 9px!important;
-  font-size:12px!important;
-}
-body[data-page="chat"] #privateChatMount{width:100%;margin:0;padding:0}
-body[data-page="chat"] .lumina-chat-container{
-  width:100%!important;
-  max-width:none!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:12px max(10px,calc((100vw - 760px)/2)) 0!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  display:flex!important;
-  flex-direction:column!important;
-}
-body[data-page="chat"] .lumina-chat-messages{
-  width:100%!important;
-  max-width:760px!important;
-  height:calc(100dvh - 250px)!important;
-  min-height:260px!important;
-  max-height:none!important;
-  margin:0 auto!important;
-  padding:12px 4px 100px!important;
-  overflow-y:auto!important;
-  background:transparent!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-}
-body[data-page="chat"] .lumina-chat-container .comment-row{width:100%;margin:9px 0}
-body[data-page="chat"] .lumina-chat-container .comment-body{max-width:min(88%,560px)}
-body[data-page="chat"] .lumina-chat-container .chat-compose{
-  position:fixed!important;
-  left:0!important;
-  right:0!important;
-  bottom:0!important;
-  z-index:25!important;
-  width:100%!important;
-  max-width:760px!important;
-  margin:0 auto!important;
-  padding:10px max(12px,calc((100vw - 760px)/2)) calc(10px + env(safe-area-inset-bottom))!important;
-  border:0!important;
-  border-radius:18px 18px 0 0!important;
-  background:#ffffffed!important;
-  backdrop-filter:blur(12px);
-  box-shadow:0 -5px 22px #0f172a12!important;
-}
-body[data-page="chat"] .lumina-chat-container .chat-compose textarea{
-  min-height:48px!important;
-  max-height:110px!important;
-  background:#fff!important;
-}
-body[data-page="chat"] .typing-indicator{
-  position:fixed;
-  left:0;right:0;bottom:78px;
-  z-index:24;
-  width:min(100%,760px);
-  margin:0 auto;
-  padding:4px 18px 7px;
-  background:linear-gradient(transparent,#f4f7fc 35%);
-}
-body[data-page="chat"] .typing-indicator.typing-private .typing-label{display:none!important}
-body[data-page="chat"] .typing-indicator .typing-dots{gap:4px}
-body[data-page="chat"] .typing-indicator .typing-dots i{width:6px;height:6px}
-body[data-page="chat"] .publication-nav{
-  display:none!important;
-  position:fixed!important;
-  top:12px!important;
-  left:12px!important;
-  right:auto!important;
-  bottom:auto!important;
-  width:min(260px,calc(100vw - 24px))!important;
-  padding:10px!important;
-  flex-direction:column!important;
-  align-items:stretch!important;
-  justify-content:flex-start!important;
-  gap:3px!important;
-  background:#fff!important;
-  border:1px solid #e5e7eb!important;
-  border-radius:16px!important;
-  box-shadow:0 16px 44px #0f172a25!important;
-  z-index:60!important;
-}
-body[data-page="chat"].chat-nav-open .publication-nav{display:flex!important}
-body[data-page="chat"] .publication-nav a{
-  width:100%;max-width:none;display:flex;align-items:center;justify-content:flex-start;
-  gap:12px;padding:11px 12px;border-radius:10px;font-size:13px;
-}
-@media(max-width:600px){
-  body[data-page="chat"] .chat-publication-topic{padding:9px 12px 12px!important}
-  body[data-page="chat"] .chat-back-link{margin:8px auto 5px}
-  body[data-page="chat"] .chat-title-copy .sub{font-size:11px}
-  body[data-page="chat"] .chat-publication-heading .bible-open-btn{padding:5px 7px!important;font-size:11px!important}
-  body[data-page="chat"] .lumina-chat-messages{height:calc(100dvh - 230px)!important;padding-bottom:100px!important}
 }
