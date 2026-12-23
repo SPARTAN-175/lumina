@@ -1,1 +1,39 @@
-import './navigation-shell.js';import{auth,db}from'./firebase.js';import{onAuthStateChanged}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';import{doc,getDoc,setDoc,addDoc,collection,serverTimestamp,getDocs,query,where}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';const box=document.getElementById('publicProfileContent'),toast=s=>{const e=document.getElementById('toast');e.textContent=s;e.classList.remove('hidden');setTimeout(()=>e.classList.add('hidden'),2800)},esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const pair=(a,b)=>[a,b].sort().join('__');onAuthStateChanged(auth,async u=>{if(!u){location.href='auth.html';return}const uid=new URLSearchParams(location.search).get('uid');if(!uid||uid===u.uid){box.textContent='Perfil no disponible.';return}try{const p=await getDoc(doc(db,'publicProfiles',uid));if(!p.exists()){box.textContent='Este perfil no está disponible.';return}const x=p.data(),key=pair(u.uid,uid),friend=await getDoc(doc(db,'friendships',key)),req=await getDoc(doc(db,'friendRequests',key));const contactLines=[x.publicPhone?`<p><strong>Teléfono:</strong> ${esc(x.publicPhone)}</p>`:'',x.publicEmail?`<p><strong>Correo:</strong> ${esc(x.publicEmail)}</p>`:''].join('');box.innerHTML=`<div class="public-profile-avatar">${x.photoURL?`<img src="${esc(x.photoURL)}" alt="Foto de perfil">`:esc((x.displayName||'U').slice(0,1).toUpperCase())}</div><h1>${esc(x.displayName||'Miembro')}</h1><p class="muted">@${esc(x.handle||'miembro')}</p><p>${esc(x.bio||'Miembro de la comunidad LUMINA')}</p>${contactLines}<div class="public-profile-actions">${friend.exists()?'<button class="btn" id="openPrivateMessage">Enviar mensaje</button><p class="muted">Ya son contactos.</p>':req.exists()&&req.data().status==='pending'?'<p class="muted">Solicitud pendiente.</p>':'<button class="btn" id="sendRequest">Enviar solicitud de amistad</button>'}</div>`;document.getElementById('openPrivateMessage')?.addEventListener('click',async()=>{try{const conversations=await getDocs(query(collection(db,'conversations'),where('members','array-contains',u.uid),where('type','==','private')));const found=conversations.docs.find(d=>(d.data().members||[]).includes(uid));if(found){location.href='chat.html?id='+found.id;return}const ref=await addDoc(collection(db,'conversations'),{type:'private',members:[u.uid,uid],unreadCount:{[u.uid]:0,[uid]:0},createdAt:serverTimestamp(),updatedAt:serverTimestamp()});location.href='chat.html?id='+ref.id}catch(e){toast('No se pudo abrir el chat: '+e.message)}});document.getElementById('sendRequest')?.addEventListener('click',async()=>{try{await setDoc(doc(db,'friendRequests',key),{fromUid:u.uid,toUid:uid,fromName:u.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()});await addDoc(collection(db,'notifications'),{uid,title:'Solicitud de amistad',body:(u.displayName||'Una persona')+' quiere agregarte a sus contactos.',type:'friend_request',requestId:key,requesterUid:u.uid,createdAt:serverTimestamp(),read:false});toast('Solicitud enviada.');location.reload()}catch(e){toast('No se pudo enviar: '+e.message)}})}catch(e){box.textContent='No se pudo cargar el perfil: '+e.message}});
+import './navigation-shell.js';
+import {auth,db} from './firebase.js';
+import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {doc,getDoc,setDoc,addDoc,collection,query,where,getDocs,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const box=document.getElementById('publicProfileContent');
+const toast=msg=>{const el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),3000)};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pair=(a,b)=>[a,b].sort().join('__');
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.href='auth.html';return}
+ const uid=new URLSearchParams(location.search).get('uid');
+ if(!uid){box.textContent='No se indicó qué perfil deseas ver.';return}
+ if(uid===user.uid){location.replace('perfil.html');return}
+ box.innerHTML='<p class="muted">Cargando perfil…</p>';
+ try{
+  const snap=await getDoc(doc(db,'publicProfiles',uid));
+  if(!snap.exists()){box.innerHTML='<div class="empty">Este perfil no está disponible. Puede que la persona aún no haya creado su perfil o que no tengas permiso para verlo.</div>';return}
+  const p=snap.data();
+  const key=pair(user.uid,uid);
+  const [friendSnap,requestSnap,ownUserSnap]=await Promise.all([getDoc(doc(db,'friendships',key)),getDoc(doc(db,'friendRequests',key)),getDoc(doc(db,'users',user.uid))]);
+  const isFriend=friendSnap.exists();
+  const req=requestSnap.exists()?requestSnap.data():null;
+  const ownChurch=ownUserSnap.exists()?ownUserSnap.data().churchId:null;
+  const sameChurch=!!ownChurch&&ownChurch===p.churchId;
+  const canSee=!p.discoverable&&!isFriend&&!sameChurch;
+  if(canSee){box.innerHTML='<div class="empty">Este perfil no está disponible para ti.</div>';return}
+  let action='';
+  if(isFriend){
+   const qs=await getDocs(query(collection(db,'conversations'),where('members','array-contains',user.uid)));
+   const existing=qs.docs.find(d=>(d.data().members||[]).includes(uid));
+   action=existing?`<a class="btn full" href="chat.html?id=${encodeURIComponent(existing.id)}">Chatear</a>`:'<p class="muted small">Ya son amigos. Puedes iniciar una conversación desde Chats.</p>';
+  }else if(req?.status==='pending'&&req.fromUid===user.uid){action='<button class="btn secondary full" disabled>Solicitud enviada · Pendiente</button>'}
+  else if(req?.status==='pending'&&req.toUid===user.uid){action='<p class="muted small">Esta persona te envió una solicitud. Puedes responderla desde tu perfil.</p><a class="btn full" href="perfil.html">Ver solicitudes</a>'}
+  else{action='<button class="btn full" id="publicSendRequest">Enviar solicitud de amistad</button>'}
+  const name=p.displayName||'Miembro de LUMINA';
+  box.innerHTML=`<div class="public-profile-avatar">${p.photoURL?`<img src="${esc(p.photoURL)}" alt="Foto de ${esc(name)}">`:esc(name.slice(0,1).toUpperCase())}</div><h1 class="public-profile-name">${esc(name)}</h1>${p.handle?`<p class="muted">@${esc(p.handle)}</p>`:''}<div class="public-profile-details">${p.bio?`<p>${esc(p.bio)}</p>`:'<p class="muted">Miembro de la comunidad LUMINA.</p>'}${p.churchName?`<p><strong>Iglesia:</strong> ${esc(p.churchName)}</p>`:''}<p class="muted small">${isFriend?'Ya son amigos':sameChurch?'Miembro de tu iglesia':'Perfil de LUMINA'}</p></div><div class="public-profile-actions">${action}<a class="btn ghost full" href="perfil.html">Volver a mi perfil</a></div>`;
+  document.getElementById('publicSendRequest')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{await setDoc(doc(db,'friendRequests',key),{fromUid:user.uid,toUid:uid,fromName:user.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()});await addDoc(collection(db,'notifications'),{uid,title:'Solicitud de amistad',body:(user.displayName||'Una persona')+' quiere agregarte a sus amigos.',type:'friend_request',requestId:key,requesterUid:user.uid,createdAt:serverTimestamp(),read:false});toast('Solicitud enviada.');b.textContent='Solicitud enviada · Pendiente'}catch(err){console.error(err);toast('No se pudo enviar la solicitud. Revisa los permisos de friendRequests y notifications.');b.disabled=false}});
+ }catch(err){console.error('Error al cargar perfil público:',err);box.innerHTML='<div class="empty">No se pudo cargar el perfil. Verifica las reglas de publicProfiles y que la persona tenga acceso de descubrimiento o pertenezca a tu iglesia.</div>'}
+});
