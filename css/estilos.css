@@ -1608,3 +1608,168 @@ body[data-page="chat"] .private-chat-conversation .lumina-reaction-picker{
   border:0!important;
   box-shadow:none!important;
 }
+
+
+/* Corrección de sentido: el selector de TODOS los emojis sí lleva pastilla;
+   lo transparente es el resumen de reacciones ya aplicadas. */
+.comment-body .lumina-reaction-picker,
+.chat-bubble .lumina-reaction-picker,
+.private-chat-messages .lumina-reaction-picker{
+  position:absolute!important;
+  display:none!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  gap:2px!important;
+  width:max-content!important;
+  max-width:min(94vw,390px)!important;
+  padding:6px 9px!important;
+  background:rgba(255,255,255,.98)!important;
+  border:1px solid #e5eaf1!important;
+  border-radius:24px!important;
+  box-shadow:0 5px 20px rgba(15,23,42,.18)!important;
+  overflow:visible!important;
+  white-space:nowrap!important;
+}
+.comment-body .lumina-reaction-picker.visible,
+.chat-bubble .lumina-reaction-picker.visible,
+.private-chat-messages .lumina-reaction-picker.visible{
+  display:flex!important;
+}
+.comment-body .lumina-reaction-option,
+.chat-bubble .lumina-reaction-option,
+.private-chat-messages .lumina-reaction-option{
+  width:34px!important;height:34px!important;min-width:34px!important;
+  border:0!important;border-radius:50%!important;background:transparent!important;
+  display:grid!important;place-items:center!important;padding:0!important;
+}
+.comment-body .lumina-reaction-option span,
+.chat-bubble .lumina-reaction-option span,
+.private-chat-messages .lumina-reaction-option span{
+  font-size:23px!important;line-height:1!important;
+}
+
+/* Las reacciones ya aplicadas quedan transparentes y sobresalen un poco
+   del borde inferior de la burbuja, con emojis más superpuestos. */
+.comment-body .comment-reactions,
+.comment-body .message-reactions,
+.private-chat-messages .comment-reactions,
+.private-chat-messages .message-reactions{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  width:max-content!important;
+  max-width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.comment-body .comment-reactions:has(.reaction-stack),
+.comment-body .message-reactions:has(.reaction-stack),
+.private-chat-messages .comment-reactions:has(.reaction-stack),
+.private-chat-messages .message-reactions:has(.reaction-stack){
+  margin-top:7px!important;
+  margin-bottom:-17px!important;
+}
+.comment-body .reaction-stack,
+.private-chat-messages .reaction-stack{
+  display:inline-flex!important;
+  align-items:center!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.comment-body .reaction-stack-item,
+.private-chat-messages .reaction-stack-item{
+  width:25px!important;height:25px!important;min-width:25px!important;
+  margin-left:-11px!important;
+  border:2px solid transparent!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  display:grid!important;place-items:center!important;
+  font-size:17px!important;line-height:1!important;
+}
+.comment-body .reaction-stack-item:first-child,
+.private-chat-messages .reaction-stack-item:first-child{margin-left:0!important}
+.comment-body .reaction-stack-item.mine,
+.private-chat-messages .reaction-stack-item.mine{
+  outline:0!important;
+}
+.comment-body .reaction-count,
+.private-chat-messages .reaction-count{
+  margin-left:4px!important;
+  color:#64748b!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  font-size:11px!important;
+}
+
+
+/* El resumen de reacciones aplicadas es el elemento transparente. */
+.comment-body .lumina-reaction-summary,
+.private-chat-messages .lumina-reaction-summary{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:4px!important;
+  padding:0!important;
+  margin:0!important;
+  min-height:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.comment-body .reaction-total,
+.private-chat-messages .reaction-total{
+  padding:0!important;
+  margin-left:3px!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:#64748b!important;
+  font-size:11px!important;
+}
+
+
+/* Ajuste preciso: transparente únicamente el contenedor exterior bajo el mensaje.
+   Las reacciones colocadas conservan sus pastillas y fondo individuales. */
+.comment-body .comment-reactions,
+.comment-body .message-reactions,
+.private-chat-messages .comment-reactions,
+.private-chat-messages .message-reactions{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+
+/* El resumen y cada emoji conservan su presentación en pastilla. */
+.comment-body .lumina-reaction-summary,
+.private-chat-messages .lumina-reaction-summary{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:4px!important;
+  padding:3px 7px!important;
+  background:rgba(255,255,255,.96)!important;
+  border:1px solid #e5eaf1!important;
+  border-radius:18px!important;
+  box-shadow:0 2px 7px rgba(15,23,42,.10)!important;
+}
+.comment-body .reaction-stack-item,
+.private-chat-messages .reaction-stack-item{
+  background:#f1f5f9!important;
+  border:2px solid #fff!important;
+  box-shadow:0 1px 3px rgba(15,23,42,.14)!important;
+  margin-left:-10px!important;
+}
+.comment-body .reaction-stack-item:first-child,
+.private-chat-messages .reaction-stack-item:first-child{
+  margin-left:0!important;
+}
