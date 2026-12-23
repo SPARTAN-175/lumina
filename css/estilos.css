@@ -718,3 +718,70 @@ body[data-page="publication"] .publication-layout{
     padding-bottom:calc(145px + env(safe-area-inset-bottom))!important;
   }
 }
+
+
+/* LUMINA · Conversación compacta, fechas y contraste */
+body[data-page="publication"] .publication-conversation{
+  min-height:0!important;
+  height:auto!important;
+  padding-bottom:calc(86px + env(safe-area-inset-bottom))!important;
+  margin-bottom:0!important;
+}
+body[data-page="publication"] .publication-conversation #publicationComments{
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  gap:0;
+  min-height:calc(100dvh - 64px - 235px - 100px)!important;
+  height:auto!important;
+  padding:10px 4px 16px!important;
+  margin:0 auto!important;
+  overflow:visible!important;
+  background:transparent!important;
+  background-image:none!important;
+}
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-body{
+  background:#d5e6ff!important;
+  border:1px solid #a9c9f7!important;
+  box-shadow:0 2px 7px rgba(37,99,235,.10);
+}
+body[data-page="publication"] .publication-conversation .comment-row:not(.mine) .comment-body{
+  background:#fff!important;
+  border:1px solid #e4eaf2!important;
+  box-shadow:0 2px 7px rgba(15,23,42,.06);
+}
+body[data-page="publication"] .comment-date-divider{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  width:100%;
+  margin:15px 0 12px;
+  color:#52647d;
+  font-size:12px;
+  font-weight:650;
+  line-height:1;
+}
+body[data-page="publication"] .comment-date-divider::before,
+body[data-page="publication"] .comment-date-divider::after{
+  content:"";
+  height:1px;
+  flex:1;
+  background:rgba(100,116,139,.35);
+}
+body[data-page="publication"] #latestCommentsBtn{
+  position:sticky;
+  bottom:calc(92px + env(safe-area-inset-bottom));
+  z-index:20;
+  align-self:center;
+  box-shadow:0 5px 18px rgba(15,23,42,.16);
+}
+@media(max-width:600px){
+  body[data-page="publication"] .publication-conversation{
+    padding-bottom:calc(82px + env(safe-area-inset-bottom))!important;
+  }
+  body[data-page="publication"] .publication-conversation #publicationComments{
+    min-height:calc(100dvh - 64px - 225px - 96px)!important;
+  }
+}
