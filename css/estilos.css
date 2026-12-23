@@ -1981,3 +1981,55 @@ body[data-page="publication"] .publication-conversation #commentForm{
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
 }
+
+
+/* LUMINA · Reestructuración del apartado Mis conversaciones */
+.chats-page{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.chats-heading-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.chat-contacts-trigger{flex:0 0 40px;width:40px;height:40px;margin-top:2px;display:grid;place-items:center;border:1px solid #e5eaf2;border-radius:13px;background:transparent;color:#52647d}
+.chat-contacts-trigger:active{transform:scale(.96)}
+.chat-mode-tabs{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);margin:10px 0 14px}
+.chat-mode-tab{flex:1;min-height:43px;padding:8px 12px;border:0;border-bottom:3px solid transparent;border-radius:10px 10px 0 0;background:transparent;color:#64748b;font-weight:700}
+.chat-mode-tab.active{color:var(--blue-dark);border-bottom-color:var(--blue);background:#eff6ff}
+.chat-mode-panel{min-height:100px}
+.chats-group-heading{margin:8px 0 12px}
+.chats-group-heading h2,.contacts-search-heading h2{margin:0;font-size:17px}
+.conversation-item{display:block;padding:12px 13px}
+.conversation-main{display:flex;align-items:center;gap:11px;min-width:0}
+.conversation-copy{flex:1;min-width:0}
+.conversation-copy h3{font-size:15px;margin:0;min-width:0}
+.conversation-copy p{font-size:13px;color:#64748b;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conversation-copy small{font-size:11px}
+.conversation-item .avatar-placeholder{flex:0 0 44px;width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#eaf0fb;color:#315b9d;font-weight:700}
+.conversation-item .avatar-placeholder img{width:100%;height:100%;object-fit:cover}
+.contacts-search-view{padding:4px 0 20px}
+.contacts-search-heading{margin:4px 0 12px}
+.contacts-search-bar{position:relative;display:block;padding-top:28px}
+.contacts-search-bar .field{margin:0}
+.contacts-search-bar .field input{width:100%;min-width:0}
+.discover-people-compact{position:absolute;right:0;top:0;min-height:27px;padding:3px 9px;font-size:11px;border-radius:9px}
+.contacts-results{margin-top:10px}
+.person-search-result{display:flex;align-items:center;gap:10px;padding:11px 10px}
+.person-search-avatar{flex:0 0 42px;width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#eaf0fb;color:#315b9d;font-weight:700}
+.person-search-avatar img{width:100%;height:100%;object-fit:cover}
+.person-search-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.person-search-info strong{font-size:14px;line-height:1.3}
+.person-search-info small{font-size:11px}
+.person-group-label{color:#16804a;font-weight:600}
+.person-search-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.person-search-actions .btn{min-height:32px;padding:5px 8px;font-size:11px;white-space:nowrap}
+.contacts-requests{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.contacts-requests h3{font-size:15px;margin:0 0 10px}
+.request-result{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.request-result-user{display:flex;flex-direction:column;min-width:0}
+.request-result-user strong{font-size:13px}
+.request-result-user small{font-size:11px}
+.request-result-actions{display:flex;gap:5px}
+.request-result-actions .btn{padding:6px 9px;font-size:11px}
+@media(max-width:480px){
+ .person-search-result{gap:7px;padding:9px 7px}
+ .person-search-avatar{width:38px;height:38px;flex-basis:38px}
+ .person-search-actions{gap:3px}
+ .person-search-actions .btn{font-size:10px;padding:5px 6px}
+ .request-result{align-items:flex-start;flex-direction:column}
+}

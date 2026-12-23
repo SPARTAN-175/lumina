@@ -224,22 +224,144 @@ async function publicationPage(){
 }
 async function helpPage(){if(!churchId())return $('counselorList').innerHTML='<div class="empty">Únete a una iglesia para contactar a sus consejeros.</div>';const s=await getDocs(query(collection(db,'users'),where('churchId','==',churchId())));const people=s.docs.filter(d=>['counselor','churchAdmin'].includes(d.data().role)||d.data().approvedRoles?.includes('counselor'));$('counselorList').innerHTML=people.length?people.map(d=>`<div class="list-item"><div class="row between"><div><h3>${esc(d.data().displayName||'Consejero')}</h3><p>Consejero autorizado</p></div><button class="btn" data-contact="${d.id}">Contactar</button></div></div>`).join(''):'<div class="empty">Aún no hay consejeros registrados para esta iglesia.</div>'; $('counselorList').querySelectorAll('[data-contact]').forEach(b=>b.onclick=()=>openConversation(b.dataset.contact,'help'));$('generalHelpBtn').onclick=async()=>{const admin=people.find(d=>d.data().role==='churchAdmin');if(admin)openConversation(admin.id,'help');else toast('La iglesia aún no tiene un responsable de ayuda habilitado.')}}
 function pairKey(a,b){return [a,b].sort().join('__')}
-async function areFriends(uid){const s=await getDoc(doc(db,'friendships',pairKey(currentUser.uid,uid)));return s.exists()}
-async function sendFriendRequest(uid){if(uid===currentUser.uid)return;const key=pairKey(currentUser.uid,uid);if((await getDoc(doc(db,'friendships',key))).exists())return toast('Ya son contactos.');const old=await getDoc(doc(db,'friendRequests',key));if(old.exists()&&old.data().status==='pending')return toast('Ya hay una solicitud pendiente.');try{await setDoc(doc(db,'friendRequests',key),{fromUid:currentUser.uid,toUid:uid,fromName:userData.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()});await addDoc(collection(db,'notifications'),{uid,requestId:key,title:'Solicitud de amistad',body:(userData.displayName||'Una persona')+' quiere agregarte a sus contactos.',type:'friend_request',requesterUid:currentUser.uid,createdAt:serverTimestamp(),read:false});toast('Solicitud enviada.')}catch(e){toast('No se pudo enviar la solicitud: '+e.message)}}
+async function areFriends(uid){const s=await getDocs(query(collection(db,'friendships'),where('members','array-contains',currentUser.uid)));return s.docs.some(d=>d.id===pairKey(currentUser.uid,uid))}
+async function sendFriendRequest(uid){if(uid===currentUser.uid)return;const key=pairKey(currentUser.uid,uid);try{if(await areFriends(uid))return toast('Ya son contactos.');const outgoing=await getDocs(query(collection(db,'friendRequests'),where('fromUid','==',currentUser.uid),where('toUid','==',uid)));if(outgoing.docs.some(d=>d.data().status==='pending'))return toast('Ya hay una solicitud pendiente.');const incoming=await getDocs(query(collection(db,'friendRequests'),where('fromUid','==',uid),where('toUid','==',currentUser.uid)));if(incoming.docs.some(d=>d.data().status==='pending'))return toast('Esta persona ya te envió una solicitud. Revísala en Solicitudes recibidas.');await setDoc(doc(db,'friendRequests',key),{fromUid:currentUser.uid,toUid:uid,fromName:userData.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()});try{await addDoc(collection(db,'notifications'),{uid,requestId:key,title:'Solicitud de amistad',body:(userData.displayName||'Una persona')+' quiere agregarte a sus contactos.',type:'friend_request',requesterUid:currentUser.uid,createdAt:serverTimestamp(),read:false})}catch(notifyErr){console.warn('Solicitud guardada, pero no se pudo crear la notificación:',notifyErr)}toast('Solicitud enviada.')}catch(e){toast('No se pudo enviar la solicitud: '+e.message)}}
 async function openConversation(otherUid,type='private'){if(type==='private'&&!(await areFriends(otherUid)))return toast('Primero deben aceptar la solicitud de amistad.');const q0=query(collection(db,'conversations'),where('members','array-contains',currentUser.uid),where('type','==',type));const s=await getDocs(q0);let found=s.docs.find(d=>d.data().members?.includes(otherUid));if(!found){const data={churchId:churchId()||null,type,members:[currentUser.uid,otherUid],unreadCount:{[currentUser.uid]:0,[otherUid]:0},createdAt:serverTimestamp(),updatedAt:serverTimestamp()};const ref=await addDoc(collection(db,'conversations'),data);location.href='chat.html?id='+ref.id}else location.href='chat.html?id='+found.id}
 async function chatsPage(){
- const list=$('privateConversationList');if(!list)return;list.innerHTML='<div class="empty">Cargando chats privados…</div>';
+ const privateList=$('privateConversationList'),groupList=$('groupConversationList');
+ if(!privateList||!groupList)return;
+ const privatePanel=$('privateChatsPanel'),groupPanel=$('groupChatsPanel'),contactsPanel=$('contactsSearchView');
+ const showMode=mode=>{
+  const isGroups=mode==='groups';
+  privatePanel?.classList.toggle('hidden',isGroups);
+  groupPanel?.classList.toggle('hidden',!isGroups);
+  $('showPrivateChats')?.classList.toggle('active',!isGroups);
+  $('showGroupChats')?.classList.toggle('active',isGroups);
+  $('showPrivateChats')?.setAttribute('aria-selected',String(!isGroups));
+  $('showGroupChats')?.setAttribute('aria-selected',String(isGroups));
+ };
+ $('showPrivateChats')?.addEventListener('click',()=>showMode('private'));
+ $('showGroupChats')?.addEventListener('click',()=>showMode('groups'));
+ $('openContactsView')?.addEventListener('click',()=>{
+  privatePanel?.classList.add('hidden');groupPanel?.classList.add('hidden');contactsPanel?.classList.remove('hidden');
+  $('showPrivateChats')?.classList.remove('active');$('showGroupChats')?.classList.remove('active');
+  $('showPrivateChats')?.setAttribute('aria-selected','false');$('showGroupChats')?.setAttribute('aria-selected','false');
+  $('userSearch')?.focus();
+ });
+ $('closeContactsView')?.addEventListener('click',()=>{contactsPanel?.classList.add('hidden');showMode('private')});
+ showMode('private');
+ privateList.innerHTML='<div class="empty">Cargando chats privados…</div>';
+ groupList.innerHTML='<div class="empty">Cargando grupos…</div>';
+
+ const profileCache=new Map();
+ async function safeProfile(uid){
+  if(!uid)return null;
+  if(profileCache.has(uid))return profileCache.get(uid);
+  try{const snap=await getDoc(doc(db,'publicProfiles',uid));const value=snap.exists()?snap.data():null;profileCache.set(uid,value);return value}
+  catch(err){console.warn('No se pudo consultar el perfil público '+uid,err);profileCache.set(uid,null);return null}
+ }
  const q0=query(collection(db,'conversations'),where('members','array-contains',currentUser.uid));
- onSnapshot(q0,async snap=>{const rows=snap.docs.sort((a,b)=>(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0));const priv=[],groups=[];
-  for(const d of rows){const x=d.data(),other=(x.members||[]).find(m=>m!==currentUser.uid);let name=x.type==='group'?(x.title||'Grupo'):'Conversación',handle='',usPhoto='';if(other){const us=await getDoc(doc(db,'publicProfiles',other));if(us.exists()){name=us.data().displayName||name;handle=us.data().handle||'';usPhoto=us.data().photoURL||''}}const unread=Number(x.unreadCount?.[currentUser.uid]||0);const card=`<a class="list-item conversation-item" href="chat.html?id=${d.id}"><div class="row between"><div class="row"><span class="avatar-placeholder">${other&&usPhoto?`<img src="${esc(usPhoto)}" alt="">`:esc((name||"U").slice(0,1).toUpperCase())}</span><h3>${esc(name)}</h3></div>${unread?`<span class="unread-badge">${unread>99?'99+':unread}</span>`:''}</div><p>${esc(x.lastMessage||'Abrir conversación')}</p><small class="muted">${handle?'@'+esc(handle)+' · ':''}${ts(x.updatedAt)}</small></a>`;(x.type==='group'?groups:priv).push(card)}
-  const p=$('privateConversationList'),g=$('groupConversationList');if(p)p.innerHTML=priv.join('')||'<div class="empty">Aún no tienes chats privados.</div>';if(g)g.innerHTML=groups.join('')||'<div class="empty">Aún no perteneces a grupos.</div>';list.innerHTML='';
- },err=>{console.error(err);list.innerHTML=`<div class="empty">No se pudieron cargar las conversaciones: ${esc(err.message)}</div>`});
- const reqBox=$('friendRequestList');if(reqBox){onSnapshot(query(collection(db,'friendRequests'),where('toUid','==',currentUser.uid),where('status','==','pending')),snap=>{reqBox.innerHTML=snap.empty?'<p class="muted small">No tienes solicitudes pendientes.</p>':snap.docs.map(d=>`<div class="list-item row between"><strong>${esc(d.data().fromName||'Usuario')}</strong><div><button class="btn secondary" data-accept-friend="${d.id}">Aceptar</button><button class="btn ghost" data-reject-friend="${d.id}">Rechazar</button></div></div>`).join('');reqBox.querySelectorAll('[data-accept-friend]').forEach(b=>b.onclick=async()=>{const r=doc(db,'friendRequests',b.dataset.acceptFriend),x=(await getDoc(r)).data();await updateDoc(r,{status:'accepted',respondedAt:serverTimestamp()});await setDoc(doc(db,'friendships',pairKey(x.fromUid,x.toUid)),{members:[x.fromUid,x.toUid],createdAt:serverTimestamp()});await addDoc(collection(db,'notifications'),{uid:x.fromUid,title:'Solicitud aceptada',body:(userData.displayName||'Un usuario')+' aceptó tu solicitud.',type:'friend_accepted',createdAt:serverTimestamp(),read:false});toast('Ahora ya pueden conversar.')});reqBox.querySelectorAll('[data-reject-friend]').forEach(b=>b.onclick=async()=>{await updateDoc(doc(db,'friendRequests',b.dataset.rejectFriend),{status:'rejected',respondedAt:serverTimestamp()});toast('Solicitud rechazada.')})})}
- const discover=$('discoverToggle');if(discover){const pr=doc(db,'publicProfiles',currentUser.uid);let ps=await getDoc(pr);if(!ps.exists()){const handle=(userData.displayName||'usuario').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,18)+'-'+currentUser.uid.slice(0,8);await setDoc(pr,{uid:currentUser.uid,displayName:userData.displayName||'Usuario',displayNameLower:(userData.displayName||'usuario').toLowerCase(),handle,churchId:churchId()||null,discoverable:false,createdAt:serverTimestamp()});ps=await getDoc(pr)}discover.checked=!!ps.data()?.discoverable;discover.onchange=()=>updateDoc(pr,{discoverable:discover.checked}).then(()=>toast(discover.checked?'Ahora apareces en Descubrir personas.':'Ya no apareces en Descubrir personas.')).catch(e=>{discover.checked=!discover.checked;toast('No se pudo actualizar: '+e.message)})}
- const randomBtn=$('discoverPeopleBtn');if(randomBtn)randomBtn.onclick=async()=>{const box=$('discoverPeopleResults');box.innerHTML='<p class="muted small">Buscando personas…</p>';try{const s=await getDocs(query(collection(db,'publicProfiles'),where('discoverable','==',true)));const pool=s.docs.filter(d=>d.id!==currentUser.uid).sort(()=>Math.random()-.5).slice(0,8);box.innerHTML=pool.length?await Promise.all(pool.map(async d=>{const x=d.data(),friend=await areFriends(d.id);return `<div class="list-item row between"><div><strong>${esc(x.displayName||'Usuario')}</strong><small class="muted">@${esc(x.handle||'miembro')} · ${esc(x.churchName||'LUMINA')}</small></div>${friend?`<button class="btn secondary" data-chat-user="${d.id}">Mensaje</button>`:`<button class="btn secondary" data-add-friend="${d.id}">Agregar</button>`}</div>`})).then(a=>a.join('')):'<p class="muted small">No hay personas disponibles por ahora.</p>';box.querySelectorAll('[data-add-friend]').forEach(b=>b.onclick=()=>sendFriendRequest(b.dataset.addFriend));box.querySelectorAll('[data-chat-user]').forEach(b=>b.onclick=()=>openConversation(b.dataset.chatUser))}catch(e){box.textContent='No se pudo descubrir personas: '+e.message}};
- const search=$('userSearch'),results=$('userResults');let timer=null;if(search)search.oninput=()=>{clearTimeout(timer);timer=setTimeout(async()=>{const term=search.value.trim().toLowerCase();if(term.length<2){results.innerHTML='';return}try{let found=[];if(term.includes('@')){const key=encodeURIComponent(term);const e=await getDoc(doc(db,'emailDirectory',key));if(e.exists()&&e.data().uid!==currentUser.uid){const u=await getDoc(doc(db,'publicProfiles',e.data().uid));if(u.exists())found=[u]}}else{const s=await getDocs(query(collection(db,'publicProfiles'),where('discoverable','==',true)));found=s.docs.filter(d=>d.id!==currentUser.uid&&(d.data().displayNameLower||'').includes(term)).slice(0,15)}results.innerHTML=found.length?await Promise.all(found.map(async d=>{const x=d.data(),friend=await areFriends(d.id);return `<div class="list-item row between"><div><strong>${esc(x.displayName||'Usuario')}</strong><small class="muted">@${esc(x.handle||'miembro')} · ${esc(x.churchName||'Miembro de LUMINA')}</small></div>${friend?`<button class="btn secondary" data-chat-user="${d.id}">Mensaje</button>`:`<button class="btn secondary" data-add-friend="${d.id}">Agregar</button>`}</div>`})).then(a=>a.join('')):'<p class="muted">No encontramos personas. Para aparecer aquí, deben activar Descubrir personas.</p>';results.querySelectorAll('[data-add-friend]').forEach(b=>b.onclick=()=>sendFriendRequest(b.dataset.addFriend));results.querySelectorAll('[data-chat-user]').forEach(b=>b.onclick=()=>openConversation(b.dataset.chatUser))}catch(e){results.textContent='No se pudo buscar: '+e.message}},250)};
- const groupBtn=$('newGroupBtn');if(groupBtn)groupBtn.onclick=async()=>{const dlg=$('groupDialog'),box=$('groupMembers');box.innerHTML='<div class="empty">Cargando tus contactos…</div>';dlg.showModal();try{const fs=await getDocs(query(collection(db,'friendships'),where('members','array-contains',currentUser.uid)));const ids=fs.docs.map(d=>d.data().members.find(u=>u!==currentUser.uid));const users=await Promise.all(ids.map(uid=>getDoc(doc(db,'publicProfiles',uid))));box.innerHTML=users.map((d,i)=>d.exists()?`<label class="list-item row"><input type="checkbox" value="${ids[i]}"><span>${esc(d.data().displayName||'Contacto')}</span></label>`:'').join('')||'<p class="muted">Primero agrega contactos aceptando solicitudes.</p>'}catch(e){box.textContent='No se pudieron cargar los contactos: '+e.message}};
- const createGroup=$('createGroupBtn');if(createGroup)createGroup.onclick=async()=>{const title=$('groupName').value.trim(),chosen=[...$('groupMembers').querySelectorAll('input:checked')].map(x=>x.value);if(!title)return toast('Escribe el nombre del grupo.');if(chosen.length<1)return toast('Selecciona al menos a un contacto.');try{const members=[currentUser.uid,...chosen],unreadCount=Object.fromEntries(members.map(uid=>[uid,0]));const ref=await addDoc(collection(db,'conversations'),{type:'group',title,churchId:churchId()||null,members,unreadCount,createdBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastMessage:'Grupo creado'});$('groupDialog').close();location.href='chat.html?id='+ref.id}catch(e){toast('No se pudo crear el grupo: '+e.message)}};
+ const stopConversations=onSnapshot(q0,async snap=>{
+  const rows=snap.docs.sort((a,b)=>(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0));
+  const priv=[],groups=[];
+  for(const d of rows){
+   const x=d.data(),members=Array.isArray(x.members)?x.members:[],other=members.find(m=>m!==currentUser.uid);
+   const isGroup=x.type==='group',profile=!isGroup&&other?await safeProfile(other):null;
+   const name=isGroup?(x.title||'Grupo'):(profile?.displayName||'Conversación');
+   const handle=profile?.handle||'',photo=profile?.photoURL||'',unread=Number(x.unreadCount?.[currentUser.uid]||0);
+   const avatar=photo?`<img src="${esc(photo)}" alt="">`:esc((name||'U').slice(0,1).toUpperCase());
+   const card=`<a class="list-item conversation-item" href="chat.html?id=${encodeURIComponent(d.id)}">
+    <div class="conversation-main"><span class="avatar-placeholder">${avatar}</span><div class="conversation-copy"><div class="row between"><h3>${esc(name)}</h3>${unread?`<span class="unread-badge">${unread>99?'99+':unread}</span>`:''}</div><p>${esc(x.lastMessage||'Abrir conversación')}</p><small class="muted">${isGroup?`${members.length} integrantes`:handle?'@'+esc(handle):'Chat privado'} · ${ts(x.updatedAt)}</small></div></div>
+   </a>`;
+   (isGroup?groups:priv).push(card);
+  }
+  privateList.innerHTML=priv.join('')||'<div class="empty">Aún no tienes chats privados.</div>';
+  groupList.innerHTML=groups.join('')||'<div class="empty">Aún no perteneces a grupos.</div>';
+ },err=>{
+  console.error('Error cargando conversaciones:',err);
+  const msg=err.code==='permission-denied'?'Firebase bloqueó la lectura de conversations. Revisa las reglas de Firestore para miembros.':(err.message||'Error desconocido');
+  privateList.innerHTML=`<div class="empty">No se pudieron cargar los chats: ${esc(msg)}</div>`;
+  groupList.innerHTML=`<div class="empty">No se pudieron cargar los grupos: ${esc(msg)}</div>`;
+ });
+ stopListeners.push(stopConversations);
+
+ const reqBox=$('friendRequestList');
+ if(reqBox){
+  const stopRequests=onSnapshot(query(collection(db,'friendRequests'),where('toUid','==',currentUser.uid),where('status','==','pending')),snap=>{
+   reqBox.innerHTML=snap.empty?'<p class="muted small">No tienes solicitudes pendientes.</p>':snap.docs.map(d=>`<div class="list-item request-result"><div class="request-result-user"><strong>${esc(d.data().fromName||'Usuario')}</strong><small class="muted">Quiere agregarte a sus contactos</small></div><div class="request-result-actions"><button class="btn secondary" data-accept-friend="${d.id}">Aceptar</button><button class="btn ghost" data-reject-friend="${d.id}">Rechazar</button></div></div>`).join('');
+   reqBox.querySelectorAll('[data-accept-friend]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true;try{const r=doc(db,'friendRequests',b.dataset.acceptFriend),snap=await getDoc(r);if(!snap.exists())return;const x=snap.data();await updateDoc(r,{status:'accepted',respondedAt:serverTimestamp()});await setDoc(doc(db,'friendships',pairKey(x.fromUid,x.toUid)),{members:[x.fromUid,x.toUid],createdAt:serverTimestamp()});try{await addDoc(collection(db,'notifications'),{uid:x.fromUid,title:'Solicitud aceptada',body:(userData.displayName||'Un usuario')+' aceptó tu solicitud.',type:'friend_accepted',createdAt:serverTimestamp(),read:false})}catch(notifyErr){console.warn('No se pudo crear la notificación de aceptación:',notifyErr)}toast('Ahora ya pueden conversar.')}catch(e){b.disabled=false;toast('No se pudo aceptar: '+e.message)}
+   });
+   reqBox.querySelectorAll('[data-reject-friend]').forEach(b=>b.onclick=async()=>{try{await updateDoc(doc(db,'friendRequests',b.dataset.rejectFriend),{status:'rejected',respondedAt:serverTimestamp()});toast('Solicitud rechazada.')}catch(e){toast('No se pudo rechazar: '+e.message)}});
+  },err=>{console.error('Error cargando solicitudes:',err);reqBox.innerHTML=`<p class="muted small">No se pudieron cargar las solicitudes: ${esc(err.message)}</p>`});
+  stopListeners.push(stopRequests);
+ }
+
+ async function renderPeople(target,docs,emptyText){
+  if(!target)return;
+  if(!docs.length){target.innerHTML=`<p class="muted small">${esc(emptyText)}</p>`;return}
+  const cards=await Promise.all(docs.map(async d=>{
+   const x=d.data(),uid=d.id,name=x.displayName||'Miembro de LUMINA',photo=x.photoURL||'';
+   let friend=false,request=null;
+   try{friend=await areFriends(uid)}catch(e){console.warn('No se pudo consultar amistad',e)}
+   if(!friend){try{const [outgoing,incoming]=await Promise.all([getDocs(query(collection(db,'friendRequests'),where('fromUid','==',currentUser.uid),where('toUid','==',uid))),getDocs(query(collection(db,'friendRequests'),where('fromUid','==',uid),where('toUid','==',currentUser.uid)))]);request=outgoing.docs[0]?.data()||incoming.docs[0]?.data()||null}catch(e){console.warn('No se pudo consultar solicitud',e)}}
+   const sameGroup=!!churchId()&&x.churchId===churchId();
+   const relationship=friend?'Ya es tu contacto':request?.status==='pending'?(request.fromUid===currentUser.uid?'Solicitud enviada':'Te envió una solicitud'):'';
+   const avatar=photo?`<img src="${esc(photo)}" alt="Foto de ${esc(name)}">`:esc(name.slice(0,1).toUpperCase());
+   const addButton=friend?'<button type="button" class="btn secondary" disabled>Contacto</button>':request?.status==='pending'?'<button type="button" class="btn secondary" disabled>Pendiente</button>':`<button type="button" class="btn secondary" data-add-friend="${esc(uid)}">Enviar solicitud</button>`;
+   return `<div class="list-item person-search-result"><span class="person-search-avatar">${avatar}</span><div class="person-search-info"><strong>${esc(name)}</strong>${sameGroup?'<small class="person-group-label">Pertenece a mi grupo</small>':relationship?`<small class="muted">${esc(relationship)}</small>`:''}</div><div class="person-search-actions"><a class="btn ghost" href="perfil-publico.html?uid=${encodeURIComponent(uid)}">Ver perfil</a>${addButton}</div></div>`;
+  }));
+  target.innerHTML=cards.join('');
+  target.querySelectorAll('[data-add-friend]').forEach(b=>b.onclick=async()=>{b.disabled=true;await sendFriendRequest(b.dataset.addFriend);b.textContent='Solicitud enviada'});
+ }
+ const search=$('userSearch'),results=$('userResults');let searchTimer=null,searchSequence=0;
+ async function runSearch(){
+  const term=(search?.value||'').trim().toLowerCase();const seq=++searchSequence;
+  if(!results)return;
+  if(term.length<2){results.innerHTML='<p class="muted small">Escribe al menos dos caracteres para buscar.</p>';return}
+  results.innerHTML='<p class="muted small">Buscando en LUMINA…</p>';
+  try{
+   let found=[];
+   if(term.includes('@')){
+    const emailSnap=await getDoc(doc(db,'emailDirectory',encodeURIComponent(term)));
+    if(emailSnap.exists()&&emailSnap.data().uid!==currentUser.uid){const p=await safeProfile(emailSnap.data().uid);if(p&&(p.discoverable===true||p.churchId===churchId()))found=[{id:emailSnap.data().uid,data:()=>p}]}
+   }else{
+    const people=await getDocs(query(collection(db,'publicProfiles'),where('discoverable','==',true)));
+    found=people.docs.filter(d=>d.id!==currentUser.uid&&(d.data().displayNameLower||d.data().displayName||'').toLowerCase().includes(term));
+   }
+   if(seq!==searchSequence)return;
+   await renderPeople(results,found,'No encontramos personas con ese nombre o correo. Solo aparecen perfiles que permiten ser descubiertos.');
+  }catch(e){if(seq!==searchSequence)return;console.error('Error buscando personas:',e);results.innerHTML=`<p class="muted small">No se pudo buscar: ${esc(e.message)}. Revisa las reglas de publicProfiles y emailDirectory.</p>`}
+ }
+ if(search)search.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(runSearch,280)};
+ const randomBtn=$('discoverPeopleBtn');
+ if(randomBtn)randomBtn.onclick=async()=>{
+  const box=$('discoverPeopleResults');if(!box)return;
+  box.innerHTML='<p class="muted small">Descubriendo personas…</p>';
+  try{
+   const snap=await getDocs(query(collection(db,'publicProfiles'),where('discoverable','==',true)));
+   const pool=snap.docs.filter(d=>d.id!==currentUser.uid).sort(()=>Math.random()-.5).slice(0,10);
+   await renderPeople(box,pool,'Por ahora no hay personas disponibles para descubrir.');
+  }catch(e){console.error('Error descubriendo personas:',e);box.innerHTML=`<p class="muted small">No se pudieron descubrir personas: ${esc(e.message)}. Revisa las reglas de publicProfiles.</p>`}
+ };
+ const groupBtn=$('newGroupBtn');
+ if(groupBtn)groupBtn.onclick=async()=>{
+  const dlg=$('groupDialog'),box=$('groupMembers');box.innerHTML='<div class="empty">Cargando tus contactos…</div>';dlg.showModal();
+  try{
+   const fs=await getDocs(query(collection(db,'friendships'),where('members','array-contains',currentUser.uid)));
+   const ids=fs.docs.map(d=>d.data().members.find(u=>u!==currentUser.uid));
+   const users=await Promise.all(ids.map(uid=>safeProfile(uid)));
+   box.innerHTML=users.map((p,i)=>p?`<label class="list-item row"><input type="checkbox" value="${esc(ids[i])}"><span>${esc(p.displayName||'Contacto')}</span></label>`:'').join('')||'<p class="muted">Primero agrega contactos aceptando solicitudes.</p>';
+  }catch(e){box.textContent='No se pudieron cargar los contactos: '+e.message}
+ };
+ const createGroup=$('createGroupBtn');
+ if(createGroup)createGroup.onclick=async()=>{
+  const title=$('groupName').value.trim(),chosen=[...$('groupMembers').querySelectorAll('input:checked')].map(x=>x.value);
+  if(!title)return toast('Escribe el nombre del grupo.');
+  if(chosen.length<1)return toast('Selecciona al menos a un contacto.');
+  try{const members=[currentUser.uid,...chosen],unreadCount=Object.fromEntries(members.map(uid=>[uid,0]));const ref=await addDoc(collection(db,'conversations'),{type:'group',title,churchId:churchId()||null,members,unreadCount,createdBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastMessage:'Grupo creado'});$('groupDialog').close();location.href='chat.html?id='+ref.id}
+  catch(e){toast('No se pudo crear el grupo: '+e.message)}
+ };
 }
 async function chatPage(){
  const id=new URLSearchParams(location.search).get('id');if(!id)return;
