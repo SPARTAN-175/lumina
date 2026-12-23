@@ -189,6 +189,10 @@ async function publicationPage(){
   firstRender=false;
  },err=>{console.error('Error al cargar comentarios:',err);comments.innerHTML='<p class="muted">No se pudieron cargar los comentarios. Revisa la conexión e inténtalo de nuevo.</p>'});
  window.addEventListener('message',async event=>{if(event.origin!==location.origin||event.source!==document.querySelector('#luminaBibleDialog iframe')?.contentWindow)return;const data=event.data;if(data?.type!=='LUMINA_SHARE_VERSE'||!data.reference||!data.text)return;const message=`📖 ${data.reference}\n${data.text}`;const input=$('commentText');input.value=message;input.focus();try{await addDoc(collection(db,'comments'),{publicationId:id,churchId:churchId(),uid:currentUser.uid,authorName:userData.displayName,text:message,createdAt:serverTimestamp()});input.value='';clearCommentReply();goLatest();toast('Versículo compartido en la conversación.');$('luminaBibleDialog')?.close()}catch(err){console.error(err);toast('No se pudo compartir el versículo: '+err.message)}});
+ const replyPreview=$('commentReplyPreview'),commentForm=$('commentForm'),commentInput=$('commentText');
+ if(replyPreview&&commentForm&&commentInput&&replyPreview.parentElement!==commentForm){
+  commentForm.insertBefore(replyPreview,commentInput);
+ }
  function clearCommentReply(){const input=$('commentText');delete input.dataset.replyTo;delete input.dataset.replyName;delete input.dataset.replyText;input.placeholder='Escribe tu comentario…';$('commentReplyPreview')?.classList.add('hidden')}
  $('commentForm').onsubmit=async e=>{
   e.preventDefault();const input=$('commentText'),text=input.value.trim();if(!text)return;
