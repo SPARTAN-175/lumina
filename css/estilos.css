@@ -1224,3 +1224,32 @@ body[data-page="publication"] .publication-conversation .lumina-desktop-reaction
     display:none!important;
   }
 }
+
+
+/* LUMINA · Botón de reacción anclado a la burbuja, no a la fila inferior */
+body[data-page="publication"] .publication-conversation .comment-body{
+  position:relative!important;
+}
+body[data-page="publication"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger{
+  display:none;
+  position:absolute!important;
+  top:6px!important;
+  right:6px!important;
+  z-index:12!important;
+  width:28px!important;
+  height:28px!important;
+  border-radius:50%!important;
+  border:1px solid #dbe5f2!important;
+  background:#fff!important;
+  color:#315b9d!important;
+  padding:0!important;
+  line-height:1!important;
+  cursor:pointer!important;
+}
+@media (hover:hover) and (pointer:fine){
+ body[data-page="publication"] .publication-conversation .comment-body:hover > .lumina-desktop-reaction-trigger,
+ body[data-page="publication"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger:focus-visible{display:grid!important;place-items:center!important}
+}
+@media (hover:none), (pointer:coarse){
+ body[data-page="publication"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger{display:none!important}
+}
