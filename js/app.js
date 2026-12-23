@@ -128,7 +128,7 @@ async function publicationPage(){
  const ref=doc(db,'publications',id),info=$('publicationInfo'),comments=$('publicationComments');
  let publicationType='reflection',firstRender=true,scrollToLatest=true,knownIds=new Set();
  const nearBottom=()=>document.documentElement.scrollHeight-window.scrollY-window.innerHeight<180;
- const goLatest=()=>{window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});scrollToLatest=true;$('latestCommentsBtn')?.classList.add('hidden')};
+ const goLatest=()=>{window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});scrollToLatest=true;const b=$('latestCommentsBtn');if(b){b.textContent='↓ Mensaje más reciente';b.classList.add('hidden')}};
  window.addEventListener('scroll',()=>{scrollToLatest=nearBottom();$('latestCommentsBtn')?.classList.toggle('hidden',scrollToLatest)},{passive:true});
  $('latestCommentsBtn')?.addEventListener('click',goLatest);
  onSnapshot(ref,s=>{
@@ -150,9 +150,12 @@ async function publicationPage(){
  const q0=query(collection(db,'comments'),where('churchId','==',churchId()),where('publicationId','==',id),orderBy('createdAt','asc'));
  onSnapshot(q0,snap=>{
   const docs=snap.docs,wasNear=nearBottom(),newIds=docs.map(d=>d.id);
+  const dayLabel=value=>{const date=value?.toDate?value.toDate():value?.seconds?new Date(value.seconds*1000):value instanceof Date?value:null;if(!date)return '';const today=new Date();const yesterday=new Date();yesterday.setDate(today.getDate()-1);const key=d=>`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;if(key(date)===key(today))return 'Hoy';if(key(date)===key(yesterday))return 'Ayer';return date.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:date.getFullYear()!==today.getFullYear()?'numeric':undefined})};
+  let previousDay='';
   comments.innerHTML=docs.length?docs.map(d=>{
    const x=d.data(),mine=x.uid===currentUser.uid,long=String(x.text||'').length>260;
-   return `<article class="comment-row ${mine?'mine':''}" data-comment="${d.id}">
+   const day=dayLabel(x.createdAt),divider=day&&day!==previousDay?`<div class="comment-date-divider"><span>${esc(day)}</span></div>`:'';previousDay=day||previousDay;
+   return `${divider}<article class="comment-row ${mine?'mine':''}" data-comment="${d.id}">
     <div class="comment-body">
      <div class="comment-heading"><strong>${esc(x.authorName||'Miembro')}</strong><time>${ts(x.createdAt)}</time></div>
      ${x.replyToText?`<button type="button" class="reply-preview" data-jump="${esc(x.replyTo||'')}">Respondiendo a: ${esc(x.replyToText)}</button>`:''}
@@ -179,8 +182,11 @@ async function publicationPage(){
   });
   comments.querySelectorAll('[data-comment-expand]').forEach(btn=>btn.onclick=()=>{const text=btn.closest('.comment-body')?.querySelector('[data-comment-text]');if(!text)return;const expanded=text.classList.toggle('comment-text-expanded');text.classList.toggle('comment-text-collapsed',!expanded);btn.textContent=expanded?'Ver menos':'Ver más'});
   comments.querySelectorAll('[data-jump]').forEach(btn=>btn.onclick=()=>comments.querySelector(`[data-comment="${btn.dataset.jump}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}));
-  const added=newIds.some(messageId=>!knownIds.has(messageId));knownIds=new Set(newIds);
-  if(firstRender|| (added&&wasNear))goLatest();else if(!wasNear)$('latestCommentsBtn')?.classList.remove('hidden');
+  const addedCount=newIds.filter(messageId=>!knownIds.has(messageId)).length;knownIds=new Set(newIds);
+  const latestButton=$('latestCommentsBtn');
+  if(firstRender){goLatest()}
+  else if(addedCount>0&&!wasNear){if(latestButton){latestButton.textContent=`↓ ${addedCount} mensaje${addedCount===1?'':'s'} nuevo${addedCount===1?'':'s'}`;latestButton.classList.remove('hidden')}}
+  else if(addedCount>0&&wasNear){goLatest()}
   firstRender=false;
  },err=>{console.error('Error al cargar comentarios:',err);comments.innerHTML='<p class="muted">No se pudieron cargar los comentarios. Revisa la conexión e inténtalo de nuevo.</p>'});
  window.addEventListener('message',async event=>{if(event.origin!==location.origin||event.source!==document.querySelector('#luminaBibleDialog iframe')?.contentWindow)return;const data=event.data;if(data?.type!=='LUMINA_SHARE_VERSE'||!data.reference||!data.text)return;const message=`📖 ${data.reference}\n${data.text}`;const input=$('commentText');input.value=message;input.focus();try{await addDoc(collection(db,'comments'),{publicationId:id,churchId:churchId(),uid:currentUser.uid,authorName:userData.displayName,text:message,createdAt:serverTimestamp()});input.value='';clearCommentReply();goLatest();toast('Versículo compartido en la conversación.');$('luminaBibleDialog')?.close()}catch(err){console.error(err);toast('No se pudo compartir el versículo: '+err.message)}});
