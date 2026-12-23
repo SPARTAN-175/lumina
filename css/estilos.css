@@ -1773,3 +1773,64 @@ body[data-page="chat"] .private-chat-conversation .lumina-reaction-picker{
 .private-chat-messages .reaction-stack-item:first-child{
   margin-left:0!important;
 }
+
+
+/* LuminaChat · compositor como WhatsApp: campo independiente y botón separado */
+.lumina-chat-container .chat-compose{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  gap:10px!important;
+  padding:4px 8px 8px!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.lumina-chat-container .chat-compose textarea{
+  display:block!important;
+  flex:1 1 auto!important;
+  width:0!important;
+  min-width:0!important;
+  min-height:38px!important;
+  height:38px!important;
+  max-height:calc(10 * 1.42em + 10px)!important;
+  padding:5px 9px!important;
+  margin:0!important;
+  border:1px solid #e5eaf1!important;
+  border-radius:20px!important;
+  background:#fff!important;
+  box-shadow:0 1px 3px rgba(15,23,42,.06)!important;
+  line-height:1.42!important;
+  resize:none!important;
+  overflow-y:hidden;
+}
+.lumina-chat-container .chat-compose textarea:focus{
+  outline:none!important;
+  border-color:#d5deeb!important;
+  box-shadow:0 1px 3px rgba(15,23,42,.06)!important;
+}
+.lumina-chat-container .chat-compose .send-message-btn{
+  flex:0 0 38px!important;
+  width:38px!important;
+  min-width:38px!important;
+  height:38px!important;
+  min-height:38px!important;
+  align-self:center!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:50%!important;
+  background:#2563eb!important;
+  display:grid!important;
+  place-items:center!important;
+}
+
+/* Los emojis colocados se solapan aproximadamente a la mitad, como en el diseño original. */
+.comment-body .reaction-stack-item,
+.private-chat-messages .reaction-stack-item{
+  margin-left:-12px!important;
+}
+.comment-body .reaction-stack-item:first-child,
+.private-chat-messages .reaction-stack-item:first-child{
+  margin-left:0!important;
+}
