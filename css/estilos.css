@@ -1174,3 +1174,17 @@ body[data-page="publication"] .publication-conversation .reaction-stack-item.min
   outline-offset:0!important;
   box-shadow:0 0 0 1px #93c5fd!important;
 }
+
+
+/* LUMINA · El selector prolongado debe quedar visible sobre cualquier burbuja */
+body[data-page="publication"] .publication-conversation .comment-row,
+body[data-page="publication"] .publication-conversation .comment-body,
+body[data-page="publication"] .publication-conversation .comment-reactions-with-actions{
+  overflow:visible!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-picker.visible{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}

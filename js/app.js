@@ -113,7 +113,7 @@ function attachReactionBar(host,path,legacy={}){
   host.innerHTML=(total?`<div class="lumina-reaction-summary" aria-label="${total} reacciones"><span class="reaction-stack">${active.map((r,i)=>`<button type="button" class="reaction-stack-item ${mine===r.id?'mine':''}" data-toggle-reaction="${r.id}" title="${r.label}: ${counts[r.id]}" aria-label="${r.label}: ${counts[r.id]}" style="--reaction-index:${i}">${r.emoji}</button>`).join('')}</span><b class="reaction-total">${total}</b></div>`:'')+reactionPickerHTML(legacy.actionsHTML||'');
   const target=host.closest('.comment-body,.chat-bubble,.prayer-card,.social-post')||host;const picker=host.querySelector('.lumina-reaction-picker');let hold=null,opened=false,startX=0,startY=0,moved=false,lastStart=0;
   const clearHold=()=>{if(hold!==null){clearTimeout(hold);hold=null}};
-  const close=()=>{clearHold();picker?.classList.remove('visible');if(picker){picker.style.position='';picker.style.left='';picker.style.right='';picker.style.top='';picker.style.bottom='';picker.style.maxWidth='';picker.style.zIndex=''}opened=false};
+  const close=()=>{clearHold();picker?.classList.remove('visible');if(picker){['display','visibility','opacity','pointer-events','position','left','right','top','bottom','max-width','z-index'].forEach(k=>picker.style.removeProperty(k))}opened=false};
   const positionOwnPicker=()=>{
    if(!legacy.actionsHTML||!picker)return;
    const bubble=target.getBoundingClientRect();
@@ -123,15 +123,14 @@ function attachReactionBar(host,path,legacy={}){
    const top=Math.max(8,bubble.top-panel.height-8);
    picker.style.left=left+'px';picker.style.top=top+'px';
   };
-  const open=()=>{if(moved||opened)return;opened=true;picker?.classList.add('visible');if(legacy.actionsHTML){positionOwnPicker();requestAnimationFrame(positionOwnPicker)}if(typeof legacy.onLongPress==='function')legacy.onLongPress()};
+  const open=()=>{if(moved||opened||!picker)return;opened=true;picker.classList.add('visible');picker.style.setProperty('display','flex','important');picker.style.setProperty('visibility','visible','important');picker.style.setProperty('opacity','1','important');picker.style.setProperty('pointer-events','auto','important');if(legacy.actionsHTML){positionOwnPicker();requestAnimationFrame(positionOwnPicker)}if(typeof legacy.onLongPress==='function')legacy.onLongPress()};
   const begin=e=>{if(e.target.closest('button,input,textarea,a'))return;lastStart=Date.now();startX=e.clientX??0;startY=e.clientY??0;moved=false;clearHold();hold=setTimeout(open,520)};
   const move=e=>{if(hold===null)return;const x=e.clientX??startX,y=e.clientY??startY;if(Math.abs(x-startX)>18||Math.abs(y-startY)>18){moved=true;clearHold()}};
   const end=()=>clearHold();
-  target.addEventListener('pointerdown',begin,{passive:true});target.addEventListener('pointermove',move,{passive:true});target.addEventListener('pointerup',end);target.addEventListener('pointercancel',end);
-  target.addEventListener('mousedown',e=>{if(Date.now()-lastStart<350)return;begin(e)});target.addEventListener('mousemove',move);target.addEventListener('mouseup',end);target.addEventListener('mouseleave',end);
-  target.addEventListener('touchstart',e=>{if(Date.now()-lastStart<350)return;const t=e.touches[0];begin({target:e.target,clientX:t.clientX,clientY:t.clientY})},{passive:true});
-  target.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)move({clientX:t.clientX,clientY:t.clientY})},{passive:true});target.addEventListener('touchend',end);target.addEventListener('touchcancel',end);
-  target.addEventListener('contextmenu',e=>{e.preventDefault();moved=false;open()});
+  target.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;begin(e)},{passive:true});
+  target.addEventListener('pointermove',move,{passive:true});
+  target.addEventListener('pointerup',end);target.addEventListener('pointercancel',end);
+  target.addEventListener('contextmenu',e=>{e.preventDefault();clearHold();moved=false;open()});
   picker?.addEventListener('click',async e=>{const action=e.target.closest('[data-edit-comment],[data-delete-comment]');if(action)return;const pick=e.target.closest('[data-pick-reaction],[data-toggle-reaction]');if(pick){const id=pick.dataset.pickReaction||pick.dataset.toggleReaction;await saveReaction(path,id);close()}});
   host.onclick=async e=>{const pick=e.target.closest('[data-pick-reaction],[data-toggle-reaction]');if(pick){const id=pick.dataset.pickReaction||pick.dataset.toggleReaction;await saveReaction(path,id);close();return}if(opened&&!e.target.closest('.lumina-reaction-picker'))close()};
   document.addEventListener('pointerdown',e=>{if(!target.contains(e.target)&&!picker?.contains(e.target))close()});
