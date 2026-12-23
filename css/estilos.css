@@ -1948,5 +1948,5 @@ body[data-page="chat"] .lumina-chat-container .comment-row.mine .comment-body .l
 }
 
 /* Reacciones colocadas: algo más juntas, sin cambiar sus pastillas. */
-.comment-row .reaction-stack-item{margin-left:-11px!important}
+.comment-row .reaction-stack-item{margin-left:-21px!important}
 .comment-row .reaction-stack-item:first-child{margin-left:0!important}

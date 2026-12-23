@@ -181,7 +181,8 @@ async function publicationPage(){
   comments.innerHTML=docs.length?docs.map(d=>{
    const x=d.data(),mine=x.uid===currentUser.uid,long=String(x.text||'').length>260;
    const day=dayLabel(x.createdAt),divider=day&&day!==previousDay?`<div class="comment-date-divider"><span>${esc(day)}</span></div>`:'';previousDay=day||previousDay;
-   return `${divider}${renderLuminaChatMessage({id:d.id,authorName:x.authorName||'Miembro',time:ts(x.createdAt),text:x.text||'',mine,reactionsId:`comment-reactions-${d.id}`,attributes:`data-comment="${d.id}"`,extraHTML:`${long?'<button type="button" class="comment-expand" data-comment-expand>Ver más</button>':''}${x.editedAt?'<small class="comment-edited">Mensaje editado</small>':''}`})}`;
+   const replyHTML=x.replyTo?`<div class="message-reply-preview" data-jump="${esc(x.replyTo)}" role="button" tabindex="0" aria-label="Ir al comentario citado"><b>${esc(x.replyToName||'Respuesta a')}</b><span>${esc(x.replyToText||'Comentario citado')}</span></div>`:'';
+   return `${divider}${renderLuminaChatMessage({id:d.id,authorName:x.authorName||'Miembro',time:ts(x.createdAt),text:x.text||'',mine,reactionsId:`comment-reactions-${d.id}`,replyHTML,attributes:`data-comment="${d.id}"`,extraHTML:`${long?'<button type="button" class="comment-expand" data-comment-expand>Ver más</button>':''}${x.editedAt?'<small class="comment-edited">Mensaje editado</small>':''}`})}`;
   }).join(''):'<p class="muted">Sé el primero en comentar.</p>';
   docs.forEach(d=>{const host=$('comment-reactions-'+d.id);if(host){const mine=d.data().uid===currentUser.uid;const actionsHTML=mine?`<span class="comment-inline-actions"><button type="button" class="comment-icon-action edit" data-edit-comment="${d.id}" aria-label="Editar mensaje" title="Editar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button><button type="button" class="comment-icon-action delete" data-delete-comment="${d.id}" aria-label="Eliminar mensaje" title="Eliminar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></span>`:'';attachReactionBar(host,['comments',d.id],{...d.data(),actionsHTML})}});
   comments.onclick=async e=>{
@@ -216,7 +217,7 @@ async function publicationPage(){
  $('commentForm').onsubmit=async e=>{
   e.preventDefault();const input=$('commentText'),text=input.value.trim();if(!text)return;
   try{const payload={publicationId:id,churchId:churchId(),uid:currentUser.uid,authorName:userData.displayName,text,createdAt:serverTimestamp()};
-   if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToText=input.dataset.replyText||input.dataset.replyName||'Miembro'}
+   if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToName=input.dataset.replyName||'Miembro';payload.replyToText=input.dataset.replyText||'Comentario citado'}
    await addDoc(collection(db,'comments'),payload);input.value='';clearCommentReply();goLatest();
   }catch(err){console.error(err);toast('No se pudo publicar el comentario: '+err.message)}
  };
