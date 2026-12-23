@@ -1133,123 +1133,123 @@ body[data-page="publication"] .publication-conversation .lumina-reaction-summary
 }
 
 
-/* LUMINA · Recuperación del selector de reacciones original.
-   El selector se posiciona respecto a la burbuja completa. */
-body[data-page="publication"] .publication-conversation .comment-row,
-body[data-page="publication"] .publication-conversation .comment-body,
-body[data-page="publication"] .publication-conversation .comment-reactions-with-actions,
-body[data-page="chat"] .lumina-chat-container .comment-row,
-body[data-page="chat"] .lumina-chat-container .comment-body,
-body[data-page="chat"] .lumina-chat-container .comment-reactions-with-actions{
-  overflow:visible!important;
-}
-body[data-page="publication"] .publication-conversation .comment-body,
-body[data-page="chat"] .lumina-chat-container .comment-body{
-  position:relative!important;
-}
-body[data-page="publication"] .publication-conversation .comment-reactions-with-actions,
-body[data-page="chat"] .lumina-chat-container .comment-reactions-with-actions{
-  position:static!important;
-}
-
-/* Selector completo: pastilla blanca, borde y sombra. */
-body[data-page="publication"] .publication-conversation .comment-body .lumina-reaction-picker,
-body[data-page="chat"] .lumina-chat-container .comment-body .lumina-reaction-picker{
-  position:absolute!important;
-  top:auto!important;
-  bottom:calc(100% + 8px)!important;
-  z-index:999!important;
-  display:none!important;
-  flex-direction:row!important;
-  flex-wrap:wrap!important;
-  align-items:center!important;
-  gap:3px!important;
-  width:max-content!important;
-  max-width:min(94vw,390px)!important;
-  box-sizing:border-box!important;
-  padding:7px!important;
-  background:#fff!important;
-  border:1px solid #e2e8f0!important;
-  border-radius:28px!important;
-  box-shadow:0 8px 30px rgba(15,23,42,.17)!important;
-  overflow:visible!important;
-  opacity:1!important;
-  visibility:visible!important;
-}
-body[data-page="publication"] .publication-conversation .comment-body .lumina-reaction-picker.visible,
-body[data-page="chat"] .lumina-chat-container .comment-body .lumina-reaction-picker.visible{
-  display:flex!important;
-}
-
-/* Mensajes ajenos abren desde la izquierda; propios desde la derecha hacia la izquierda. */
-body[data-page="publication"] .publication-conversation .comment-row:not(.mine) .comment-body .lumina-reaction-picker,
-body[data-page="chat"] .lumina-chat-container .comment-row:not(.mine) .comment-body .lumina-reaction-picker{
-  left:0!important;
-  right:auto!important;
-  justify-content:flex-start!important;
-}
-body[data-page="publication"] .publication-conversation .comment-row.mine .comment-body .lumina-reaction-picker,
-body[data-page="chat"] .lumina-chat-container .comment-row.mine .comment-body .lumina-reaction-picker{
+/* LUMINA · Evitar que el selector de reacciones de mensajes propios se corte */
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
   left:auto!important;
   right:0!important;
-  justify-content:flex-end!important;
-}
-
-/* Mantener el tamaño uniforme de los emojis y evitar recortes. */
-body[data-page="publication"] .publication-conversation .lumina-reaction-option,
-body[data-page="chat"] .lumina-chat-container .lumina-reaction-option{
-  flex:0 0 30px!important;
-  width:30px!important;
-  height:30px!important;
-  min-width:30px!important;
-  padding:0!important;
-  display:inline-grid!important;
-  place-items:center!important;
-}
-body[data-page="publication"] .publication-conversation .lumina-reaction-option span,
-body[data-page="chat"] .lumina-chat-container .lumina-reaction-option span{
-  display:block!important;
-  width:22px!important;
-  height:22px!important;
-  font-size:17px!important;
-  line-height:22px!important;
-  text-align:center!important;
-}
-
-/* Las reacciones ya colocadas conservan su pastilla blanca y el solapamiento. */
-body[data-page="publication"] .publication-conversation .lumina-reaction-summary,
-body[data-page="chat"] .lumina-chat-container .lumina-reaction-summary{
-  display:inline-flex!important;
+  width:max-content!important;
+  max-width:calc(100vw - 20px)!important;
+  box-sizing:border-box!important;
+  display:none;
+  flex-wrap:wrap!important;
+  justify-content:center!important;
   align-items:center!important;
   gap:4px!important;
-  padding:2px 6px!important;
-  min-height:27px!important;
-  border-radius:999px!important;
-  background:#fff!important;
-  border:1px solid #e2e8f0!important;
-  box-shadow:0 2px 7px rgba(15,23,42,.14)!important;
+  overflow:visible!important;
 }
-body[data-page="publication"] .publication-conversation .reaction-stack-item,
-body[data-page="chat"] .lumina-chat-container .reaction-stack-item{
-  width:27px!important;
-  height:27px!important;
-  min-width:27px!important;
-  margin-left:-13px!important;
-  border:1.5px solid #fff!important;
-  border-radius:50%!important;
-  background:#fff!important;
-  box-shadow:0 1px 3px rgba(15,23,42,.12)!important;
-  display:inline-grid!important;
-  place-items:center!important;
-  font-size:19px!important;
-  line-height:1!important;
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker.visible{
+  display:flex!important;
 }
-body[data-page="publication"] .publication-conversation .reaction-stack-item:first-child,
-body[data-page="chat"] .lumina-chat-container .reaction-stack-item:first-child{
-  margin-left:0!important;
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions{
+  overflow:visible!important;
 }
-body[data-page="publication"] .publication-conversation .reaction-stack-item.mine,
-body[data-page="chat"] .lumina-chat-container .reaction-stack-item.mine{
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-body{
+  overflow:visible!important;
+}
+
+
+/* LUMINA · Selector propio alineado sobre la burbuja */
+body[data-page="publication"] .publication-conversation .comment-row.mine .comment-reactions-with-actions .lumina-reaction-picker{
+  margin:0!important;
+  transform:none!important;
+  gap:3px!important;
+  justify-content:center!important;
+  align-items:center!important;
+}
+
+
+/* LUMINA · La reacción propia conserva exactamente el tamaño de las demás */
+body[data-page="publication"] .publication-conversation .reaction-stack-item.mine{
   outline:0!important;
+  outline-offset:0!important;
   box-shadow:0 0 0 1px #93c5fd!important;
+}
+
+
+/* LUMINA · El selector prolongado debe quedar visible sobre cualquier burbuja */
+body[data-page="publication"] .publication-conversation .comment-row,
+body[data-page="publication"] .publication-conversation .comment-body,
+body[data-page="publication"] .publication-conversation .comment-reactions-with-actions{
+  overflow:visible!important;
+}
+body[data-page="publication"] .publication-conversation .lumina-reaction-picker.visible{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+
+
+/* LUMINA · En escritorio, botón de reacciones visible solo al pasar el cursor */
+body[data-page="publication"] .publication-conversation .comment-body{
+  position:relative;
+}
+body[data-page="publication"] .publication-conversation .lumina-desktop-reaction-trigger{
+  display:none;
+  position:absolute;
+  right:8px;
+  top:8px;
+  z-index:5;
+  width:30px;
+  height:30px;
+  border:1px solid #dbe5f2;
+  border-radius:50%;
+  background:#fff;
+  color:#315b9d;
+  font-size:19px;
+  line-height:1;
+  padding:0;
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(20,45,80,.12);
+}
+@media (hover:hover) and (pointer:fine){
+  body[data-page="publication"] .publication-conversation .comment-body:hover .lumina-desktop-reaction-trigger,
+  body[data-page="publication"] .publication-conversation .lumina-desktop-reaction-trigger:focus-visible{
+    display:grid;
+    place-items:center;
+  }
+}
+@media (hover:none), (pointer:coarse){
+  body[data-page="publication"] .publication-conversation .lumina-desktop-reaction-trigger{
+    display:none!important;
+  }
+}
+
+
+/* LUMINA · Botón de reacción anclado a la burbuja, no a la fila inferior */
+body[data-page="publication"] .publication-conversation .comment-body{
+  position:relative!important;
+}
+body[data-page="publication"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger{
+  display:none;
+  position:absolute!important;
+  top:6px!important;
+  right:6px!important;
+  z-index:12!important;
+  width:28px!important;
+  height:28px!important;
+  border-radius:50%!important;
+  border:1px solid #dbe5f2!important;
+  background:#fff!important;
+  color:#315b9d!important;
+  padding:0!important;
+  line-height:1!important;
+  cursor:pointer!important;
+}
+@media (hover:hover) and (pointer:fine){
+ body[data-page="publication"] .publication-conversation .comment-body:hover > .lumina-desktop-reaction-trigger,
+ body[data-page="publication"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger:focus-visible{display:grid!important;place-items:center!important}
+}
+@media (hover:none), (pointer:coarse){
+ body[data-page="publication"] .publication-conversation .comment-body > .lumina-desktop-reaction-trigger{display:none!important}
 }
