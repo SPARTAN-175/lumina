@@ -6,6 +6,9 @@ const box=document.getElementById('publicProfileContent');
 const toast=msg=>{const el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),3000)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pair=(a,b)=>[a,b].sort().join('__');
+// Un documento inexistente puede ser denegado por reglas que inspeccionan resource.data.
+// En el perfil público, una amistad/solicitud inexistente equivale a false/null; no debe bloquear el perfil.
+const safeGet=async ref=>{try{return await getDoc(ref)}catch(err){if(err?.code==='permission-denied'||err?.code==='not-found')return null;throw err}};
 onAuthStateChanged(auth,async user=>{
  if(!user){location.href='auth.html';return}
  const uid=new URLSearchParams(location.search).get('uid');
@@ -17,10 +20,10 @@ onAuthStateChanged(auth,async user=>{
   if(!snap.exists()){box.innerHTML='<div class="empty">Este perfil no está disponible. Puede que la persona aún no haya creado su perfil o que no tengas permiso para verlo.</div>';return}
   const p=snap.data();
   const key=pair(user.uid,uid);
-  const [friendSnap,requestSnap,ownUserSnap]=await Promise.all([getDoc(doc(db,'friendships',key)),getDoc(doc(db,'friendRequests',key)),getDoc(doc(db,'users',user.uid))]);
-  const isFriend=friendSnap.exists();
-  const req=requestSnap.exists()?requestSnap.data():null;
-  const ownChurch=ownUserSnap.exists()?ownUserSnap.data().churchId:null;
+  const [friendSnap,requestSnap,ownUserSnap]=await Promise.all([safeGet(doc(db,'friendships',key)),safeGet(doc(db,'friendRequests',key)),safeGet(doc(db,'users',user.uid))]);
+  const isFriend=!!friendSnap?.exists();
+  const req=requestSnap?.exists()?requestSnap.data():null;
+  const ownChurch=ownUserSnap?.exists()?ownUserSnap.data().churchId:null;
   const sameChurch=!!ownChurch&&ownChurch===p.churchId;
   const canSee=!p.discoverable&&!isFriend&&!sameChurch;
   if(canSee){box.innerHTML='<div class="empty">Este perfil no está disponible para ti.</div>';return}
@@ -55,23 +58,6 @@ onAuthStateChanged(auth,async user=>{
     button.disabled=false;button.textContent='Chatear';
    }
   });
-  document.getElementById('publicSendRequest')?.addEventListener('click',async e=>{
-   const b=e.currentTarget;b.disabled=true;b.textContent='Enviando…';
-   try{
-    await setDoc(doc(db,'friendRequests',key),{fromUid:user.uid,toUid:uid,fromName:user.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()});
-   }catch(err){
-    console.error('No se pudo guardar friendRequests:',err);
-    toast('No se pudo guardar la solicitud. Revisa el permiso de creación en friendRequests.');
-    b.disabled=false;b.textContent='Enviar solicitud de amistad';return;
-   }
-   // La solicitud es el dato principal. Una notificación fallida no debe hacer creer que la solicitud no se envió.
-   b.textContent='Solicitud enviada · Pendiente';
-   toast('Solicitud enviada.');
-   try{
-    await addDoc(collection(db,'notifications'),{uid,title:'Solicitud de amistad',body:(user.displayName||'Una persona')+' quiere agregarte a sus amigos.',type:'friend_request',requestId:key,requesterUid:user.uid,createdAt:serverTimestamp(),read:false});
-   }catch(notificationError){
-    console.warn('La solicitud se guardó, pero no se pudo crear la notificación:',notificationError);
-   }
-  });
+  document.getElementById('publicSendRequest')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Enviando…';try{await setDoc(doc(db,'friendRequests',key),{fromUid:user.uid,toUid:uid,fromName:user.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()});b.textContent='Solicitud enviada · Pendiente';toast('Solicitud enviada.');try{await addDoc(collection(db,'notifications'),{uid,title:'Solicitud de amistad',body:(user.displayName||'Una persona')+' quiere agregarte a sus amigos.',type:'friend_request',requestId:key,requesterUid:user.uid,createdAt:serverTimestamp(),read:false})}catch(notificationError){console.warn('La solicitud quedó guardada, pero no se pudo crear la notificación:',notificationError)}}catch(err){console.error('No se pudo guardar friendRequests:',err);toast('No se pudo guardar la solicitud. Revisa el permiso de creación en friendRequests.');b.disabled=false;b.textContent='Enviar solicitud de amistad'}});
  }catch(err){console.error('Error al cargar perfil público:',err);box.innerHTML='<div class="empty">No se pudo cargar el perfil. Verifica las reglas de publicProfiles y que la persona tenga acceso de descubrimiento o pertenezca a tu iglesia.</div>'}
 });
