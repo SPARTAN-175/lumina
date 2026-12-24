@@ -1,7 +1,7 @@
 import './navigation-shell.js';
 import {auth,db} from './firebase.js';
 import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {doc,getDoc,setDoc,addDoc,deleteDoc,collection,query,where,getDocs,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {doc,getDoc,setDoc,updateDoc,addDoc,collection,query,where,getDocs,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const box=document.getElementById('publicProfileContent');
 const toast=msg=>{const el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),3000)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -58,28 +58,32 @@ onAuthStateChanged(auth,async user=>{
   document.getElementById('publicSendRequest')?.addEventListener('click',async e=>{
    const b=e.currentTarget;b.disabled=true;b.textContent='Enviando…';
    try{
-    // Revalidar el estado antes de escribir: el documento usa un ID único por pareja.
-    const currentFriend=await getDoc(doc(db,'friendships',key));
-    if(currentFriend.exists()){toast('Ya son amigos.');b.textContent='Ya son amigos';return}
     const requestRef=doc(db,'friendRequests',key);
-    const existingRequest=await getDoc(requestRef);
-    if(existingRequest.exists()){
-     const old=existingRequest.data();
-     if(old.status==='pending'&&old.fromUid===user.uid){toast('Tu solicitud ya está pendiente.');b.textContent='Solicitud enviada · Pendiente';return}
-     if(old.status==='pending'&&old.toUid===user.uid){toast('Esta persona ya te envió una solicitud. Revísala en tu perfil.');b.textContent='Solicitud recibida';return}
-     // Una solicitud rechazada/obsoleta ocupa el ID único. Se elimina antes de crear la nueva.
-     await deleteDoc(requestRef);
+    const currentRequest=await getDoc(requestRef);
+    const requestData={fromUid:user.uid,toUid:uid,fromName:user.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()};
+    if(currentRequest.exists()){
+     const old=currentRequest.data();
+     if(old.status==='pending'&&old.fromUid===user.uid){b.textContent='Solicitud enviada · Pendiente';return}
+     if(old.status==='pending'&&old.toUid===user.uid){toast('Esta persona ya te envió una solicitud. Revísala desde tu perfil.');b.disabled=false;b.textContent='Responder solicitud';return}
+     if(old.status==='rejected'&&old.fromUid===user.uid){
+      await updateDoc(requestRef,{status:'pending',createdAt:serverTimestamp(),fromName:requestData.fromName});
+     }else{
+      toast('Ya existe una solicitud entre ustedes.');b.disabled=false;b.textContent='Enviar solicitud de amistad';return;
+     }
+    }else{
+     await setDoc(requestRef,requestData);
     }
-    await setDoc(requestRef,{fromUid:user.uid,toUid:uid,fromName:user.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()});
     b.textContent='Solicitud enviada · Pendiente';
     toast('Solicitud enviada.');
-    // La notificación es secundaria: su fallo no debe marcar la solicitud como fallida.
     try{
      await addDoc(collection(db,'notifications'),{uid,title:'Solicitud de amistad',body:(user.displayName||'Una persona')+' quiere agregarte a sus amigos.',type:'friend_request',requestId:key,requesterUid:user.uid,createdAt:serverTimestamp(),read:false});
-    }catch(notificationError){console.warn('La solicitud quedó guardada, pero no se pudo crear la notificación:',notificationError)}
+    }catch(notificationError){
+     console.warn('La solicitud se guardó, pero no se pudo crear la notificación:',notificationError);
+     toast('Solicitud enviada. La notificación no pudo generarse.');
+    }
    }catch(err){
-    console.error('No se pudo guardar friendRequests:',err);
-    toast(err?.code==='permission-denied'?'Firebase rechazó la solicitud. Revisa la regla de creación/eliminación de friendRequests.':'No se pudo enviar la solicitud: '+(err?.message||'Error desconocido'));
+    console.error('Error al enviar solicitud de amistad:',err);
+    toast(err?.code==='permission-denied'?'Firebase rechazó la escritura de friendRequests. Revisa la regla publicada para esta colección.':'No se pudo enviar la solicitud: '+(err?.message||'Error desconocido'));
     b.disabled=false;b.textContent='Enviar solicitud de amistad';
    }
   });

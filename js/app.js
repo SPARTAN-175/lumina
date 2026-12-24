@@ -434,7 +434,27 @@ async function chatPage(){
  mountPrivateLuminaChat({mountId:'privateChatMount',title:'',messagesId:'messages',replyPreviewId:'replyComposerPreview',formId:'messageForm',inputId:'messageText',placeholder:'Escribe un mensaje...',showHeading:false});
  const ref=doc(db,'conversations',id),s=await getDoc(ref);if(!s.exists()||!s.data().members?.includes(currentUser.uid))return $('messages').textContent='No tienes acceso a esta conversación.';
  try{await updateDoc(ref,{unreadCount:{...(s.data().unreadCount||{}),[currentUser.uid]:0}})}catch(e){console.warn(e)}
- const x=s.data(),members=x.members||[],others=members.filter(m=>m!==currentUser.uid);$('chatTitle').textContent=x.type==='help'?'Acompañamiento':x.type==='group'?(x.title||'Grupo'):'Chat privado';const names=await Promise.all(others.map(async uid=>{const u=await getDoc(doc(db,'publicProfiles',uid));return u.exists()?`${u.data().displayName||'Miembro'}${u.data().handle?' · @'+u.data().handle:''}`:'Miembro'}));$('chatSubtitle').textContent=names.join(', ');if(others.length){const firstProfile=await getDoc(doc(db,'publicProfiles',others[0]));const avatar=$('chatAvatar');if(avatar){const p=firstProfile.exists()?firstProfile.data():{};const photoURL=p.photoURL||'';avatar.innerHTML=photoURL?`<img src="${esc(photoURL)}" alt="Foto de perfil de ${esc(p.displayName||'contacto')}">`:esc((p.displayName||'U').slice(0,1).toUpperCase());avatar.classList.toggle('chat-avatar-clickable',!!photoURL);avatar.setAttribute('role',photoURL?'button':'img');avatar.setAttribute('aria-label',photoURL?'Ver foto de perfil':'Foto de perfil');avatar.tabIndex=photoURL?0:-1;if(photoURL){const openPhoto=()=>{let modal=document.getElementById('chatProfilePhotoViewer');if(!modal){modal=document.createElement('div');modal.id='chatProfilePhotoViewer';modal.className='chat-profile-photo-viewer';modal.innerHTML='<button type="button" class="chat-profile-photo-close" aria-label="Cerrar foto">×</button><img class="chat-profile-photo-full" alt="Foto de perfil ampliada">';document.body.appendChild(modal);modal.addEventListener('click',ev=>{if(ev.target===modal||ev.target.closest('.chat-profile-photo-close'))modal.classList.remove('is-open')});document.addEventListener('keydown',ev=>{if(ev.key==='Escape')modal.classList.remove('is-open')})}modal.querySelector('img').src=photoURL;modal.classList.add('is-open')};avatar.onclick=openPhoto;avatar.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openPhoto()}}}}}
+ const x=s.data(),members=x.members||[],others=members.filter(m=>m!==currentUser.uid);$('chatTitle').textContent=x.type==='help'?'Acompañamiento':x.type==='group'?(x.title||'Grupo'):'Chat privado';const names=await Promise.all(others.map(async uid=>{const u=await getDoc(doc(db,'publicProfiles',uid));return u.exists()?`${u.data().displayName||'Miembro'}${u.data().handle?' · @'+u.data().handle:''}`:'Miembro'}));$('chatSubtitle').textContent=names.join(', ');if(others.length){const firstProfile=await getDoc(doc(db,'publicProfiles',others[0]));const avatar=$('chatAvatar');if(avatar){
+  const p=firstProfile.exists()?firstProfile.data():{};
+  avatar.innerHTML=p.photoURL?`<img src="${esc(p.photoURL)}" alt="Foto de perfil">`:esc((p.displayName||'U').slice(0,1).toUpperCase());
+  avatar.classList.toggle('has-profile-photo',!!p.photoURL);
+  avatar.setAttribute('role','button');
+  avatar.setAttribute('tabindex','0');
+  avatar.setAttribute('aria-label','Ver foto de perfil');
+  const openAvatarPhoto=()=>{
+   if(!p.photoURL)return;
+   let viewer=$('luminaChatPhotoViewer');
+   if(!viewer){
+    document.body.insertAdjacentHTML('beforeend',`<div class="lumina-chat-photo-viewer" id="luminaChatPhotoViewer" role="dialog" aria-modal="true" aria-label="Foto de perfil"><button type="button" class="lumina-chat-photo-close" aria-label="Cerrar">×</button><img alt="Foto de perfil"></div>`);
+    viewer=$('luminaChatPhotoViewer');
+    viewer.addEventListener('click',ev=>{if(ev.target===viewer||ev.target.closest('.lumina-chat-photo-close'))viewer.classList.remove('open')});
+   }
+   viewer.querySelector('img').src=p.photoURL;
+   viewer.classList.add('open');
+  };
+  avatar.onclick=openAvatarPhoto;
+  avatar.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openAvatarPhoto()}};
+ }}
  const messageForm=$('messageForm'),messageInput=$('messageText');
  if(messageForm&&!$('typingIndicator'))messageForm.insertAdjacentHTML('beforebegin','<div id="typingIndicator" class="typing-indicator hidden" aria-live="polite"><span class="typing-label"></span><span class="typing-dots"><i></i><i></i><i></i></span></div>');
  let typingTimer=null,lastTypingWrite=0,typingActive=false;
