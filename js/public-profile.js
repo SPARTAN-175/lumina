@@ -36,10 +36,7 @@ onAuthStateChanged(auth,async user=>{
    const button=e.currentTarget;button.disabled=true;button.textContent='Abriendo chat…';
    try{
     const qs=await getDocs(query(collection(db,'conversations'),where('members','array-contains',user.uid)));
-    const existing=qs.docs.filter(d=>d.data().type!=='group'&&(d.data().members||[]).includes(uid)).sort((a,b)=>{
-     const ah=a.data().type==='help'?1:0,bh=b.data().type==='help'?1:0;
-     return bh-ah||(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0);
-    })[0];
+    const existing=qs.docs.find(d=>d.data().type==='private'&&(d.data().members||[]).includes(uid));
     let conversationId=existing?.id;
     if(!conversationId){
      const created=await addDoc(collection(db,'conversations'),{
@@ -55,6 +52,23 @@ onAuthStateChanged(auth,async user=>{
     button.disabled=false;button.textContent='Chatear';
    }
   });
-  document.getElementById('publicSendRequest')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{await setDoc(doc(db,'friendRequests',key),{fromUid:user.uid,toUid:uid,fromName:user.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()});await addDoc(collection(db,'notifications'),{uid,title:'Solicitud de amistad',body:(user.displayName||'Una persona')+' quiere agregarte a sus amigos.',type:'friend_request',requestId:key,requesterUid:user.uid,createdAt:serverTimestamp(),read:false});toast('Solicitud enviada.');b.textContent='Solicitud enviada · Pendiente'}catch(err){console.error(err);toast('No se pudo enviar la solicitud. Revisa los permisos de friendRequests y notifications.');b.disabled=false}});
+  document.getElementById('publicSendRequest')?.addEventListener('click',async e=>{
+   const b=e.currentTarget;b.disabled=true;b.textContent='Enviando…';
+   try{
+    const requestRef=doc(db,'friendRequests',key);
+    const current=await getDoc(requestRef);
+    if(current.exists()&&current.data().status==='pending'){
+     const existing=current.data();
+     if(existing.fromUid===user.uid){toast('Ya enviaste una solicitud. Está pendiente.');b.textContent='Solicitud enviada · Pendiente';return}
+     toast('Esta persona ya te envió una solicitud. Respóndela desde tu perfil.');b.disabled=false;b.textContent='Ver solicitud en mi perfil';return;
+    }
+    await setDoc(requestRef,{fromUid:user.uid,toUid:uid,fromName:user.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()});
+    b.textContent='Solicitud enviada · Pendiente';
+    toast('Solicitud enviada.');
+    try{
+     await addDoc(collection(db,'notifications'),{uid,title:'Solicitud de amistad',body:(user.displayName||'Una persona')+' quiere agregarte a sus amigos.',type:'friend_request',requestId:key,requesterUid:user.uid,createdAt:serverTimestamp(),read:false});
+    }catch(noticeError){console.warn('La solicitud se guardó, pero no se pudo crear la notificación:',noticeError);toast('Solicitud enviada. La notificación no pudo generarse.');}
+   }catch(err){console.error('Error al enviar solicitud:',err);toast('No se pudo guardar la solicitud: '+(err.code||err.message));b.disabled=false;b.textContent='Enviar solicitud de amistad';}
+  });
  }catch(err){console.error('Error al cargar perfil público:',err);box.innerHTML='<div class="empty">No se pudo cargar el perfil. Verifica las reglas de publicProfiles y que la persona tenga acceso de descubrimiento o pertenezca a tu iglesia.</div>'}
 });
