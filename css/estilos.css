@@ -3897,3 +3897,15 @@ body[data-page="chat"] .chat-avatar-viewer>img{
   max-width:calc(100% - 36px)!important;max-height:calc(100% - 36px)!important;
   aspect-ratio:1/1!important;object-fit:cover!important;border-radius:50%!important;
 }
+
+/* Tarjetas de personas en Descubrir: acciones claras y diseño adaptable. */
+.discover-person-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;margin:10px 0;border:1px solid var(--border,#e5e7eb);border-radius:16px;background:var(--surface,#fff);min-width:0}
+.discover-person-main{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.discover-person-avatar{width:50px;height:50px;flex:0 0 50px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--primary-soft,#eef2ff);color:var(--primary,#4f46e5);font-weight:700;text-decoration:none}
+.discover-person-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.discover-person-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.discover-person-info strong,.discover-person-info small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.discover-person-info small{font-size:.78rem;color:var(--muted,#777)}
+.discover-person-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.discover-person-actions .btn{white-space:nowrap;text-decoration:none}
+@media(max-width:520px){.discover-person-card{align-items:stretch;flex-direction:column;gap:12px}.discover-person-actions{display:grid;grid-template-columns:1fr 1fr}.discover-person-actions .btn{text-align:center;justify-content:center;padding-inline:8px}}
