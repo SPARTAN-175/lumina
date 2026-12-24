@@ -10,8 +10,7 @@ service cloud.firestore {
   function pairId(a,b){ return a < b ? a + '__' + b : b + '__' + a; }
   function friendsWith(uid){ return signed() && exists(/databases/$(database)/documents/friendships/$(pairId(request.auth.uid,uid))); }
   match /publicProfiles/{uid} {
-   // Los perfiles públicos contienen únicamente datos destinados a mostrarse en la comunidad. Cualquier usuario autenticado puede abrir un perfil por UID; el listado general sigue limitado a perfiles discoverable.
-    allow get: if signed();
+   allow get: if signed(); // Cualquier usuario autenticado puede abrir un perfil público por UID.
    // El listado general solo incluye perfiles que activaron Descubrir personas.
    allow list: if signed() && resource.data.discoverable == true;
    allow create: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.discoverable == false;
@@ -28,7 +27,7 @@ service cloud.firestore {
   match /friendRequests/{requestId} {
    allow read: if signed() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
    allow create: if signed() && requestId == pairId(request.auth.uid, request.resource.data.toUid) && request.resource.data.fromUid == request.auth.uid && request.resource.data.toUid != request.auth.uid && request.resource.data.status == 'pending';
-   allow update: if signed() && ((resource.data.toUid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','respondedAt']) && request.resource.data.status in ['accepted','rejected']) || (resource.data.status == 'rejected' && request.resource.data.fromUid == request.auth.uid && request.resource.data.toUid != request.auth.uid && request.resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fromUid','toUid','status','createdAt','fromName'])));
+   allow update: if signed() && ((resource.data.toUid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','respondedAt']) && request.resource.data.status in ['accepted','rejected']) || (resource.data.fromUid == request.auth.uid && resource.data.status == 'rejected' && request.resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','createdAt','fromName'])));
    allow delete: if signed() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
   }
   match /friendships/{pair} {
