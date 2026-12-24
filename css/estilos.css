@@ -3966,3 +3966,18 @@ body[data-page="chat"] .chat-avatar-viewer>img{
   #discoverPeopleResults .discover-person-actions,#userResults .discover-person-actions{grid-template-columns:1fr 1fr;gap:5px}
   #discoverPeopleResults .discover-person-actions .btn,#userResults .discover-person-actions .btn{font-size:10px;padding:7px 5px}
 }
+
+/* Ajuste quirúrgico: mantener el compositor visible sobre el teclado móvil. */
+body[data-page="chat"] .lumina-chat-container .chat-compose{
+  bottom:calc(var(--lumina-keyboard-offset,0px) + env(safe-area-inset-bottom))!important;
+  max-height:min(38dvh,190px)!important;
+}
+body[data-page="chat"] .lumina-chat-container .chat-compose textarea{
+  max-height:min(24dvh,110px)!important;
+  overflow-y:auto!important;
+  scroll-margin-bottom:12px!important;
+}
+body[data-page="chat"] .lumina-chat-messages{
+  scroll-padding-bottom:140px!important;
+  overscroll-behavior-y:contain!important;
+}

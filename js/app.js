@@ -441,11 +441,13 @@ async function chatPage(){
    }
   }
  };
+ messageInput?.addEventListener('focus',()=>{syncChatViewport();setTimeout(()=>{syncChatViewport();messageInput.scrollIntoView({block:'nearest',behavior:'smooth'})},180)});
  keyboardViewport?.addEventListener('resize',syncChatViewport);
  keyboardViewport?.addEventListener('scroll',syncChatViewport);
  window.addEventListener('resize',syncChatViewport);
  syncChatViewport();
  stopListeners.push(()=>{keyboardViewport?.removeEventListener('resize',syncChatViewport);keyboardViewport?.removeEventListener('scroll',syncChatViewport);window.removeEventListener('resize',syncChatViewport);document.documentElement.style.removeProperty('--lumina-keyboard-offset')});
+ let forceScrollAfterSend=false;
  const mq=query(collection(db,'conversations',id,'messages'),orderBy('createdAt','asc'));
  onSnapshot(mq,async snap=>{
   const docs=snap.docs,messages=$('messages');
@@ -490,7 +492,7 @@ async function chatPage(){
    messages.addEventListener('scroll',refreshLatestJump,{passive:true});messages.dataset.scrollBound='true';
   }
   requestAnimationFrame(()=>{
-   if(firstMessageRender||wasNearBottom)messages.scrollTop=messages.scrollHeight;
+   if(firstMessageRender||wasNearBottom||forceScrollAfterSend){messages.scrollTop=messages.scrollHeight;forceScrollAfterSend=false;}
    refreshLatestJump();
   });
   messages.onclick=async e=>{
@@ -568,7 +570,7 @@ async function chatPage(){
  });
  function clearReply(){const input=$('messageText');delete input.dataset.replyTo;delete input.dataset.replyName;delete input.dataset.replyText;input.placeholder='Escribe un mensaje…';$('replyComposerPreview')?.classList.add('hidden')}
  const replyPreview=$('replyComposerPreview'),composer=$('messageForm'),composerInput=$('messageText');if(replyPreview&&composer&&composerInput&&replyPreview.parentElement!==composer)composer.insertBefore(replyPreview,composerInput);
- $('messageForm').onsubmit=async e=>{e.preventDefault();const input=$('messageText'),text=input.value.trim();if(!text)return;clearTimeout(typingTimer);if(typingActive)await setMyTyping(false);input.disabled=true;try{const unread={...(x.unreadCount||{})};others.forEach(uid=>unread[uid]=(Number(unread[uid])||0)+1);unread[currentUser.uid]=0;const payload={uid:currentUser.uid,authorName:userData.displayName,text,readBy:[currentUser.uid],deliveredBy:[currentUser.uid],createdAt:serverTimestamp()};if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToName=input.dataset.replyName;payload.replyToText=input.dataset.replyText}const msgRef=await addDoc(collection(db,'conversations',id,'messages'),payload);await updateDoc(ref,{lastMessage:text,updatedAt:serverTimestamp(),unreadCount:unread});x.unreadCount=unread;const results=await Promise.allSettled(others.map(uid=>addDoc(collection(db,'notifications'),{uid,title:'Nuevo mensaje',body:(userData.displayName||'Un miembro')+': '+text.slice(0,120),conversationId:id,messageId:msgRef.id,type:'message',createdAt:serverTimestamp(),read:false})));if(results.some(r=>r.status==='rejected'))toast('Mensaje enviado, pero alguna notificación no pudo guardarse. Revisa las reglas de notifications.');input.value='';clearReply()}catch(err){toast('No se pudo enviar: '+err.message)}finally{input.disabled=false}};
+ $('messageForm').onsubmit=async e=>{e.preventDefault();const input=$('messageText'),text=input.value.trim();if(!text)return;clearTimeout(typingTimer);if(typingActive)setMyTyping(false);input.disabled=true;forceScrollAfterSend=true;try{const unread={...(x.unreadCount||{})};others.forEach(uid=>unread[uid]=(Number(unread[uid])||0)+1);unread[currentUser.uid]=0;const payload={uid:currentUser.uid,authorName:userData.displayName,text,readBy:[currentUser.uid],deliveredBy:[currentUser.uid],createdAt:serverTimestamp()};if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToName=input.dataset.replyName;payload.replyToText=input.dataset.replyText}const msgRef=await addDoc(collection(db,'conversations',id,'messages'),payload);input.value='';clearReply();input.disabled=false;const messagesNode=$('messages');if(messagesNode){messagesNode.scrollTop=messagesNode.scrollHeight;requestAnimationFrame(()=>{messagesNode.scrollTop=messagesNode.scrollHeight})}await updateDoc(ref,{lastMessage:text,updatedAt:serverTimestamp(),unreadCount:unread});x.unreadCount=unread;const results=await Promise.allSettled(others.map(uid=>addDoc(collection(db,'notifications'),{uid,title:'Nuevo mensaje',body:(userData.displayName||'Un miembro')+': '+text.slice(0,120),conversationId:id,messageId:msgRef.id,type:'message',createdAt:serverTimestamp(),read:false})));if(results.some(r=>r.status==='rejected'))toast('Mensaje enviado, pero alguna notificación no pudo guardarse. Revisa las reglas de notifications.')}catch(err){forceScrollAfterSend=false;toast('No se pudo enviar: '+err.message)}finally{input.disabled=false}};
 }
 async function prayerPage(){
  const list=$('prayerList'),form=$('prayerForm'),input=$('prayerText'),newBtn=$('newPrayerBtn');
