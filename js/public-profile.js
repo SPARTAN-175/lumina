@@ -1,7 +1,7 @@
 import './navigation-shell.js';
 import {auth,db} from './firebase.js';
 import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {doc,getDoc,setDoc,updateDoc,addDoc,collection,query,where,getDocs,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {doc,getDoc,setDoc,addDoc,collection,query,where,getDocs,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const box=document.getElementById('publicProfileContent');
 const toast=msg=>{const el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),3000)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,17 +17,9 @@ onAuthStateChanged(auth,async user=>{
   if(!snap.exists()){box.innerHTML='<div class="empty">Este perfil no está disponible. Puede que la persona aún no haya creado su perfil o que no tengas permiso para verlo.</div>';return}
   const p=snap.data();
   const key=pair(user.uid,uid);
-  // Consultar únicamente relaciones donde participa el usuario actual.
-  // Evita getDoc sobre documentos inexistentes, que puede ser rechazado por reglas
-  // que inspeccionan resource.data en friendship/friendRequests.
-  const [friendSnap,outgoingSnap,incomingSnap,ownUserSnap]=await Promise.all([
-   getDocs(query(collection(db,'friendships'),where('members','array-contains',user.uid))),
-   getDocs(query(collection(db,'friendRequests'),where('fromUid','==',user.uid),where('toUid','==',uid))),
-   getDocs(query(collection(db,'friendRequests'),where('fromUid','==',uid),where('toUid','==',user.uid))),
-   getDoc(doc(db,'users',user.uid))
-  ]);
-  const isFriend=friendSnap.docs.some(d=>(d.data().members||[]).includes(uid));
-  const req=outgoingSnap.docs[0]?.data()||incomingSnap.docs[0]?.data()||null;
+  const [friendSnap,requestSnap,ownUserSnap]=await Promise.all([getDoc(doc(db,'friendships',key)),getDoc(doc(db,'friendRequests',key)),getDoc(doc(db,'users',user.uid))]);
+  const isFriend=friendSnap.exists();
+  const req=requestSnap.exists()?requestSnap.data():null;
   const ownChurch=ownUserSnap.exists()?ownUserSnap.data().churchId:null;
   const sameChurch=!!ownChurch&&ownChurch===p.churchId;
   const canSee=!p.discoverable&&!isFriend&&!sameChurch;
@@ -35,9 +27,13 @@ onAuthStateChanged(auth,async user=>{
   let action='';
   if(isFriend){
    action='<button class="btn full" id="openPrivateChat">Chatear</button>';
-  }else if(req?.status==='pending'&&req.fromUid===user.uid){action='<button class="btn secondary full" id="publicSendRequest">Solicitud pendiente · Reenviar aviso</button><p class="muted small">La solicitud ya está registrada. Puedes volver a intentar enviar el aviso.</p>'}
-  else if(req?.status==='pending'&&req.toUid===user.uid){action='<p class="muted small">Esta persona te envió una solicitud. Puedes responderla desde tu perfil.</p><a class="btn full" href="perfil.html">Ver solicitudes</a>'}
-  else{action='<button class="btn full" id="publicSendRequest">Enviar solicitud de amistad</button>'}
+  }else if(req?.status==='pending'&&req.fromUid===user.uid){
+   action='<button class="btn secondary full" id="publicRetryRequestNotice">Solicitud enviada · Reintentar aviso</button>';
+  }else if(req?.status==='pending'&&req.toUid===user.uid){
+   action='<p class="muted small">Esta persona te envió una solicitud. Puedes responderla desde tu perfil.</p><a class="btn full" href="perfil.html">Ver solicitudes</a>';
+  }else{
+   action='<button class="btn full" id="publicSendRequest">Enviar solicitud de amistad</button>';
+  }
   const name=p.displayName||'Miembro de LUMINA';
   box.innerHTML=`<div class="public-profile-avatar">${p.photoURL?`<img src="${esc(p.photoURL)}" alt="Foto de ${esc(name)}">`:esc(name.slice(0,1).toUpperCase())}</div><h1 class="public-profile-name">${esc(name)}</h1>${p.handle?`<p class="muted">@${esc(p.handle)}</p>`:''}<div class="public-profile-details">${p.bio?`<p>${esc(p.bio)}</p>`:'<p class="muted">Miembro de la comunidad LUMINA.</p>'}${p.churchName?`<p><strong>Iglesia:</strong> ${esc(p.churchName)}</p>`:''}<p class="muted small">${isFriend?'Ya son amigos':sameChurch?'Miembro de tu iglesia':'Perfil de LUMINA'}</p></div><div class="public-profile-actions">${action}<a class="btn ghost full" href="perfil.html">Volver a mi perfil</a></div>`;
   document.getElementById('openPrivateChat')?.addEventListener('click',async e=>{
@@ -63,43 +59,79 @@ onAuthStateChanged(auth,async user=>{
     button.disabled=false;button.textContent='Chatear';
    }
   });
-  document.getElementById('publicSendRequest')?.addEventListener('click',async e=>{
-   const b=e.currentTarget;b.disabled=true;const original=b.textContent;b.textContent='Enviando…';
+  const sendFriendRequestNotice=async button=>{
+   button.disabled=true;
    try{
-    const requestRef=doc(db,'friendRequests',key);
-    const [outgoingNow,incomingNow]=await Promise.all([
-     getDocs(query(collection(db,'friendRequests'),where('fromUid','==',user.uid),where('toUid','==',uid))),
-     getDocs(query(collection(db,'friendRequests'),where('fromUid','==',uid),where('toUid','==',user.uid)))
-    ]);
-    const currentRequest=outgoingNow.docs[0]||incomingNow.docs[0]||null;
-    if(currentRequest){
-     const existing=currentRequest.data();
-     if(existing.status==='accepted')throw new Error('La amistad ya está aceptada. Actualiza el perfil.');
-     if(existing.status==='pending'&&existing.fromUid===uid){toast('Esta persona ya te envió una solicitud. Revísala en tu perfil.');b.disabled=false;b.textContent=original;return}
-     if(existing.status==='pending'&&existing.fromUid===user.uid){
-      // La solicitud ya existe: no intentamos sobrescribirla (Firestore lo trataría como update).
-     }else if(existing.status==='rejected'&&existing.fromUid===user.uid){
-      await updateDoc(requestRef,{status:'pending',createdAt:serverTimestamp(),fromName:user.displayName||'Usuario'});
-     }else{
-      throw new Error('Ya existe una solicitud entre ambas cuentas. Revisa la sección Solicitudes de tu perfil.');
+    await addDoc(collection(db,'notifications'),{
+     uid,
+     requestId:key,
+     title:'Solicitud de amistad',
+     body:(user.displayName||'Una persona')+' quiere agregarte a sus contactos.',
+     type:'friend_request',
+     requesterUid:user.uid,
+     createdAt:serverTimestamp(),
+     read:false
+    });
+    button.textContent='Solicitud enviada · Pendiente';
+    button.disabled=true;
+    toast('Solicitud enviada. La otra persona recibirá el aviso.');
+   }catch(notifyError){
+    console.error('La solicitud existe, pero no se pudo crear su notificación:',notifyError);
+    button.textContent='Reintentar aviso de solicitud';
+    button.disabled=false;
+    toast('La solicitud quedó guardada, pero falló el aviso. Puedes reintentarlo.');
+   }
+  };
+  document.getElementById('publicSendRequest')?.addEventListener('click',async e=>{
+   const button=e.currentTarget;
+   button.disabled=true;
+   try{
+    const latestFriend=await getDoc(doc(db,'friendships',key));
+    if(latestFriend.exists()){
+     toast('Ya son amigos.');
+     button.textContent='Ya son amigos';
+     return;
+    }
+    const latestRequest=await getDoc(doc(db,'friendRequests',key));
+    if(latestRequest.exists()){
+     const latest=latestRequest.data();
+     if(latest.status==='pending'&&latest.fromUid===uid){
+      toast('Esta persona ya te envió una solicitud. Revísala en tu perfil.');
+      button.textContent='Solicitud recibida';
+      return;
      }
+     if(latest.status==='pending'&&latest.fromUid===user.uid){
+      await sendFriendRequestNotice(button);
+      return;
+     }
+     if(latest.status!=='rejected'||latest.fromUid!==user.uid){
+      toast('Ya existe una solicitud entre ustedes. Revisa el apartado de solicitudes.');
+      button.disabled=false;
+      return;
+     }
+     await setDoc(doc(db,'friendRequests',key),{
+      fromUid:user.uid,
+      toUid:uid,
+      fromName:user.displayName||'Usuario',
+      status:'pending',
+      createdAt:serverTimestamp()
+     });
     }else{
-     await setDoc(requestRef,{fromUid:user.uid,toUid:uid,fromName:user.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()});
+     await setDoc(doc(db,'friendRequests',key),{
+      fromUid:user.uid,
+      toUid:uid,
+      fromName:user.displayName||'Usuario',
+      status:'pending',
+      createdAt:serverTimestamp()
+     });
     }
-    // Reintentar el aviso también cuando la solicitud ya estaba pendiente.
-    try{
-     await addDoc(collection(db,'notifications'),{uid,title:'Solicitud de amistad',body:(user.displayName||'Una persona')+' quiere agregarte a sus amigos.',type:'friend_request',requestId:key,requesterUid:user.uid,createdAt:serverTimestamp(),read:false});
-     toast('Solicitud registrada y aviso enviado.');
-    }catch(notifyErr){
-     console.error('La solicitud quedó guardada, pero falló el aviso:',notifyErr);
-     toast('La solicitud quedó registrada, pero no se pudo enviar el aviso. La otra persona puede verla en Solicitudes de su perfil.');
-    }
-    b.textContent='Solicitud enviada · Pendiente';
+    await sendFriendRequestNotice(button);
    }catch(err){
-    console.error('Error enviando solicitud de amistad:',err);
-    toast('No se pudo completar la solicitud: '+(err.message||'Error de permisos'));
-    b.disabled=false;b.textContent=original;
+    console.error('No se pudo guardar la solicitud de amistad:',err);
+    toast('No se pudo guardar la solicitud: '+(err.code||err.message||'Error de permisos'));
+    button.disabled=false;
    }
   });
+  document.getElementById('publicRetryRequestNotice')?.addEventListener('click',e=>sendFriendRequestNotice(e.currentTarget));
  }catch(err){console.error('Error al cargar perfil público:',err);box.innerHTML='<div class="empty">No se pudo cargar el perfil. Verifica las reglas de publicProfiles y que la persona tenga acceso de descubrimiento o pertenezca a tu iglesia.</div>'}
 });
