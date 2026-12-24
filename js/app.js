@@ -439,12 +439,16 @@ async function chatPage(){
  messageInput?.addEventListener('focus',()=>{
   setTimeout(()=>{messageInput.scrollIntoView({block:'nearest',behavior:'smooth'});scrollChatToLatest('auto')},180);
  });
- let forceScrollAfterSend=false;
+ let forceScrollAfterSend=false,knownMessageIds=new Set();
+ const nearChatBottom=()=>document.documentElement.scrollHeight-window.scrollY-window.innerHeight<180;
  const mq=query(collection(db,'conversations',id,'messages'),orderBy('createdAt','asc'));
  onSnapshot(mq,async snap=>{
   const docs=snap.docs,messages=$('messages');
-  const wasNearBottom=document.documentElement.scrollHeight-window.scrollY-window.innerHeight<180;
+  const wasNearBottom=nearChatBottom();
   const firstMessageRender=messages.dataset.rendered!=='true';
+  const newIncoming=docs.filter(d=>!knownMessageIds.has(d.id)&&d.data().uid!==currentUser.uid);
+  const addedIncoming=newIncoming.length;
+  knownMessageIds=new Set(docs.map(d=>d.id));
   const firstUnread=docs.findIndex(d=>d.data().uid!==currentUser.uid&&!(d.data().readBy||[]).includes(currentUser.uid));
   let previousDayKey='';
   const today=new Date();today.setHours(0,0,0,0);
@@ -477,15 +481,20 @@ async function chatPage(){
   if(!latestJump){
    latestJump=document.createElement('button');latestJump.type='button';latestJump.id='chatLatestJump';latestJump.className='chat-latest-jump';latestJump.textContent='↓ Mensajes nuevos';latestJump.hidden=true;
    chatContainer?.appendChild(latestJump);
-   latestJump.addEventListener('click',()=>messages.scrollTo({top:messages.scrollHeight,behavior:'smooth'}));
+   latestJump.addEventListener('click',()=>scrollChatToLatest('smooth'));
   }
-  const refreshLatestJump=()=>{const atBottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<100;latestJump.hidden=atBottom;};
+  const refreshLatestJump=()=>{latestJump.hidden=nearChatBottom();};
   if(messages.dataset.scrollBound!=='true'){
-   messages.addEventListener('scroll',refreshLatestJump,{passive:true});messages.dataset.scrollBound='true';
+   window.addEventListener('scroll',refreshLatestJump,{passive:true});
+   window.addEventListener('resize',refreshLatestJump,{passive:true});
+   messages.dataset.scrollBound='true';
   }
   if(firstMessageRender||wasNearBottom||forceScrollAfterSend){
    scrollChatToLatest('auto');
    forceScrollAfterSend=false;
+  }else if(addedIncoming>0){
+   latestJump.textContent=`↓ ${addedIncoming} mensaje${addedIncoming===1?'':'s'} nuevo${addedIncoming===1?'':'s'}`;
+   latestJump.hidden=false;
   }
   requestAnimationFrame(refreshLatestJump);
   messages.onclick=async e=>{
@@ -512,7 +521,7 @@ async function chatPage(){
    const reference=e.target.closest('[data-jump-message]');
    if(reference){
     const target=messages.querySelector(`[data-message="${reference.dataset.jumpMessage}"]`);
-    if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.remove('message-reference-highlight');void target.offsetWidth;target.classList.add('message-reference-highlight');setTimeout(()=>target.classList.remove('message-reference-highlight'),1450)}
+    if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.remove('comment-reference-highlight');void target.offsetWidth;target.classList.add('comment-reference-highlight');setTimeout(()=>target.classList.remove('comment-reference-highlight'),1450)}
    }
   };
   messages.querySelectorAll('.comment-row').forEach(el=>{

@@ -4034,3 +4034,19 @@ body[data-page="chat"] .lumina-chat-container .chat-compose textarea{
 body[data-page="chat"] .chat-latest-jump{
   position:sticky!important;bottom:calc(140px + env(safe-area-inset-bottom,0px))!important;
 }
+
+
+/* Chat privado/grupal: mismo resaltado de referencia que Reflexiones diarias. */
+body[data-page="chat"] .private-group-conversation .comment-row.comment-reference-highlight{
+  animation:lumina-comment-reference-highlight 1.35s ease-out!important;
+}
+/* El acceso a mensajes nuevos sigue al viewport, no al scroll interno de mensajes. */
+body[data-page="chat"] #chatLatestJump{
+  position:fixed!important;
+  left:50%!important;
+  bottom:calc(env(safe-area-inset-bottom, 0px) + 88px)!important;
+  transform:translateX(-50%)!important;
+  z-index:80!important;
+  box-shadow:0 5px 20px rgba(15,23,42,.20)!important;
+}
+body[data-page="chat"] #chatLatestJump[hidden]{display:none!important}
