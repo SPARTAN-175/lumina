@@ -4,7 +4,7 @@ import {mountLuminaChat as mountPrivateLuminaChat,renderLuminaChatMessage as ren
 import {auth,db,storage} from './firebase.js';
 import {ref as storageRef,uploadBytes,getDownloadURL} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 import {onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {collection,doc,getDoc,getDocs,addDoc,setDoc,updateDoc,deleteDoc,query,where,orderBy,onSnapshot,serverTimestamp,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {collection,doc,getDoc,getDocs,addDoc,setDoc,updateDoc,deleteDoc,query,where,orderBy,onSnapshot,serverTimestamp,limit,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 let currentUser=null,userData=null,stopListeners=[],registrationInProgress=false;
 const $=id=>document.getElementById(id); const page=document.body.dataset.page;
 function toast(msg){const el=$('toast');if(!el)return;el.textContent=msg;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),3000)}
@@ -264,9 +264,33 @@ async function sendFriendRequest(uid){
   catch(noticeError){console.warn('Solicitud guardada, pero falló la notificación:',noticeError);toast('Solicitud enviada. La notificación no pudo generarse.');}
  }catch(e){console.error('Error al enviar solicitud:',e);toast('No se pudo guardar la solicitud: '+(e.code||e.message));}
 }
-async function openConversation(otherUid,type='private'){if(type==='private'&&!(await areFriends(otherUid)))return toast('Primero deben aceptar la solicitud de amistad.');const q0=query(collection(db,'conversations'),where('members','array-contains',currentUser.uid),where('type','==',type));const s=await getDocs(q0);let found=s.docs.find(d=>d.data().members?.includes(otherUid));if(!found){const data={churchId:churchId()||null,type,members:[currentUser.uid,otherUid],unreadCount:{[currentUser.uid]:0,[otherUid]:0},createdAt:serverTimestamp(),updatedAt:serverTimestamp()};const ref=await addDoc(collection(db,'conversations'),data);location.href='chat.html?id='+ref.id}else location.href='chat.html?id='+found.id}
+async function openConversation(otherUid,type='private'){
+ if(!otherUid||otherUid===currentUser.uid)return;
+ if(type==='private'&&!(await areFriends(otherUid)))return toast('Primero deben aceptar la solicitud de amistad.');
+ try{
+  // Reutiliza cualquier conversación previa entre ambos, incluso si fue creada como ayuda.
+  const existing=await getDocs(query(collection(db,'conversations'),where('members','array-contains',currentUser.uid)));
+  const matches=existing.docs.filter(d=>d.data().type!=='group'&&Array.isArray(d.data().members)&&d.data().members.includes(otherUid))
+   .sort((a,b)=>(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0));
+  if(matches.length){location.href='chat.html?id='+encodeURIComponent(matches[0].id);return;}
+  // ID determinista: dos usuarios que abran el chat al mismo tiempo comparten el mismo documento.
+  const conversationId=pairKey(currentUser.uid,otherUid);
+  const conversationRef=doc(db,'conversations',conversationId);
+  await runTransaction(db,async tx=>{
+   const current=await tx.get(conversationRef);
+   if(current.exists()){
+    const members=current.data().members||[];
+    if(!members.includes(currentUser.uid)||!members.includes(otherUid))throw new Error('El identificador de conversación ya está ocupado.');
+    return;
+   }
+   const members=[currentUser.uid,otherUid];
+   tx.set(conversationRef,{churchId:churchId()||null,type:type==='help'?'help':'private',members,unreadCount:{[currentUser.uid]:0,[otherUid]:0},createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastMessage:''});
+  });
+  location.href='chat.html?id='+encodeURIComponent(conversationId);
+ }catch(err){console.error('No se pudo abrir la conversación única:',err);toast('No se pudo abrir el chat: '+(err.code||err.message))}
+}
 async function chatsPage(){
- const list=$('privateConversationList');if(!list)return;list.innerHTML='<div class="empty">Cargando chats privados…</div>';
+ const list=$('privateConversationList'),privateList=list,groupList=$('groupConversationList');if(!list||!groupList)return;list.innerHTML='<div class="empty">Cargando chats privados…</div>';
  const privateTab=$('showPrivateChats'),groupTab=$('showGroupChats'),privatePanel=$('privateChatsPanel'),groupPanel=$('groupChatsPanel');
  const contactsView=$('contactsSearchView'),contactsTrigger=$('openContactsView'),contactsClose=$('closeContactsView');
  const setChatMode=mode=>{const isGroup=mode==='groups';privatePanel?.classList.toggle('hidden',isGroup);groupPanel?.classList.toggle('hidden',!isGroup);privateTab?.classList.toggle('active',!isGroup);groupTab?.classList.toggle('active',isGroup);privateTab?.setAttribute('aria-selected',String(!isGroup));groupTab?.setAttribute('aria-selected',String(isGroup));};
@@ -277,11 +301,74 @@ async function chatsPage(){
  const conversationSearch=$('conversationSearch'),searchResults=$('conversationSearchResults');
  conversationSearch?.addEventListener('input',()=>{const term=conversationSearch.value.trim().toLocaleLowerCase('es-MX');if(!searchResults)return;if(!term){searchResults.classList.add('hidden');searchResults.innerHTML='';return;}const cards=[...document.querySelectorAll('#privateConversationList .conversation-item,#groupConversationList .conversation-item')].filter(a=>a.textContent.toLocaleLowerCase('es-MX').includes(term));searchResults.classList.remove('hidden');searchResults.innerHTML=cards.length?cards.map(a=>a.outerHTML).join(''):'<div class="empty">No encontramos conversaciones con ese texto.</div>';});
 
+ const profileCache=new Map(),activityStops=new Map();
+ async function safeProfile(uid){
+  if(!uid)return null;
+  if(profileCache.has(uid))return profileCache.get(uid);
+  try{const snap=await getDoc(doc(db,'publicProfiles',uid));const value=snap.exists()?snap.data():null;profileCache.set(uid,value);return value}
+  catch(err){console.warn('No se pudo consultar el perfil público '+uid,err);profileCache.set(uid,null);return null}
+ }
+ function activityLabel(profile){
+  const date=profile?.lastActiveAt?.toDate?.();
+  if(!date)return 'Actividad no disponible';
+  const age=Date.now()-date.getTime();
+  if(age<120000)return 'Activo ahora';
+  if(age<86400000)return 'Últ. vez '+date.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
+  return 'Últ. vez '+date.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+ }
+ function updateActivityNode(uid,profile){
+  const node=$('activity-'+uid);if(!node)return;
+  const active=!!profile?.lastActiveAt?.toDate&&Date.now()-profile.lastActiveAt.toDate().getTime()<120000;
+  node.textContent=activityLabel(profile);node.classList.toggle('is-active',active);
+ }
+ function watchMemberActivity(uid){
+  if(!uid||activityStops.has(uid))return;
+  const stop=onSnapshot(doc(db,'publicProfiles',uid),snap=>{
+   const profile=snap.exists()?snap.data():null;profileCache.set(uid,profile);updateActivityNode(uid,profile);
+  },err=>console.warn('No se pudo actualizar la actividad de un contacto:',err));
+  activityStops.set(uid,stop);stopListeners.push(stop);
+ }
+ const activityRefresh=setInterval(()=>{for(const [uid,profile] of profileCache)updateActivityNode(uid,profile)},15000);
+ stopListeners.push(()=>{clearInterval(activityRefresh);for(const stop of activityStops.values())stop();activityStops.clear()});
  const q0=query(collection(db,'conversations'),where('members','array-contains',currentUser.uid));
- onSnapshot(q0,async snap=>{const rows=snap.docs.sort((a,b)=>(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0));const priv=[],groups=[];
-  for(const d of rows){const x=d.data(),other=(x.members||[]).find(m=>m!==currentUser.uid);let name=x.type==='group'?(x.title||'Grupo'):'Conversación',handle='',usPhoto='';if(other){try{const us=await getDoc(doc(db,'publicProfiles',other));if(us.exists()){name=us.data().displayName||name;handle=us.data().handle||'';usPhoto=us.data().photoURL||''}}catch(profileError){console.warn('No se pudo leer el perfil del participante; se conserva la conversación:',profileError)}}const unread=Number(x.unreadCount?.[currentUser.uid]||0);const card=`<a class="list-item conversation-item" href="chat.html?id=${d.id}"><div class="row between"><div class="row"><span class="avatar-placeholder">${other&&usPhoto?`<img src="${esc(usPhoto)}" alt="">`:esc((name||"U").slice(0,1).toUpperCase())}</span><h3>${esc(name)}</h3></div>${unread?`<span class="unread-badge">${unread>99?'99+':unread}</span>`:''}</div><p>${esc(x.lastMessage||'Abrir conversación')}</p><small class="muted">${handle?'@'+esc(handle)+' · ':''}${ts(x.updatedAt)}</small></a>`;(x.type==='group'?groups:priv).push(card)}
-  const p=$('privateConversationList'),g=$('groupConversationList');if(p)p.innerHTML=priv.join('')||'<div class="empty">Aún no tienes chats privados.</div>';if(g)g.innerHTML=groups.join('')||'<div class="empty">Aún no perteneces a grupos.</div>';
- },err=>{console.error(err);list.innerHTML=`<div class="empty">No se pudieron cargar las conversaciones: ${esc(err.message)}</div>`});
+ const stopConversations=onSnapshot(q0,async snap=>{
+  const rows=snap.docs.slice().sort((a,b)=>(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0));
+  const groups=[],oneChatPerMember=new Map();
+  // Una sola tarjeta por persona: los hilos privados/ayuda antiguos se agrupan por el otro UID.
+  for(const d of rows){
+   const x=d.data(),members=Array.isArray(x.members)?x.members:[],other=members.find(m=>m!==currentUser.uid);
+   if(x.type==='group'){groups.push(d);continue}
+   if(!other)continue;
+   const current=oneChatPerMember.get(other);
+   if(!current||(x.updatedAt?.toMillis?.()||0)>(current.data().updatedAt?.toMillis?.()||0))oneChatPerMember.set(other,d);
+  }
+  const privateRows=[...oneChatPerMember.values()].sort((a,b)=>(b.data().updatedAt?.toMillis?.()||0)-(a.data().updatedAt?.toMillis?.()||0));
+  const priv=[];
+  for(const d of privateRows){
+   const x=d.data(),other=(x.members||[]).find(m=>m!==currentUser.uid),profile=await safeProfile(other);
+   const name=profile?.displayName||'Conversación',photo=profile?.photoURL||'',unread=Number(x.unreadCount?.[currentUser.uid]||0);
+   const avatar=photo?`<img src="${esc(photo)}" alt="">`:esc((name||'U').slice(0,1).toUpperCase());
+   const isHelp=x.type==='help';
+   const card=`<a class="list-item conversation-item ${isHelp?'conversation-item-help':''}" href="chat.html?id=${encodeURIComponent(d.id)}">
+    <span class="avatar-placeholder">${avatar}</span><div class="conversation-copy"><div class="conversation-title-row"><h3>${esc(name)}</h3>${unread?`<span class="unread-badge">${unread>99?'99+':unread}</span>`:''}</div><p>${esc(x.lastMessage||'Abrir conversación')}</p><small class="member-activity ${profile?.lastActiveAt?.toDate&&Date.now()-profile.lastActiveAt.toDate().getTime()<120000?'is-active':''}" id="activity-${esc(other)}">${esc(activityLabel(profile))}</small></div>
+   </a>`;
+   priv.push(card);watchMemberActivity(other);
+  }
+  const groupCards=[];
+  for(const d of groups){
+   const x=d.data(),name=x.title||'Grupo',unread=Number(x.unreadCount?.[currentUser.uid]||0);
+   groupCards.push(`<a class="list-item conversation-item" href="chat.html?id=${encodeURIComponent(d.id)}"><span class="avatar-placeholder">${esc(name.slice(0,1).toUpperCase())}</span><div class="conversation-copy"><div class="conversation-title-row"><h3>${esc(name)}</h3>${unread?`<span class="unread-badge">${unread>99?'99+':unread}</span>`:''}</div><p>${esc(x.lastMessage||'Abrir conversación')}</p><small class="member-activity">${(x.members||[]).length} integrantes</small></div></a>`);
+  }
+  privateList.innerHTML=priv.join('')||'<div class="empty">Aún no tienes chats privados.</div>';
+  groupList.innerHTML=groupCards.join('')||'<div class="empty">Aún no perteneces a grupos.</div>';
+ },err=>{
+  console.error('Error cargando conversaciones:',err);
+  const msg=err.code==='permission-denied'?'Firebase bloqueó la lectura de conversations. Revisa las reglas de Firestore para miembros.':(err.message||'Error desconocido');
+  privateList.innerHTML=`<div class="empty">No se pudieron cargar los chats: ${esc(msg)}</div>`;
+  groupList.innerHTML=`<div class="empty">No se pudieron cargar los grupos: ${esc(msg)}</div>`;
+ });
+ stopListeners.push(stopConversations);
+
  const reqBox=$('friendRequestList');if(reqBox){onSnapshot(query(collection(db,'friendRequests'),where('toUid','==',currentUser.uid),where('status','==','pending')),snap=>{reqBox.innerHTML=snap.empty?'<p class="muted small">No tienes solicitudes pendientes.</p>':snap.docs.map(d=>`<div class="list-item row between"><strong>${esc(d.data().fromName||'Usuario')}</strong><div><button class="btn secondary" data-accept-friend="${d.id}">Aceptar</button><button class="btn ghost" data-reject-friend="${d.id}">Rechazar</button></div></div>`).join('');reqBox.querySelectorAll('[data-accept-friend]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=doc(db,'friendRequests',b.dataset.acceptFriend),snap=await getDoc(r);if(!snap.exists())throw new Error('La solicitud ya no existe.');const x=snap.data();if(x.toUid!==currentUser.uid||x.status!=='pending')throw new Error('La solicitud ya fue respondida o no te pertenece.');await updateDoc(r,{status:'accepted',respondedAt:serverTimestamp()});await setDoc(doc(db,'friendships',pairKey(x.fromUid,x.toUid)),{members:[x.fromUid,x.toUid],createdAt:serverTimestamp()});try{await addDoc(collection(db,'notifications'),{uid:x.fromUid,title:'Solicitud aceptada',body:(userData.displayName||'Un usuario')+' aceptó tu solicitud.',type:'friend_accepted',createdAt:serverTimestamp(),read:false})}catch(noticeError){console.warn('Amistad creada, pero falló la notificación:',noticeError)}toast('Solicitud aceptada. Ya pueden conversar.')}catch(err){console.error('No se pudo aceptar la solicitud:',err);toast('No se pudo aceptar: '+(err.code||err.message))}finally{b.disabled=false}});reqBox.querySelectorAll('[data-reject-friend]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await updateDoc(doc(db,'friendRequests',b.dataset.rejectFriend),{status:'rejected',respondedAt:serverTimestamp()});toast('Solicitud rechazada.')}catch(err){console.error('No se pudo rechazar la solicitud:',err);toast('No se pudo rechazar: '+(err.code||err.message))}finally{b.disabled=false}})})}
  const discover=$('discoverToggle');if(discover){const pr=doc(db,'publicProfiles',currentUser.uid);let ps=await getDoc(pr);if(!ps.exists()){const handle=(userData.displayName||'usuario').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,18)+'-'+currentUser.uid.slice(0,8);await setDoc(pr,{uid:currentUser.uid,displayName:userData.displayName||'Usuario',displayNameLower:(userData.displayName||'usuario').toLowerCase(),handle,churchId:churchId()||null,discoverable:false,createdAt:serverTimestamp()});ps=await getDoc(pr)}discover.checked=!!ps.data()?.discoverable;discover.onchange=()=>updateDoc(pr,{discoverable:discover.checked}).then(()=>toast(discover.checked?'Ahora apareces en Descubrir personas.':'Ya no apareces en Descubrir personas.')).catch(e=>{discover.checked=!discover.checked;toast('No se pudo actualizar: '+e.message)})}
  const randomBtn=$('discoverPeopleBtn');if(randomBtn)randomBtn.onclick=async()=>{const box=$('discoverPeopleResults');box.innerHTML='<p class="muted small">Buscando personas…</p>';try{const s=await getDocs(query(collection(db,'publicProfiles'),where('discoverable','==',true)));const pool=s.docs.filter(d=>d.id!==currentUser.uid).sort(()=>Math.random()-.5).slice(0,8);box.innerHTML=pool.length?await Promise.all(pool.map(async d=>{const x=d.data(),friend=await areFriends(d.id);return `<div class="list-item row between"><div><strong>${esc(x.displayName||'Usuario')}</strong><small class="muted">@${esc(x.handle||'miembro')} · ${esc(x.churchName||'LUMINA')}</small></div>${friend?`<button class="btn secondary" data-chat-user="${d.id}">Mensaje</button>`:`<button class="btn secondary" data-add-friend="${d.id}">Agregar</button>`}</div>`})).then(a=>a.join('')):'<p class="muted small">No hay personas disponibles por ahora.</p>';box.querySelectorAll('[data-add-friend]').forEach(b=>b.onclick=()=>sendFriendRequest(b.dataset.addFriend));box.querySelectorAll('[data-chat-user]').forEach(b=>b.onclick=()=>openConversation(b.dataset.chatUser))}catch(e){box.textContent='No se pudo descubrir personas: '+e.message}};
@@ -294,7 +381,23 @@ async function chatPage(){
  mountPrivateLuminaChat({mountId:'privateChatMount',title:'',messagesId:'messages',replyPreviewId:'replyComposerPreview',formId:'messageForm',inputId:'messageText',placeholder:'Escribe un mensaje...',showHeading:false});
  const ref=doc(db,'conversations',id),s=await getDoc(ref);if(!s.exists()||!s.data().members?.includes(currentUser.uid))return $('messages').textContent='No tienes acceso a esta conversación.';
  try{await updateDoc(ref,{unreadCount:{...(s.data().unreadCount||{}),[currentUser.uid]:0}})}catch(e){console.warn(e)}
- const x=s.data(),members=x.members||[],others=members.filter(m=>m!==currentUser.uid);$('chatTitle').textContent=x.type==='help'?'Acompañamiento':x.type==='group'?(x.title||'Grupo'):'Chat privado';const names=await Promise.all(others.map(async uid=>{const u=await getDoc(doc(db,'publicProfiles',uid));return u.exists()?`${u.data().displayName||'Miembro'}${u.data().handle?' · @'+u.data().handle:''}`:'Miembro'}));$('chatSubtitle').textContent=names.join(', ');if(others.length){const firstProfile=await getDoc(doc(db,'publicProfiles',others[0]));const avatar=$('chatAvatar');if(avatar){const p=firstProfile.exists()?firstProfile.data():{};const photoURL=p.photoURL||'';avatar.innerHTML=photoURL?`<img src="${esc(photoURL)}" alt="Foto de perfil de ${esc(p.displayName||'contacto')}">`:esc((p.displayName||'U').slice(0,1).toUpperCase());avatar.classList.add('chat-avatar-openable');avatar.setAttribute('role','button');avatar.setAttribute('tabindex','0');avatar.setAttribute('aria-label',photoURL?'Ver foto de perfil':'Foto de perfil');const openChatAvatar=()=>{if(!photoURL)return;document.getElementById('luminaChatAvatarViewer')?.remove();const dialog=document.createElement('dialog');dialog.id='luminaChatAvatarViewer';dialog.className='chat-avatar-viewer';dialog.innerHTML=`<button type="button" class="chat-avatar-viewer-close" aria-label="Cerrar">×</button><img alt="Foto de perfil ampliada">`;dialog.querySelector('img').src=photoURL;document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('click',ev=>{if(ev.target===dialog)dialog.close()});dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal()};avatar.addEventListener('click',openChatAvatar);avatar.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openChatAvatar()}})}}
+ const x=s.data(),members=x.members||[],others=members.filter(m=>m!==currentUser.uid);$('chatTitle').textContent=x.type==='help'?'Acompañamiento':x.type==='group'?(x.title||'Grupo'):'Chat privado';const names=await Promise.all(others.map(async uid=>{const u=await getDoc(doc(db,'publicProfiles',uid));return u.exists()?`${u.data().displayName||'Miembro'}${u.data().handle?' · @'+u.data().handle:''}`:'Miembro'}));$('chatSubtitle').textContent=names.join(', ');
+ const activityLine=document.createElement('small');activityLine.id='chatMemberActivity';activityLine.className='member-activity chat-member-activity';activityLine.textContent='Actividad no disponible';$('chatSubtitle').insertAdjacentElement('afterend',activityLine);
+ const liveProfiles=new Map(),profileStops=[];
+ const refreshChatActivity=()=>{
+  const now=Date.now(),active=[...liveProfiles.values()].filter(p=>p?.lastActiveAt?.toDate&&now-p.lastActiveAt.toDate().getTime()<120000).length;
+  if(x.type==='group')activityLine.textContent=active?`${active} ${active===1?'integrante activo':'integrantes activos'}`:'Nadie activo ahora';
+  else{
+   const profile=liveProfiles.get(others[0]),date=profile?.lastActiveAt?.toDate?.();
+   const isActive=!!date&&now-date.getTime()<120000;
+   activityLine.textContent=isActive?'Activo ahora':date?'Últ. vez '+date.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'}):'Actividad no disponible';
+   activityLine.classList.toggle('is-active',isActive);
+  }
+ };
+ others.forEach(uid=>profileStops.push(onSnapshot(doc(db,'publicProfiles',uid),snap=>{liveProfiles.set(uid,snap.exists()?snap.data():null);refreshChatActivity()},err=>console.warn('No se pudo consultar la actividad del contacto:',err))));
+ stopListeners.push(()=>profileStops.forEach(stop=>stop()));
+ const activityClock=setInterval(refreshChatActivity,15000);stopListeners.push(()=>clearInterval(activityClock));
+ if(others.length){const firstProfile=await getDoc(doc(db,'publicProfiles',others[0]));const avatar=$('chatAvatar');if(avatar){const p=firstProfile.exists()?firstProfile.data():{};const photoURL=p.photoURL||'';avatar.innerHTML=photoURL?`<img src="${esc(photoURL)}" alt="Foto de perfil de ${esc(p.displayName||'contacto')}">`:esc((p.displayName||'U').slice(0,1).toUpperCase());avatar.classList.add('chat-avatar-openable');avatar.setAttribute('role','button');avatar.setAttribute('tabindex','0');avatar.setAttribute('aria-label',photoURL?'Ver foto de perfil':'Foto de perfil');const openChatAvatar=()=>{if(!photoURL)return;document.getElementById('luminaChatAvatarViewer')?.remove();const dialog=document.createElement('dialog');dialog.id='luminaChatAvatarViewer';dialog.className='chat-avatar-viewer';dialog.innerHTML=`<button type="button" class="chat-avatar-viewer-close" aria-label="Cerrar">×</button><img alt="Foto de perfil ampliada">`;dialog.querySelector('img').src=photoURL;document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('click',ev=>{if(ev.target===dialog)dialog.close()});dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal()};avatar.addEventListener('click',openChatAvatar);avatar.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openChatAvatar()}})}}
  const messageForm=$('messageForm'),messageInput=$('messageText');
  if(messageForm&&!$('typingIndicator'))messageForm.insertAdjacentHTML('beforebegin','<div id="typingIndicator" class="typing-indicator hidden" aria-live="polite"><span class="typing-label"></span><span class="typing-dots"><i></i><i></i><i></i></span></div>');
  let typingTimer=null,lastTypingWrite=0,typingActive=false;
@@ -326,17 +429,47 @@ async function chatPage(){
   indicator.classList.remove('hidden');
  },err=>console.warn('No se pudo escuchar quién está escribiendo:',err));
  stopListeners.push(typingStop);
+ const keyboardViewport=window.visualViewport;
+ const syncChatViewport=()=>{
+  const offset=keyboardViewport?Math.max(0,window.innerHeight-keyboardViewport.height-keyboardViewport.offsetTop):0;
+  document.documentElement.style.setProperty('--lumina-keyboard-offset',`${offset}px`);
+  document.documentElement.style.setProperty('--lumina-visual-height',`${keyboardViewport?.height||window.innerHeight}px`);
+  if(messageInput===document.activeElement){
+   const messagesNode=$('messages');
+   if(messagesNode&&messagesNode.scrollHeight-messagesNode.scrollTop-messagesNode.clientHeight<190){
+    requestAnimationFrame(()=>{messagesNode.scrollTop=messagesNode.scrollHeight});
+   }
+  }
+ };
+ keyboardViewport?.addEventListener('resize',syncChatViewport);
+ keyboardViewport?.addEventListener('scroll',syncChatViewport);
+ window.addEventListener('resize',syncChatViewport);
+ syncChatViewport();
+ stopListeners.push(()=>{keyboardViewport?.removeEventListener('resize',syncChatViewport);keyboardViewport?.removeEventListener('scroll',syncChatViewport);window.removeEventListener('resize',syncChatViewport);document.documentElement.style.removeProperty('--lumina-keyboard-offset')});
  const mq=query(collection(db,'conversations',id,'messages'),orderBy('createdAt','asc'));
  onSnapshot(mq,async snap=>{
-  const docs=snap.docs;
+  const docs=snap.docs,messages=$('messages');
+  const wasNearBottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<150;
+  const firstMessageRender=messages.dataset.rendered!=='true';
   const firstUnread=docs.findIndex(d=>d.data().uid!==currentUser.uid&&!(d.data().readBy||[]).includes(currentUser.uid));
-  $('messages').innerHTML=docs.map((d,i)=>{
-   const m=d.data(),mine=m.uid===currentUser.uid;
+  let previousDayKey='';
+  const today=new Date();today.setHours(0,0,0,0);
+  const yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1);
+  messages.innerHTML=docs.map((d,i)=>{
+   const m=d.data(),mine=m.uid===currentUser.uid,created=m.createdAt?.toDate?.();
+   const dayKey=created?`${created.getFullYear()}-${created.getMonth()}-${created.getDate()}`:'';
+   let dayDivider='';
+   if(created&&dayKey!==previousDayKey){
+    const day=new Date(created);day.setHours(0,0,0,0);
+    const label=day.getTime()===today.getTime()?'Hoy':day.getTime()===yesterday.getTime()?'Ayer':created.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:created.getFullYear()===today.getFullYear()?undefined:'numeric'});
+    dayDivider=renderLuminaChatDateDivider(label);previousDayKey=dayKey;
+   }
    const read=Array.isArray(m.readBy)&&others.every(uid=>m.readBy.includes(uid));
    const delivered=Array.isArray(m.deliveredBy)&&others.every(uid=>m.deliveredBy.includes(uid));
    const replyHTML=m.replyTo?`<div class="message-reply-preview" data-jump-message="${esc(m.replyTo)}"><b>${esc(m.replyToName||'Mensaje')}</b><span>${esc(m.replyToText||'')}</span></div>`:'';
-   return `${i===firstUnread?'<div class="new-messages-divider"><span>Mensajes nuevos</span></div>':''}${renderPrivateLuminaChatMessage({id:d.id,authorName:m.authorName||'Miembro',showAuthor:x.type==='group',time:ts(m.createdAt),text:m.text||'',mine,reactionsId:`message-reactions-${d.id}`,replyHTML,receiptHTML:mine?`<small class="receipt ${read?'read':delivered?'delivered':''}">${read?'✓✓':delivered?'✓':'·'}</small>`:'',editedHTML:m.editedAt?'<small class="comment-edited">Mensaje editado</small>':''})}`;
+   return `${dayDivider}${i===firstUnread?'<div class="new-messages-divider"><span>Mensajes nuevos</span></div>':''}${renderPrivateLuminaChatMessage({id:d.id,authorName:m.authorName||'Miembro',showAuthor:x.type==='group',time:ts(m.createdAt),text:m.text||'',mine,reactionsId:`message-reactions-${d.id}`,replyHTML,receiptHTML:mine?`<small class="receipt ${read?'read':delivered?'delivered':''}">${read?'✓✓':delivered?'✓':'·'}</small>`:'',editedHTML:m.editedAt?'<small class="comment-edited">Mensaje editado</small>':''})}`;
   }).join('');
+  messages.dataset.rendered='true';
   docs.forEach(d=>{
    const host=$('message-reactions-'+d.id);
    if(host){
@@ -345,7 +478,21 @@ async function chatPage(){
     attachReactionBar(host,['conversations',id,'messages',d.id],{...d.data(),actionsHTML});
    }
   });
-  const messages=$('messages');
+  const chatContainer=messages.closest('.lumina-chat-container');
+  let latestJump=$('chatLatestJump');
+  if(!latestJump){
+   latestJump=document.createElement('button');latestJump.type='button';latestJump.id='chatLatestJump';latestJump.className='chat-latest-jump';latestJump.textContent='↓ Mensajes nuevos';latestJump.hidden=true;
+   chatContainer?.appendChild(latestJump);
+   latestJump.addEventListener('click',()=>messages.scrollTo({top:messages.scrollHeight,behavior:'smooth'}));
+  }
+  const refreshLatestJump=()=>{const atBottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<100;latestJump.hidden=atBottom;};
+  if(messages.dataset.scrollBound!=='true'){
+   messages.addEventListener('scroll',refreshLatestJump,{passive:true});messages.dataset.scrollBound='true';
+  }
+  requestAnimationFrame(()=>{
+   if(firstMessageRender||wasNearBottom)messages.scrollTop=messages.scrollHeight;
+   refreshLatestJump();
+  });
   messages.onclick=async e=>{
    const edit=e.target.closest('[data-edit-message]');
    const del=e.target.closest('[data-delete-message]');

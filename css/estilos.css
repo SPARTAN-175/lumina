@@ -3810,3 +3810,90 @@ body[data-page="chat"] #chatAvatar.chat-avatar-openable{cursor:zoom-in;outline-o
 .chat-avatar-viewer::backdrop{background:rgba(8,15,30,.78);backdrop-filter:blur(3px)}
 .chat-avatar-viewer>img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#111827}
 .chat-avatar-viewer-close{position:absolute;z-index:2;top:10px;right:10px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#172033;font-size:27px;line-height:1;cursor:pointer}
+
+
+/* LUMINA · Ajustes quirúrgicos de lista de conversaciones y teclado móvil. */
+body[data-page="chats"] .chat-mode-panel .conversation-item{
+  display:flex!important;align-items:center!important;gap:12px!important;
+  min-height:76px!important;padding:11px 13px!important;
+  width:100%!important;box-sizing:border-box!important;
+}
+body[data-page="chats"] .chat-mode-panel .conversation-item>.avatar-placeholder{
+  display:grid!important;place-items:center!important;
+  flex:0 0 46px!important;width:46px!important;height:46px!important;
+  min-width:46px!important;min-height:46px!important;aspect-ratio:1/1!important;
+  border-radius:50%!important;overflow:hidden!important;
+}
+body[data-page="chats"] .chat-mode-panel .conversation-item>.avatar-placeholder img{
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:100%!important;min-height:100%!important;object-fit:cover!important;
+  border-radius:50%!important;
+}
+body[data-page="chats"] .conversation-copy{
+  flex:1 1 auto!important;min-width:0!important;width:0;
+  display:flex!important;flex-direction:column!important;gap:3px!important;
+}
+body[data-page="chats"] .conversation-title-row{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;min-width:0!important;width:100%!important;
+}
+body[data-page="chats"] .conversation-title-row h3{
+  flex:1 1 auto!important;min-width:0!important;margin:0!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  font-size:14px!important;line-height:1.25!important;
+}
+body[data-page="chats"] .conversation-copy p{
+  display:block!important;max-width:100%!important;margin:0!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  font-size:12px!important;line-height:1.35!important;
+}
+body[data-page="chats"] .conversation-copy .member-activity{
+  margin-top:1px!important;font-size:10px!important;line-height:1.2!important;
+}
+
+/* Presencia dentro de la conversación. */
+body[data-page="chat"] .chat-member-activity{
+  display:block!important;margin:3px 0 0!important;font-size:11px!important;
+  line-height:1.2!important;color:#8290a3!important;
+}
+body[data-page="chat"] .chat-member-activity.is-active{color:#159653!important;font-weight:700!important}
+
+/* Avatar circular real: evita que el flex lo comprima y lo convierta en óvalo. */
+body[data-page="chat"] #chatAvatar{
+  flex:0 0 44px!important;width:44px!important;height:44px!important;
+  min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;
+  aspect-ratio:1/1!important;border-radius:50%!important;overflow:hidden!important;
+}
+body[data-page="chat"] #chatAvatar img{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  max-width:44px!important;max-height:44px!important;aspect-ratio:1/1!important;
+  object-fit:cover!important;border-radius:50%!important;
+}
+body[data-page="chat"] .chat-latest-jump{
+  position:fixed!important;right:max(16px,calc((100vw - 760px)/2 + 16px))!important;
+  bottom:calc(88px + env(safe-area-inset-bottom) + var(--lumina-keyboard-offset,0px))!important;
+  z-index:34!important;border:1px solid #dbe5f3!important;border-radius:999px!important;
+  padding:10px 14px!important;background:#fff!important;color:#1d4ed8!important;
+  font-size:12px!important;font-weight:700!important;box-shadow:0 5px 20px #0f172a22!important;
+}
+body[data-page="chat"] .chat-latest-jump[hidden]{display:none!important}
+body[data-page="chat"] .lumina-chat-container{position:relative!important}
+body[data-page="chat"] .lumina-chat-messages{
+  height:calc(var(--lumina-visual-height,100dvh) - 250px)!important;
+  max-height:none!important;scroll-behavior:auto!important;
+  padding-bottom:112px!important;overscroll-behavior:contain!important;
+}
+body[data-page="chat"] .lumina-chat-container .chat-compose{
+  bottom:calc(var(--lumina-keyboard-offset,0px) + env(safe-area-inset-bottom))!important;
+  padding-bottom:10px!important;
+}
+body[data-page="chat"] .chat-avatar-viewer{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:min(88vw,520px)!important;height:min(78vh,520px)!important;
+  background:#111827!important;
+}
+body[data-page="chat"] .chat-avatar-viewer>img{
+  width:min(78vw,420px)!important;height:min(78vw,420px)!important;
+  max-width:calc(100% - 36px)!important;max-height:calc(100% - 36px)!important;
+  aspect-ratio:1/1!important;object-fit:cover!important;border-radius:50%!important;
+}
