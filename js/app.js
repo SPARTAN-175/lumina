@@ -429,40 +429,21 @@ async function chatPage(){
   indicator.classList.remove('hidden');
  },err=>console.warn('No se pudo escuchar quién está escribiendo:',err));
  stopListeners.push(typingStop);
- const keyboardViewport=window.visualViewport;
- const getChatMessagesNode=()=>document.getElementById('messages');
+ // Igual que el chat de Reflexiones: el documento es el que desplaza,
+ // no un panel interno que queda atrapado detrás del teclado móvil.
  const scrollChatToLatest=(behavior='auto')=>{
-  const node=getChatMessagesNode();
-  if(!node)return;
-  const apply=()=>{node.scrollTo({top:node.scrollHeight,behavior});};
+  const apply=()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior});
   requestAnimationFrame(()=>{apply();requestAnimationFrame(apply)});
-  setTimeout(apply,120);
- };
- const syncChatViewport=()=>{
-  // visualViewport cubre tanto Android en modo resize como en modo overlay.
-  const visualHeight=keyboardViewport?.height||window.innerHeight;
-  const visualTop=keyboardViewport?.offsetTop||0;
-  const offset=Math.max(0,window.innerHeight-(visualHeight+visualTop));
-  document.documentElement.style.setProperty('--lumina-keyboard-offset',`${Math.round(offset)}px`);
-  document.documentElement.style.setProperty('--lumina-visual-height',`${Math.round(visualHeight)}px`);
-  if(messageInput===document.activeElement)scrollChatToLatest('auto');
+  setTimeout(apply,140);
  };
  messageInput?.addEventListener('focus',()=>{
-  syncChatViewport();
-  setTimeout(syncChatViewport,80);
-  setTimeout(syncChatViewport,220);
-  setTimeout(()=>scrollChatToLatest('auto'),260);
+  setTimeout(()=>{messageInput.scrollIntoView({block:'nearest',behavior:'smooth'});scrollChatToLatest('auto')},180);
  });
- keyboardViewport?.addEventListener('resize',syncChatViewport);
- keyboardViewport?.addEventListener('scroll',syncChatViewport);
- window.addEventListener('resize',syncChatViewport);
- syncChatViewport();
- stopListeners.push(()=>{keyboardViewport?.removeEventListener('resize',syncChatViewport);keyboardViewport?.removeEventListener('scroll',syncChatViewport);window.removeEventListener('resize',syncChatViewport);document.documentElement.style.removeProperty('--lumina-keyboard-offset');document.documentElement.style.removeProperty('--lumina-visual-height')});
  let forceScrollAfterSend=false;
  const mq=query(collection(db,'conversations',id,'messages'),orderBy('createdAt','asc'));
  onSnapshot(mq,async snap=>{
   const docs=snap.docs,messages=$('messages');
-  const wasNearBottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<150;
+  const wasNearBottom=document.documentElement.scrollHeight-window.scrollY-window.innerHeight<180;
   const firstMessageRender=messages.dataset.rendered!=='true';
   const firstUnread=docs.findIndex(d=>d.data().uid!==currentUser.uid&&!(d.data().readBy||[]).includes(currentUser.uid));
   let previousDayKey='';

@@ -4003,3 +4003,34 @@ body[data-page="chat"] .lumina-chat-messages{
 body[data-page="chat"] .lumina-chat-container .chat-compose textarea{
   scroll-margin-bottom:16px!important;
 }
+
+
+/* Chat privado/grupal: misma mecánica de desplazamiento que Reflexiones diarias.
+   Se elimina el panel interno fijo para que Android pueda mover el documento
+   completo y mantener el compositor por encima del teclado nativo. */
+body[data-page="chat"] .lumina-chat-container{
+  display:flex!important;flex-direction:column!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;padding-bottom:8px!important;
+}
+body[data-page="chat"] .lumina-chat-messages{
+  display:flex!important;flex-direction:column!important;
+  flex:0 0 auto!important;height:auto!important;min-height:0!important;
+  max-height:none!important;overflow:visible!important;
+  padding:10px 4px 18px!important;scroll-padding-bottom:20px!important;
+}
+body[data-page="chat"] .lumina-chat-container .chat-compose{
+  position:sticky!important;left:auto!important;right:auto!important;
+  bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;
+  z-index:35!important;width:100%!important;max-width:760px!important;
+  margin:0 auto 8px!important;transform:none!important;
+  background:rgba(255,255,255,.98)!important;
+  border-radius:18px!important;
+  box-shadow:0 -3px 18px rgba(15,23,42,.08)!important;
+}
+body[data-page="chat"] .lumina-chat-container .chat-compose textarea{
+  max-height:116px!important;overflow-y:auto!important;
+}
+body[data-page="chat"] .chat-latest-jump{
+  position:sticky!important;bottom:calc(140px + env(safe-area-inset-bottom,0px))!important;
+}
