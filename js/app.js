@@ -1,5 +1,6 @@
 import './navigation-shell.js';
 import {mountLuminaChat,renderLuminaChatMessage,renderLuminaChatDateDivider} from './lumina-chat.js';
+import {mountLuminaChat as mountPrivateLuminaChat,renderLuminaChatMessage as renderPrivateLuminaChatMessage} from './lumina-private-chat.js';
 import {auth,db,storage} from './firebase.js';
 import {ref as storageRef,uploadBytes,getDownloadURL} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 import {onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -32,7 +33,30 @@ function showSessionRecovery(error){
  $('retrySessionLoad').onclick=async()=>{const b=$('retrySessionLoad');b.disabled=true;b.textContent='Cargando…';try{await loadUser(auth.currentUser);panel.remove();if(page==='auth')location.replace('index.html');else await initPage()}catch(err){console.error('Reintento de perfil fallido:',err);$('sessionRecoveryMessage').textContent='No se pudo cargar el perfil: '+(err.message||'Error desconocido');}finally{if($('retrySessionLoad')){$('retrySessionLoad').disabled=false;$('retrySessionLoad').textContent='Reintentar'}}};
  $('closeBrokenSession').onclick=async()=>{const b=$('closeBrokenSession');b.disabled=true;b.textContent='Cerrando…';try{await signOut(auth)}catch(err){console.error('Error al cerrar sesión:',err);$('sessionRecoveryMessage').textContent='No se pudo cerrar la sesión: '+(err.message||'Error desconocido');b.disabled=false;b.textContent='Cerrar sesión'}};
 }
-onAuthStateChanged(auth,async u=>{currentUser=u;if(u){if(registrationInProgress)return;try{await loadUser(u);$('sessionRecoveryPanel')?.remove();if(page==='auth')location.replace('index.html');else await initPage()}catch(e){console.error('No se pudo cargar el perfil de la sesión activa:',e);showSessionRecovery(e);if(page==='auth')initAuth()}}else{userData=null;$('sessionRecoveryPanel')?.remove();if(page!=='auth'){showAuthRedirect()}else initAuth()}});
+let presenceTimer=null,presenceCleanup=null;
+function stopPresence(){
+ if(presenceTimer)clearInterval(presenceTimer);
+ presenceTimer=null;
+ if(presenceCleanup)presenceCleanup();
+ presenceCleanup=null;
+}
+function startPresence(user){
+ stopPresence();
+ if(!user)return;
+ let lastInteraction=Date.now();
+ const markInteraction=()=>{lastInteraction=Date.now()};
+ ['pointerdown','keydown','touchstart','focus'].forEach(type=>document.addEventListener(type,markInteraction,{passive:true}));
+ const heartbeat=async()=>{
+  if(document.visibilityState==='hidden'||Date.now()-lastInteraction>120000)return;
+  try{await updateDoc(doc(db,'publicProfiles',user.uid),{lastActiveAt:serverTimestamp()})}
+  catch(err){console.warn('No se pudo actualizar la actividad del perfil:',err)}
+ };
+ document.addEventListener('visibilitychange',heartbeat);
+ heartbeat();
+ presenceTimer=setInterval(heartbeat,45000);
+ presenceCleanup=()=>{['pointerdown','keydown','touchstart','focus'].forEach(type=>document.removeEventListener(type,markInteraction));document.removeEventListener('visibilitychange',heartbeat)};
+}
+onAuthStateChanged(auth,async u=>{currentUser=u;if(u){if(registrationInProgress)return;try{await loadUser(u);startPresence(u);$('sessionRecoveryPanel')?.remove();if(page==='auth')location.replace('index.html');else await initPage()}catch(e){console.error('No se pudo cargar el perfil de la sesión activa:',e);showSessionRecovery(e);if(page==='auth')initAuth()}}else{stopPresence();userData=null;$('sessionRecoveryPanel')?.remove();if(page!=='auth'){showAuthRedirect()}else initAuth()}});
 function initAuth(){let mode='login';const login=$('tabLogin'),reg=$('tabRegister'),form=$('authForm');if(!form)return;function setMode(m){mode=m;login.classList.toggle('active',m==='login');reg.classList.toggle('active',m==='register');$('nameField').classList.toggle('hidden',m!=='register');$('roleField').classList.toggle('hidden',m!=='register');$('authSubmit').textContent=m==='login'?'Iniciar sesión':'Crear cuenta';$('authMessage').textContent=''}login.onclick=()=>setMode('login');reg.onclick=()=>setMode('register');form.onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim().toLowerCase(),password=$('password').value,submit=$('authSubmit');submit.disabled=true;const original=mode==='login'?'Iniciar sesión':'Crear cuenta';submit.textContent='Comprobando…';try{if(mode==='login'){await signInWithEmailAndPassword(auth,email,password)}else{const name=$('displayName').value.trim();if(!name)throw Error('Escribe tu nombre.');const requestedRole=$('requestedRole').value;registrationInProgress=true;const cred=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(cred.user,{displayName:name});await setDoc(doc(db,'users',cred.user.uid),{uid:cred.user.uid,email,displayName:name,role:'member',churchId:null,status:'active',createdAt:serverTimestamp()});if(requestedRole!=='member'){await addDoc(collection(db,'roleRequests'),{uid:cred.user.uid,email,displayName:name,requestedRole,status:'pending',churchId:null,createdAt:serverTimestamp()})}registrationInProgress=false;location.href='index.html'}}catch(err){registrationInProgress=false;if(auth.currentUser){try{await loadUser(auth.currentUser);location.href='index.html';return}catch(profileErr){console.error('No se pudo completar el perfil después de autenticar.',profileErr)}}$('authMessage').textContent=authError(err)}finally{submit.disabled=false;submit.textContent=original}}}
 function authError(e){const map={'auth/email-already-in-use':'Ese correo ya tiene una cuenta.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-email':'El correo no es válido.'};return map[e.code]||e.message||'Ocurrió un error.'}
 function setupPublicationNavigation(){if(!['publication','chat'].includes(page))return;const isChat=page==='chat',toggle=$(isChat?'chatMenuToggle':'publicationMenuToggle'),nav=$(isChat?'chatNav':'publicationNav'),openClass=isChat?'chat-nav-open':'publication-nav-open';if(!toggle||!nav)return;const close=()=>{document.body.classList.remove(openClass);toggle.setAttribute('aria-expanded','false')};toggle.onclick=()=>{const open=!document.body.classList.contains(openClass);document.body.classList.toggle(openClass,open);toggle.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));document.addEventListener('click',e=>{if(!e.target.closest(isChat?'#chatNav,#chatMenuToggle':'#publicationNav,#publicationMenuToggle'))close()});}
@@ -45,7 +69,7 @@ async function joinChurch(id){if(!confirm('¿Quieres vincular tu cuenta a esta i
 async function profilePage(){const name=userData.displayName||currentUser.displayName||'Usuario';$('profileName').textContent=name;$('profileInitial').textContent=name[0].toUpperCase();$('profileEmail').textContent=currentUser.email;$('profileNameInput').value=name;const avatar=$('profileAvatar');if(userData.photoURL){avatar.innerHTML=`<img src="${esc(userData.photoURL)}" alt="Foto de perfil">`}const photoInput=$('profilePhotoInput');photoInput?.addEventListener('change',async()=>{const file=photoInput.files?.[0];if(!file)return;if(!file.type.startsWith('image/')||file.size>5*1024*1024){toast('Selecciona una imagen de máximo 5 MB.');photoInput.value='';return}const label=document.querySelector('.profile-photo-button');if(label){label.textContent='Subiendo…';label.style.pointerEvents='none'}try{const path=`users/${currentUser.uid}/profile/avatar_${Date.now()}`;const r=storageRef(storage,path);await uploadBytes(r,file,{contentType:file.type,customMetadata:{ownerUid:currentUser.uid}});const photoURL=await getDownloadURL(r);await updateDoc(doc(db,'users',currentUser.uid),{photoURL,photoPath:path,updatedAt:serverTimestamp()});await updateDoc(doc(db,'publicProfiles',currentUser.uid),{photoURL,updatedAt:serverTimestamp()});userData.photoURL=photoURL;avatar.innerHTML=`<img src="${esc(photoURL)}" alt="Foto de perfil">`;toast('Foto de perfil actualizada.')}catch(err){console.error(err);toast('No se pudo guardar la foto: '+err.message)}finally{photoInput.value='';if(label){label.textContent='Cambiar foto';label.style.pointerEvents=''}}});const discoverToggle=$('discoverToggle');if(discoverToggle){try{const publicProfile=await getDoc(doc(db,'publicProfiles',currentUser.uid));discoverToggle.checked=publicProfile.exists()&&publicProfile.data().discoverable===true}catch(e){discoverToggle.checked=false;console.warn('No se pudo leer la visibilidad',e)}discoverToggle.addEventListener('change',async()=>{const enabled=discoverToggle.checked;discoverToggle.disabled=true;try{await updateDoc(doc(db,'publicProfiles',currentUser.uid),{discoverable:enabled,updatedAt:serverTimestamp()});userData.discoverable=enabled;toast(enabled?'Ahora pueden encontrarte en Comunidad.':'Ya no aparecerás en sugerencias.')}catch(e){discoverToggle.checked=!enabled;toast('No se pudo actualizar la visibilidad: '+e.message)}finally{discoverToggle.disabled=false}})}
  $('profileRoles').textContent=({admin:'Administrador de plataforma',churchAdmin:'Administrador de iglesia',publisher:'Publicador',counselor:'Consejero',member:'Miembro'}[userData.role]||'Miembro');try{const church=await getChurch();$('profileChurch').textContent=church?.name||'Aún no perteneces a una iglesia.'}catch(e){console.warn('No se pudo cargar la iglesia del perfil',e);$('profileChurch').textContent='No se pudo cargar la iglesia.'}$('adminLink').style.display=(isPlatformAdmin()||['churchAdmin','publisher'].includes(userData.role))?'flex':'none';$('saveProfile').onclick=async()=>{const n=$('profileNameInput').value.trim();if(!n)return toast('Escribe tu nombre.');await updateDoc(doc(db,'users',currentUser.uid),{displayName:n});await updateProfile(currentUser,{displayName:n});userData.displayName=n;try{await updateDoc(doc(db,'publicProfiles',currentUser.uid),{displayName:n,displayNameLower:n.toLowerCase(),handle:n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,18)+'-'+currentUser.uid.slice(0,8),updatedAt:serverTimestamp()})}catch(e){console.warn('No se pudo actualizar el perfil público',e)}toast('Perfil actualizado.')};$('logoutBtn').onclick=()=>signOut(auth);$('requestPublisher').onclick=()=>requestRole('publisher');$('requestCounselor').onclick=()=>requestRole('counselor');
  const requestBox=$('profileFriendRequests');
- if(requestBox){const stop=onSnapshot(query(collection(db,'friendRequests'),where('toUid','==',currentUser.uid),where('status','==','pending')),async snap=>{if(snap.empty){requestBox.innerHTML='<p class="muted small">No tienes solicitudes pendientes.</p>';return}const rows=await Promise.all(snap.docs.map(async d=>{const x=d.data();let p={displayName:x.fromName||'Usuario',photoURL:''};try{const ps=await getDoc(doc(db,'publicProfiles',x.fromUid));if(ps.exists())p={...p,...ps.data()}}catch(_){}return `<div class="profile-person-row"><a class="profile-person-main" href="perfil-publico.html?uid=${encodeURIComponent(x.fromUid)}"><span class="profile-mini-avatar">${p.photoURL?`<img src="${esc(p.photoURL)}" alt="">`:esc((p.displayName||'U').slice(0,1).toUpperCase())}</span><span><strong>${esc(p.displayName||x.fromName||'Usuario')}</strong><small>Quiere agregarte a sus amigos</small></span></a><div class="profile-person-actions"><button class="btn small" data-profile-accept="${d.id}">Aceptar</button><button class="btn ghost small" data-profile-reject="${d.id}">Rechazar</button></div></div>`}));requestBox.innerHTML=rows.join('');requestBox.querySelectorAll('[data-profile-accept]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=doc(db,'friendRequests',b.dataset.profileAccept),x=(await getDoc(r)).data();await updateDoc(r,{status:'accepted',respondedAt:serverTimestamp()});await setDoc(doc(db,'friendships',pairKey(x.fromUid,x.toUid)),{members:[x.fromUid,x.toUid],createdAt:serverTimestamp()});try{await addDoc(collection(db,'notifications'),{uid:x.fromUid,title:'Solicitud aceptada',body:(userData.displayName||'Un usuario')+' aceptó tu solicitud.',type:'friend_accepted',createdAt:serverTimestamp(),read:false})}catch(noticeError){console.warn('Amistad creada, pero falló la notificación:',noticeError)}toast('Ahora ya son amigos.')}catch(e){toast('No se pudo aceptar: '+e.message)}finally{b.disabled=false}});requestBox.querySelectorAll('[data-profile-reject]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await updateDoc(doc(db,'friendRequests',b.dataset.profileReject),{status:'rejected',respondedAt:serverTimestamp()});toast('Solicitud rechazada.')}catch(e){toast('No se pudo rechazar: '+e.message)}finally{b.disabled=false}})},e=>{console.warn('Solicitudes de amistad:',e);requestBox.innerHTML='<p class="muted small">No se pudieron cargar las solicitudes. Revisa los permisos de friendRequests.</p>'});stopListeners.push(stop)}
+ if(requestBox){const stop=onSnapshot(query(collection(db,'friendRequests'),where('toUid','==',currentUser.uid),where('status','==','pending')),async snap=>{if(snap.empty){requestBox.innerHTML='<p class="muted small">No tienes solicitudes pendientes.</p>';return}const rows=await Promise.all(snap.docs.map(async d=>{const x=d.data();let p={displayName:x.fromName||'Usuario',photoURL:''};try{const ps=await getDoc(doc(db,'publicProfiles',x.fromUid));if(ps.exists())p={...p,...ps.data()}}catch(_){}return `<div class="profile-person-row"><a class="profile-person-main" href="perfil-publico.html?uid=${encodeURIComponent(x.fromUid)}"><span class="profile-mini-avatar">${p.photoURL?`<img src="${esc(p.photoURL)}" alt="">`:esc((p.displayName||'U').slice(0,1).toUpperCase())}</span><span><strong>${esc(p.displayName||x.fromName||'Usuario')}</strong><small>Quiere agregarte a sus amigos</small></span></a><div class="profile-person-actions"><button class="btn small" data-profile-accept="${d.id}">Aceptar</button><button class="btn ghost small" data-profile-reject="${d.id}">Rechazar</button></div></div>`}));requestBox.innerHTML=rows.join('');requestBox.querySelectorAll('[data-profile-accept]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=doc(db,'friendRequests',b.dataset.profileAccept),x=(await getDoc(r)).data();await updateDoc(r,{status:'accepted',respondedAt:serverTimestamp()});await setDoc(doc(db,'friendships',pairKey(x.fromUid,x.toUid)),{members:[x.fromUid,x.toUid],createdAt:serverTimestamp()});await addDoc(collection(db,'notifications'),{uid:x.fromUid,title:'Solicitud aceptada',body:(userData.displayName||'Un usuario')+' aceptó tu solicitud.',type:'friend_accepted',createdAt:serverTimestamp(),read:false});toast('Ahora ya son amigos.')}catch(e){toast('No se pudo aceptar: '+e.message)}finally{b.disabled=false}});requestBox.querySelectorAll('[data-profile-reject]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await updateDoc(doc(db,'friendRequests',b.dataset.profileReject),{status:'rejected',respondedAt:serverTimestamp()});toast('Solicitud rechazada.')}catch(e){toast('No se pudo rechazar: '+e.message)}finally{b.disabled=false}})},e=>{console.warn('Solicitudes de amistad:',e);requestBox.innerHTML='<p class="muted small">No se pudieron cargar las solicitudes. Revisa los permisos de friendRequests.</p>'});stopListeners.push(stop)}
  const friendsBox=$('profileFriends');
  if(friendsBox){const stop=onSnapshot(query(collection(db,'friendships'),where('members','array-contains',currentUser.uid)),async snap=>{const count=$('profileFriendsCount');if(count)count.textContent=String(snap.size);if(snap.empty){friendsBox.innerHTML='<p class="muted small">Todavía no tienes amigos agregados.</p>';return}const people=await Promise.all(snap.docs.map(async d=>{const uid=(d.data().members||[]).find(x=>x!==currentUser.uid);if(!uid)return '';try{const ps=await getDoc(doc(db,'publicProfiles',uid));const x=ps.exists()?ps.data():{};return `<a class="profile-person-row profile-friend-row" href="perfil-publico.html?uid=${encodeURIComponent(uid)}"><span class="profile-mini-avatar">${x.photoURL?`<img src="${esc(x.photoURL)}" alt="">`:esc((x.displayName||'U').slice(0,1).toUpperCase())}</span><span class="profile-person-text"><strong>${esc(x.displayName||'Amigo')}</strong><small>${esc(x.handle?'@'+x.handle:'Amigo de LUMINA')}</small></span><span class="profile-chat-hint">Ver perfil ›</span></a>`}catch(_){return ''}}));friendsBox.innerHTML=people.filter(Boolean).join('')||'<p class="muted small">No se pudieron cargar los perfiles de tus amigos.</p>'},e=>{console.warn('Amigos:',e);friendsBox.innerHTML='<p class="muted small">No se pudieron cargar tus amigos. Revisa los permisos de friendships.</p>'});stopListeners.push(stop)}
 }
@@ -117,13 +141,20 @@ function attachReactionBar(host,path,legacy={}){
   const active=LUMINA_REACTIONS.filter(r=>counts[r.id]>0);
   const total=active.reduce((sum,r)=>sum+counts[r.id],0);
   if(legacy.amenOnly){host.innerHTML=`<button type="button" class="prayer-amen-button ${mine==='amen'?'is-active':''}" data-prayer-amen aria-pressed="${mine==='amen'}"><span class="prayer-amen-emoji">🙏</span><span>Amén</span>${total?`<b class="prayer-amen-count">${total}</b>`:''}</button>`;host.querySelector('[data-prayer-amen]')?.addEventListener('click',()=>saveReaction(path,'amen'));return;}
-  host.innerHTML=(total?`<div class="lumina-reaction-summary" aria-label="${total} reacciones"><span class="reaction-stack">${active.map((r,i)=>`<button type="button" class="reaction-stack-item ${mine===r.id?'mine':''}" data-toggle-reaction="${r.id}" title="${r.label}: ${counts[r.id]}" aria-label="${r.label}: ${counts[r.id]}" style="--reaction-index:${i}">${r.emoji}</button>`).join('')}</span><b class="reaction-total">${total}</b></div>`:'')+reactionPickerHTML(legacy.actionsHTML||'');
+  host.innerHTML= (total?`<div class="lumina-reaction-summary" aria-label="${total} reacciones"><span class="reaction-stack">${active.map((r,i)=>`<button type="button" class="reaction-stack-item ${mine===r.id?'mine':''}" data-toggle-reaction="${r.id}" title="${r.label}: ${counts[r.id]}" aria-label="${r.label}: ${counts[r.id]}" style="--reaction-index:${i}">${r.emoji}</button>`).join('')}</span><b class="reaction-total">${total}</b></div>`:'');
   const target=host.closest('.comment-body,.chat-bubble,.prayer-card,.social-post')||host;
-  const picker=host.querySelector('.lumina-reaction-picker');
+  // El selector es un overlay hermano del host, independiente del resumen de reacciones colocadas.
+  target.querySelectorAll(':scope > .lumina-reaction-picker').forEach(old=>old.remove());
+  const picker=document.createElement('div');
+  picker.className='lumina-reaction-picker';
+  picker.setAttribute('role','group');
+  picker.setAttribute('aria-label','Elige una reacción');
+  picker.innerHTML=LUMINA_REACTIONS.map(r=>`<button type="button" class="lumina-reaction-option" data-pick-reaction="${r.id}" title="${r.label}"><span>${r.emoji}</span></button>`).join('')+(legacy.actionsHTML||'');
+  target.appendChild(picker);
   let hold=null,opened=false,startX=0,startY=0,moved=false;
   const clearHold=()=>{if(hold!==null){clearTimeout(hold);hold=null}};
-  const close=()=>{clearHold();picker?.classList.remove('visible');opened=false};
-  const open=()=>{if(moved||opened||!picker)return;opened=true;picker.classList.add('visible');if(typeof legacy.onLongPress==='function')legacy.onLongPress()};
+  const close=()=>{clearHold();picker.classList.remove('visible');opened=false};
+  const open=()=>{if(moved||opened||!picker.isConnected)return;opened=true;picker.classList.add('visible');if(typeof legacy.onLongPress==='function')legacy.onLongPress()};
   const begin=e=>{if(e.pointerType==='mouse'||e.target.closest('button,input,textarea,a'))return;startX=e.clientX;startY=e.clientY;moved=false;clearHold();hold=setTimeout(open,480)};
   const move=e=>{if(hold===null)return;if(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12){moved=true;clearHold()}};
   const end=()=>clearHold();
@@ -133,9 +164,10 @@ function attachReactionBar(host,path,legacy={}){
   let desktopTrigger=target.querySelector(':scope > .lumina-desktop-reaction-trigger');
   if(!desktopTrigger){desktopTrigger=document.createElement('button');desktopTrigger.type='button';desktopTrigger.className='lumina-desktop-reaction-trigger';desktopTrigger.setAttribute('aria-label','Mostrar reacciones');desktopTrigger.title='Reaccionar';desktopTrigger.textContent='☺';target.appendChild(desktopTrigger)}
   desktopTrigger.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();opened?close():open()});
-  picker?.addEventListener('click',async e=>{if(e.target.closest('[data-edit-comment],[data-delete-comment]'))return;const pick=e.target.closest('[data-pick-reaction],[data-toggle-reaction]');if(pick){const id=pick.dataset.pickReaction||pick.dataset.toggleReaction;await saveReaction(path,id);close()}});
-  host.addEventListener('click',async e=>{if(e.target.closest('.lumina-desktop-reaction-trigger'))return;const pick=e.target.closest('[data-pick-reaction],[data-toggle-reaction]');if(pick){const id=pick.dataset.pickReaction||pick.dataset.toggleReaction;await saveReaction(path,id);close()}});
-  document.addEventListener('pointerdown',e=>{if(!target.contains(e.target))close()});
+  picker.addEventListener('click',async e=>{if(e.target.closest('[data-edit-comment],[data-delete-comment]'))return;const pick=e.target.closest('[data-pick-reaction]');if(pick){const id=pick.dataset.pickReaction;await saveReaction(path,id);close()}});
+  host.addEventListener('click',async e=>{const pick=e.target.closest('[data-toggle-reaction]');if(pick){await saveReaction(path,pick.dataset.toggleReaction);close()}});
+  const outside=e=>{if(!target.contains(e.target))close()};
+  document.addEventListener('pointerdown',outside);
  });return stop;
 }
 async function saveReaction(path,reaction){const ref=doc(db,...path,'reacciones',currentUser.uid);try{const s=await getDoc(ref);if(s.exists()&&s.data().reaction===reaction)await deleteDoc(ref);else await setDoc(ref,{uid:currentUser.uid,reaction,createdAt:serverTimestamp(),updatedAt:serverTimestamp()})}catch(err){console.error(err);toast('No se pudo guardar tu reacción: '+err.message)}}
@@ -173,7 +205,8 @@ async function publicationPage(){
   comments.innerHTML=docs.length?docs.map(d=>{
    const x=d.data(),mine=x.uid===currentUser.uid,long=String(x.text||'').length>260;
    const day=dayLabel(x.createdAt),divider=day&&day!==previousDay?`<div class="comment-date-divider"><span>${esc(day)}</span></div>`:'';previousDay=day||previousDay;
-   return `${divider}${renderLuminaChatMessage({id:d.id,authorName:x.authorName||'Miembro',time:ts(x.createdAt),text:x.text||'',mine,reactionsId:`comment-reactions-${d.id}`,attributes:`data-comment="${d.id}"`,extraHTML:`${long?'<button type="button" class="comment-expand" data-comment-expand>Ver más</button>':''}${x.editedAt?'<small class="comment-edited">Mensaje editado</small>':''}`})}`;
+   const replyHTML=x.replyTo?`<div class="message-reply-preview" data-jump="${esc(x.replyTo)}" role="button" tabindex="0" aria-label="Ir al comentario citado"><b>${esc(x.replyToName||'Respuesta a')}</b><span>${esc(x.replyToText||'Comentario citado')}</span></div>`:'';
+   return `${divider}${renderLuminaChatMessage({id:d.id,authorName:x.authorName||'Miembro',time:ts(x.createdAt),text:x.text||'',mine,reactionsId:`comment-reactions-${d.id}`,replyHTML,attributes:`data-comment="${d.id}"`,extraHTML:`${long?'<button type="button" class="comment-expand" data-comment-expand>Ver más</button>':''}${x.editedAt?'<small class="comment-edited">Mensaje editado</small>':''}`})}`;
   }).join(''):'<p class="muted">Sé el primero en comentar.</p>';
   docs.forEach(d=>{const host=$('comment-reactions-'+d.id);if(host){const mine=d.data().uid===currentUser.uid;const actionsHTML=mine?`<span class="comment-inline-actions"><button type="button" class="comment-icon-action edit" data-edit-comment="${d.id}" aria-label="Editar mensaje" title="Editar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button><button type="button" class="comment-icon-action delete" data-delete-comment="${d.id}" aria-label="Eliminar mensaje" title="Eliminar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></span>`:'';attachReactionBar(host,['comments',d.id],{...d.data(),actionsHTML})}});
   comments.onclick=async e=>{
@@ -191,7 +224,7 @@ async function publicationPage(){
    el.onpointercancel=reset;
   });
   comments.querySelectorAll('[data-comment-expand]').forEach(btn=>btn.onclick=()=>{const text=btn.closest('.comment-body')?.querySelector('[data-comment-text]');if(!text)return;const expanded=text.classList.toggle('comment-text-expanded');text.classList.toggle('comment-text-collapsed',!expanded);btn.textContent=expanded?'Ver menos':'Ver más'});
-  comments.querySelectorAll('[data-jump]').forEach(btn=>btn.onclick=()=>comments.querySelector(`[data-comment="${btn.dataset.jump}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}));
+  comments.querySelectorAll('[data-jump]').forEach(btn=>btn.onclick=()=>{const target=comments.querySelector(`[data-comment="${btn.dataset.jump}"]`);if(!target)return;target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.remove('comment-reference-highlight');void target.offsetWidth;target.classList.add('comment-reference-highlight');setTimeout(()=>target.classList.remove('comment-reference-highlight'),1450)});
   const addedCount=newIds.filter(messageId=>!knownIds.has(messageId)).length;knownIds=new Set(newIds);
   const latestButton=$('latestCommentsBtn');
   if(firstRender){goLatest()}
@@ -208,7 +241,7 @@ async function publicationPage(){
  $('commentForm').onsubmit=async e=>{
   e.preventDefault();const input=$('commentText'),text=input.value.trim();if(!text)return;
   try{const payload={publicationId:id,churchId:churchId(),uid:currentUser.uid,authorName:userData.displayName,text,createdAt:serverTimestamp()};
-   if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToText=input.dataset.replyText||input.dataset.replyName||'Miembro'}
+   if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToName=input.dataset.replyName||'Miembro';payload.replyToText=input.dataset.replyText||'Comentario citado'}
    await addDoc(collection(db,'comments'),payload);input.value='';clearCommentReply();goLatest();
   }catch(err){console.error(err);toast('No se pudo publicar el comentario: '+err.message)}
  };
@@ -258,18 +291,137 @@ async function chatsPage(){
 }
 async function chatPage(){
  const id=new URLSearchParams(location.search).get('id');if(!id)return;
- mountLuminaChat({mountId:'privateChatMount',title:'',messagesId:'messages',replyPreviewId:'replyComposerPreview',formId:'messageForm',inputId:'messageText',placeholder:'Escribe un mensaje...',showHeading:false});
+ mountPrivateLuminaChat({mountId:'privateChatMount',title:'',messagesId:'messages',replyPreviewId:'replyComposerPreview',formId:'messageForm',inputId:'messageText',placeholder:'Escribe un mensaje...',showHeading:false});
  const ref=doc(db,'conversations',id),s=await getDoc(ref);if(!s.exists()||!s.data().members?.includes(currentUser.uid))return $('messages').textContent='No tienes acceso a esta conversación.';
  try{await updateDoc(ref,{unreadCount:{...(s.data().unreadCount||{}),[currentUser.uid]:0}})}catch(e){console.warn(e)}
- const x=s.data(),members=x.members||[],others=members.filter(m=>m!==currentUser.uid);$('chatTitle').textContent=x.type==='help'?'Acompañamiento':x.type==='group'?(x.title||'Grupo'):'Chat privado';const names=await Promise.all(others.map(async uid=>{const u=await getDoc(doc(db,'publicProfiles',uid));return u.exists()?`${u.data().displayName||'Miembro'}${u.data().handle?' · @'+u.data().handle:''}`:'Miembro'}));$('chatSubtitle').textContent=names.join(', ');if(others.length){const firstProfile=await getDoc(doc(db,'publicProfiles',others[0]));const avatar=$('chatAvatar');if(avatar){const p=firstProfile.exists()?firstProfile.data():{};avatar.innerHTML=p.photoURL?`<img src="${esc(p.photoURL)}" alt="">`:esc((p.displayName||'U').slice(0,1).toUpperCase())}}
- const mq=query(collection(db,'conversations',id,'messages'),orderBy('createdAt','asc'));onSnapshot(mq,async snap=>{const docs=snap.docs;const firstUnread=docs.findIndex(d=>d.data().uid!==currentUser.uid&&!(d.data().readBy||[]).includes(currentUser.uid));$('messages').innerHTML=docs.map((d,i)=>{const m=d.data(),mine=m.uid===currentUser.uid,read=Array.isArray(m.readBy)&&others.every(uid=>m.readBy.includes(uid)),delivered=Array.isArray(m.deliveredBy)&&others.every(uid=>m.deliveredBy.includes(uid));return `${i===firstUnread?'<div class="new-messages-divider"><span>Mensajes nuevos</span></div>':''}${renderLuminaChatMessage({id:d.id,authorName:m.authorName||'Miembro',time:ts(m.createdAt),text:m.text||'',mine,reactionsId:`message-reactions-${d.id}`,replyHTML:m.replyToText?`<div class="message-reply-preview" data-jump-message="${esc(m.replyTo||'')}"><b>${esc(m.replyToName||'Mensaje')}</b><span>${esc(m.replyToText)}</span></div>`:'',receiptHTML:mine?`<small class="receipt ${read?'read':delivered?'delivered':''}">${read?'✓✓':delivered?'✓':'·'}</small>`:''})}`}).join('');docs.forEach(d=>{const host=$('message-reactions-'+d.id);if(host)attachReactionBar(host,['conversations',id,'messages',d.id])});
-  // Swipe right on other messages, left on own messages. Vertical scrolling is preserved.
-  $('messages').querySelectorAll('.comment-row').forEach(el=>{let sx=0,sy=0,tracking=false;el.onpointerdown=e=>{if(e.target.closest('button'))return;sx=e.clientX;sy=e.clientY;tracking=true};el.onpointerup=e=>{if(!tracking)return;tracking=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dy)>45||Math.abs(dx)<65)return;const mine=el.dataset.mine==='true';if((!mine&&dx>0)||(mine&&dx<0)){const d=docs.find(z=>z.id===el.dataset.message);$('messageText').dataset.replyTo=d.id;$('messageText').dataset.replyName=d.data().authorName||'Miembro';$('messageText').dataset.replyText=(d.data().text||'').slice(0,180);$('replyComposerPreview').innerHTML=`<b>${esc($('messageText').dataset.replyName)}</b><span>${esc($('messageText').dataset.replyText)}</span><button type="button" id="cancelReply">×</button>`;$('replyComposerPreview').classList.remove('hidden');$('cancelReply').onclick=clearReply;$('messageText').focus()}}});
-  $('messages').querySelectorAll('[data-jump-message]').forEach(b=>b.onclick=()=>document.querySelector(`[data-message="${b.dataset.jumpMessage}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}));
-  const batch=docs.filter(d=>d.data().uid!==currentUser.uid);for(const d of batch){try{const m=d.data(),deliveredBy=[...new Set([...(m.deliveredBy||[]),currentUser.uid])],readBy=[...new Set([...(m.readBy||[]),currentUser.uid])];if(deliveredBy.length!==(m.deliveredBy||[]).length||readBy.length!==(m.readBy||[]).length)await updateDoc(doc(db,'conversations',id,'messages',d.id),{deliveredBy,readBy})}catch(e){console.warn(e)}}
+ const x=s.data(),members=x.members||[],others=members.filter(m=>m!==currentUser.uid);$('chatTitle').textContent=x.type==='help'?'Acompañamiento':x.type==='group'?(x.title||'Grupo'):'Chat privado';const names=await Promise.all(others.map(async uid=>{const u=await getDoc(doc(db,'publicProfiles',uid));return u.exists()?`${u.data().displayName||'Miembro'}${u.data().handle?' · @'+u.data().handle:''}`:'Miembro'}));$('chatSubtitle').textContent=names.join(', ');if(others.length){const firstProfile=await getDoc(doc(db,'publicProfiles',others[0]));const avatar=$('chatAvatar');if(avatar){const p=firstProfile.exists()?firstProfile.data():{};const photoURL=p.photoURL||'';avatar.innerHTML=photoURL?`<img src="${esc(photoURL)}" alt="Foto de perfil de ${esc(p.displayName||'contacto')}">`:esc((p.displayName||'U').slice(0,1).toUpperCase());avatar.classList.add('chat-avatar-openable');avatar.setAttribute('role','button');avatar.setAttribute('tabindex','0');avatar.setAttribute('aria-label',photoURL?'Ver foto de perfil':'Foto de perfil');const openChatAvatar=()=>{if(!photoURL)return;document.getElementById('luminaChatAvatarViewer')?.remove();const dialog=document.createElement('dialog');dialog.id='luminaChatAvatarViewer';dialog.className='chat-avatar-viewer';dialog.innerHTML=`<button type="button" class="chat-avatar-viewer-close" aria-label="Cerrar">×</button><img alt="Foto de perfil ampliada">`;dialog.querySelector('img').src=photoURL;document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('click',ev=>{if(ev.target===dialog)dialog.close()});dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal()};avatar.addEventListener('click',openChatAvatar);avatar.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openChatAvatar()}})}}
+ const messageForm=$('messageForm'),messageInput=$('messageText');
+ if(messageForm&&!$('typingIndicator'))messageForm.insertAdjacentHTML('beforebegin','<div id="typingIndicator" class="typing-indicator hidden" aria-live="polite"><span class="typing-label"></span><span class="typing-dots"><i></i><i></i><i></i></span></div>');
+ let typingTimer=null,lastTypingWrite=0,typingActive=false;
+ const myTypingRef=doc(db,'conversations',id,'typing',currentUser.uid);
+ async function setMyTyping(active){
+  typingActive=active;
+  try{await setDoc(myTypingRef,{uid:currentUser.uid,displayName:userData.displayName||currentUser.displayName||'Miembro',isTyping:active,updatedAt:serverTimestamp()},{merge:true})}
+  catch(err){console.warn('No se pudo actualizar el indicador de escritura:',err)}
+ }
+ if(messageInput){
+  messageInput.addEventListener('input',()=>{
+   const hasText=!!messageInput.value.trim();
+   if(!hasText){clearTimeout(typingTimer);if(typingActive)setMyTyping(false);return}
+   if(!typingActive||Date.now()-lastTypingWrite>2200){lastTypingWrite=Date.now();setMyTyping(true)}
+   clearTimeout(typingTimer);typingTimer=setTimeout(()=>setMyTyping(false),5200);
+  });
+  messageInput.addEventListener('blur',()=>{clearTimeout(typingTimer);if(typingActive)setMyTyping(false)});
+ }
+ const typingStop=onSnapshot(collection(db,'conversations',id,'typing'),snap=>{
+  const now=Date.now();
+  const typers=snap.docs.map(d=>d.data()).filter(t=>t.uid!==currentUser.uid&&t.isTyping&&t.updatedAt?.toMillis&&now-t.updatedAt.toMillis()<12000);
+  const indicator=$('typingIndicator');
+  if(!indicator)return;
+  if(!typers.length){indicator.classList.add('hidden');return}
+  const names=typers.map(t=>t.displayName||'Alguien');
+  const label=x.type==='group'?(names.length===1?names[0]:names.length===2?`${names[0]} y ${names[1]}`:`${names[0]} y ${names.length-1} más`):'';
+  indicator.querySelector('.typing-label').textContent=label;
+  indicator.classList.toggle('typing-private',x.type!=='group');
+  indicator.classList.remove('hidden');
+ },err=>console.warn('No se pudo escuchar quién está escribiendo:',err));
+ stopListeners.push(typingStop);
+ const mq=query(collection(db,'conversations',id,'messages'),orderBy('createdAt','asc'));
+ onSnapshot(mq,async snap=>{
+  const docs=snap.docs;
+  const firstUnread=docs.findIndex(d=>d.data().uid!==currentUser.uid&&!(d.data().readBy||[]).includes(currentUser.uid));
+  $('messages').innerHTML=docs.map((d,i)=>{
+   const m=d.data(),mine=m.uid===currentUser.uid;
+   const read=Array.isArray(m.readBy)&&others.every(uid=>m.readBy.includes(uid));
+   const delivered=Array.isArray(m.deliveredBy)&&others.every(uid=>m.deliveredBy.includes(uid));
+   const replyHTML=m.replyTo?`<div class="message-reply-preview" data-jump-message="${esc(m.replyTo)}"><b>${esc(m.replyToName||'Mensaje')}</b><span>${esc(m.replyToText||'')}</span></div>`:'';
+   return `${i===firstUnread?'<div class="new-messages-divider"><span>Mensajes nuevos</span></div>':''}${renderPrivateLuminaChatMessage({id:d.id,authorName:m.authorName||'Miembro',showAuthor:x.type==='group',time:ts(m.createdAt),text:m.text||'',mine,reactionsId:`message-reactions-${d.id}`,replyHTML,receiptHTML:mine?`<small class="receipt ${read?'read':delivered?'delivered':''}">${read?'✓✓':delivered?'✓':'·'}</small>`:'',editedHTML:m.editedAt?'<small class="comment-edited">Mensaje editado</small>':''})}`;
+  }).join('');
+  docs.forEach(d=>{
+   const host=$('message-reactions-'+d.id);
+   if(host){
+    const mine=d.data().uid===currentUser.uid;
+    const actionsHTML=mine?`<span class="comment-inline-actions"><button type="button" class="comment-icon-action edit" data-edit-message="${d.id}" aria-label="Editar mensaje" title="Editar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button><button type="button" class="comment-icon-action delete" data-delete-message="${d.id}" aria-label="Eliminar mensaje" title="Eliminar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></span>`:'';
+    attachReactionBar(host,['conversations',id,'messages',d.id],{...d.data(),actionsHTML});
+   }
+  });
+  const messages=$('messages');
+  messages.onclick=async e=>{
+   const edit=e.target.closest('[data-edit-message]');
+   const del=e.target.closest('[data-delete-message]');
+   if(edit){
+    const d=docs.find(z=>z.id===edit.dataset.editMessage);
+    if(!d||d.data().uid!==currentUser.uid)return;
+    const value=await luminaPrompt('Modifica el contenido de tu mensaje.',{value:d.data().text||'',placeholder:'Escribe tu mensaje…'});
+    if(value===null)return;
+    const text=value.trim();if(!text)return toast('El mensaje no puede quedar vacío.');
+    try{await updateDoc(doc(db,'conversations',id,'messages',d.id),{text,editedAt:serverTimestamp()});toast('Mensaje editado.')}
+    catch(err){toast('No se pudo editar: '+err.message)}
+    return;
+   }
+   if(del){
+    const d=docs.find(z=>z.id===del.dataset.deleteMessage);
+    if(!d||d.data().uid!==currentUser.uid)return;
+    if(!await luminaConfirm('¿Eliminar este mensaje? Esta acción no se puede deshacer.',{title:'Eliminar mensaje',danger:true,confirmText:'Eliminar'}))return;
+    try{await deleteDoc(doc(db,'conversations',id,'messages',d.id));toast('Mensaje eliminado.')}
+    catch(err){toast('No se pudo eliminar: '+err.message)}
+    return;
+   }
+   const reference=e.target.closest('[data-jump-message]');
+   if(reference){
+    const target=messages.querySelector(`[data-message="${reference.dataset.jumpMessage}"]`);
+    if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.remove('message-reference-highlight');void target.offsetWidth;target.classList.add('message-reference-highlight');setTimeout(()=>target.classList.remove('message-reference-highlight'),1450)}
+   }
+  };
+  messages.querySelectorAll('.comment-row').forEach(el=>{
+   let sx=0,sy=0,dx=0,dragging=false;
+   const bubble=el.querySelector('.comment-body');
+   const reset=()=>{el.classList.remove('comment-dragging','comment-reply-ready');if(bubble)bubble.style.transform='';dx=0;dragging=false};
+   el.onpointerdown=e=>{if(e.target.closest('button,input,textarea,a,[data-jump-message]'))return;sx=e.clientX;sy=e.clientY;dx=0;dragging=true};
+   el.onpointermove=e=>{
+    if(!dragging)return;
+    const mx=e.clientX-sx,my=e.clientY-sy;
+    if(Math.abs(my)>Math.abs(mx)+8){dragging=false;return}
+    if(Math.abs(mx)<5)return;
+    const mine=el.classList.contains('mine'),allowed=mine?mx<0:mx>0;
+    if(!allowed)return;
+    dx=Math.max(-92,Math.min(92,mx));
+    el.classList.add('comment-dragging');
+    if(bubble)bubble.style.transform=`translateX(${dx}px)`;
+    el.classList.toggle('comment-reply-ready',Math.abs(dx)>48);
+   };
+   el.onpointerup=()=>{
+    if(!dragging)return;
+    const mine=el.classList.contains('mine'),trigger=Math.abs(dx)>=70&&(mine?dx<0:dx>0);
+    if(trigger){
+     const d=docs.find(z=>z.id===el.dataset.message);
+     if(d){
+      const input=$('messageText'),m=d.data();
+      input.dataset.replyTo=d.id;
+      input.dataset.replyName=m.authorName||'Miembro';
+      input.dataset.replyText=(m.text||'').slice(0,180);
+      input.placeholder='Respondiendo a '+input.dataset.replyName+'…';
+      $('replyComposerPreview').innerHTML=`<b>${esc(input.dataset.replyName)}</b><span>${esc(input.dataset.replyText)}</span><button type="button" id="cancelReply" aria-label="Cancelar respuesta">×</button>`;
+      $('replyComposerPreview').classList.remove('hidden');
+      $('cancelReply').onclick=clearReply;
+      input.focus();
+     }
+    }
+    reset();
+   };
+   el.onpointercancel=reset;
+  });
+  const batch=docs.filter(d=>d.data().uid!==currentUser.uid);
+  for(const d of batch){
+   try{
+    const m=d.data(),deliveredBy=[...new Set([...(m.deliveredBy||[]),currentUser.uid])],readBy=[...new Set([...(m.readBy||[]),currentUser.uid])];
+    if(deliveredBy.length!==(m.deliveredBy||[]).length||readBy.length!==(m.readBy||[]).length)await updateDoc(doc(db,'conversations',id,'messages',d.id),{deliveredBy,readBy});
+   }catch(e){console.warn(e)}
+  }
  });
- function clearReply(){const input=$('messageText');delete input.dataset.replyTo;delete input.dataset.replyName;delete input.dataset.replyText;$('replyComposerPreview')?.classList.add('hidden')}
- $('messageForm').onsubmit=async e=>{e.preventDefault();const input=$('messageText'),text=input.value.trim();if(!text)return;input.disabled=true;try{const unread={...(x.unreadCount||{})};others.forEach(uid=>unread[uid]=(Number(unread[uid])||0)+1);unread[currentUser.uid]=0;const payload={uid:currentUser.uid,authorName:userData.displayName,text,readBy:[currentUser.uid],deliveredBy:[currentUser.uid],createdAt:serverTimestamp()};if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToName=input.dataset.replyName;payload.replyToText=input.dataset.replyText}const msgRef=await addDoc(collection(db,'conversations',id,'messages'),payload);await updateDoc(ref,{lastMessage:text,updatedAt:serverTimestamp(),unreadCount:unread});x.unreadCount=unread;const results=await Promise.allSettled(others.map(uid=>addDoc(collection(db,'notifications'),{uid,title:'Nuevo mensaje',body:(userData.displayName||'Un miembro')+': '+text.slice(0,120),conversationId:id,messageId:msgRef.id,type:'message',createdAt:serverTimestamp(),read:false})));if(results.some(r=>r.status==='rejected'))toast('Mensaje enviado, pero alguna notificación no pudo guardarse. Revisa las reglas de notifications.');input.value='';clearReply()}catch(err){toast('No se pudo enviar: '+err.message)}finally{input.disabled=false}};
+ function clearReply(){const input=$('messageText');delete input.dataset.replyTo;delete input.dataset.replyName;delete input.dataset.replyText;input.placeholder='Escribe un mensaje…';$('replyComposerPreview')?.classList.add('hidden')}
+ const replyPreview=$('replyComposerPreview'),composer=$('messageForm'),composerInput=$('messageText');if(replyPreview&&composer&&composerInput&&replyPreview.parentElement!==composer)composer.insertBefore(replyPreview,composerInput);
+ $('messageForm').onsubmit=async e=>{e.preventDefault();const input=$('messageText'),text=input.value.trim();if(!text)return;clearTimeout(typingTimer);if(typingActive)await setMyTyping(false);input.disabled=true;try{const unread={...(x.unreadCount||{})};others.forEach(uid=>unread[uid]=(Number(unread[uid])||0)+1);unread[currentUser.uid]=0;const payload={uid:currentUser.uid,authorName:userData.displayName,text,readBy:[currentUser.uid],deliveredBy:[currentUser.uid],createdAt:serverTimestamp()};if(input.dataset.replyTo){payload.replyTo=input.dataset.replyTo;payload.replyToName=input.dataset.replyName;payload.replyToText=input.dataset.replyText}const msgRef=await addDoc(collection(db,'conversations',id,'messages'),payload);await updateDoc(ref,{lastMessage:text,updatedAt:serverTimestamp(),unreadCount:unread});x.unreadCount=unread;const results=await Promise.allSettled(others.map(uid=>addDoc(collection(db,'notifications'),{uid,title:'Nuevo mensaje',body:(userData.displayName||'Un miembro')+': '+text.slice(0,120),conversationId:id,messageId:msgRef.id,type:'message',createdAt:serverTimestamp(),read:false})));if(results.some(r=>r.status==='rejected'))toast('Mensaje enviado, pero alguna notificación no pudo guardarse. Revisa las reglas de notifications.');input.value='';clearReply()}catch(err){toast('No se pudo enviar: '+err.message)}finally{input.disabled=false}};
 }
 async function prayerPage(){
  const list=$('prayerList'),form=$('prayerForm'),input=$('prayerText'),newBtn=$('newPrayerBtn');
