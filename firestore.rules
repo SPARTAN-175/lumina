@@ -10,7 +10,7 @@ service cloud.firestore {
   function pairId(a,b){ return a < b ? a + '__' + b : b + '__' + a; }
   function friendsWith(uid){ return signed() && exists(/databases/$(database)/documents/friendships/$(pairId(request.auth.uid,uid))); }
   match /publicProfiles/{uid} {
-   allow get: if signed() && (request.auth.uid == uid || resource.data.discoverable == true || friendsWith(uid) || (hasUser() && resource.data.keys().hasAny(['churchId']) && resource.data.churchId == me().churchId));
+   allow get: if signed(); // Los perfiles públicos se pueden consultar aunque todavía no exista amistad.
    // El listado general solo incluye perfiles que activaron Descubrir personas.
    allow list: if signed() && resource.data.discoverable == true;
    allow create: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.discoverable == false;

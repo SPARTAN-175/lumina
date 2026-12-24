@@ -3784,3 +3784,41 @@ body[data-page="chat"] .private-group-conversation .comment-edited{
   font-size:10px!important;
   font-style:italic!important;
 }
+
+/* Ajustes independientes para chats privados y grupales */
+body[data-page="chat"] .private-group-conversation .comment-row.message-reference-highlight .comment-body{
+  transform:translateY(-4px);
+  transition:transform .22s ease;
+}
+body[data-page="chat"] .chat-latest-btn{
+  position:sticky;
+  bottom:88px;
+  z-index:30;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:max-content;
+  max-width:calc(100% - 24px);
+  margin:10px auto;
+  padding:10px 17px;
+  border:1px solid #bfdbfe;
+  border-radius:999px;
+  background:#2563eb;
+  color:#fff;
+  box-shadow:0 5px 18px rgba(37,99,235,.25);
+  font-size:13px;
+  font-weight:700;
+}
+body[data-page="chat"] .chat-latest-btn.hidden{display:none!important}
+body[data-page="chat"] .chat-presence-status{display:block;margin-top:3px;color:#64748b;font-size:11px}
+body[data-page="chat"] .chat-presence-status.is-active{color:#159447;font-weight:700}
+body[data-page="chat"] #chatAvatar.chat-avatar-clickable{cursor:zoom-in}
+body[data-page="chats"] .conversation-avatar-button{border:0;padding:0;cursor:zoom-in;flex-shrink:0}
+.profile-photo-viewer{width:min(92vw,520px);max-width:520px;max-height:90vh;padding:14px;border:0;border-radius:18px;background:#fff;box-shadow:0 20px 70px rgba(15,23,42,.3)}
+.profile-photo-viewer::backdrop{background:rgba(15,23,42,.78);backdrop-filter:blur(3px)}
+.profile-photo-viewer img{display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:12px}
+.profile-photo-viewer p{margin:10px 4px 2px;text-align:center;font-weight:700;color:#334155}
+.profile-photo-viewer .profile-photo-close{position:absolute;top:18px;right:18px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:rgba(15,23,42,.72);color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.profile-friend-row{display:flex;align-items:center;gap:10px}
+.profile-friend-row .profile-person-main{display:flex;align-items:center;gap:10px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.profile-friend-row [data-remove-friend]{flex:0 0 auto}

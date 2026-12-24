@@ -22,8 +22,6 @@ onAuthStateChanged(auth,async user=>{
   const req=requestSnap.exists()?requestSnap.data():null;
   const ownChurch=ownUserSnap.exists()?ownUserSnap.data().churchId:null;
   const sameChurch=!!ownChurch&&ownChurch===p.churchId;
-  const canSee=!p.discoverable&&!isFriend&&!sameChurch;
-  if(canSee){box.innerHTML='<div class="empty">Este perfil no está disponible para ti.</div>';return}
   let action='';
   if(isFriend){
    action='<button class="btn full" id="openPrivateChat">Chatear</button>';
@@ -56,5 +54,5 @@ onAuthStateChanged(auth,async user=>{
    }
   });
   document.getElementById('publicSendRequest')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{await setDoc(doc(db,'friendRequests',key),{fromUid:user.uid,toUid:uid,fromName:user.displayName||'Usuario',status:'pending',createdAt:serverTimestamp()});await addDoc(collection(db,'notifications'),{uid,title:'Solicitud de amistad',body:(user.displayName||'Una persona')+' quiere agregarte a sus amigos.',type:'friend_request',requestId:key,requesterUid:user.uid,createdAt:serverTimestamp(),read:false});toast('Solicitud enviada.');b.textContent='Solicitud enviada · Pendiente'}catch(err){console.error(err);toast('No se pudo enviar la solicitud. Revisa los permisos de friendRequests y notifications.');b.disabled=false}});
- }catch(err){console.error('Error al cargar perfil público:',err);box.innerHTML='<div class="empty">No se pudo cargar el perfil. Verifica las reglas de publicProfiles y que la persona tenga acceso de descubrimiento o pertenezca a tu iglesia.</div>'}
+ }catch(err){console.error('Error al cargar perfil público:',err);box.innerHTML='<div class="empty">No se pudo cargar el perfil. Verifica las reglas de lectura de publicProfiles.</div>'}
 });
