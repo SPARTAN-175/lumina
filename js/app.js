@@ -108,35 +108,6 @@ async function adminPage(){
  else if(churchId())await loadMyPublications();
  else $('adminList').innerHTML='<div class="empty">Crea tu iglesia o grupo para comenzar a publicar.</div>';
 }
-async function profilePage(){
- const rolesEl=$('profileRoles');if(rolesEl)rolesEl.textContent=({admin:'Administrador de plataforma',churchAdmin:'Administrador de iglesia',publisher:'Publicador',counselor:'Consejero',member:'Miembro'}[userData.role]||'Miembro');
- const churchEl=$('profileChurch');try{const church=await getChurch();if(churchEl)churchEl.textContent=church?.name||'Aún no perteneces a una iglesia.'}catch(e){console.warn('No se pudo cargar la iglesia del perfil',e);if(churchEl)churchEl.textContent='No se pudo cargar la iglesia.'}
- const adminLink=$('adminLink');if(adminLink)adminLink.style.display=(isPlatformAdmin()||['churchAdmin','publisher'].includes(userData.role))?'flex':'none';
- const saveProfile=$('saveProfile');if(saveProfile&&nameInput)saveProfile.onclick=async()=>{const n=nameInput.value.trim();if(!n)return toast('Escribe tu nombre.');await updateDoc(doc(db,'users',currentUser.uid),{displayName:n});await updateProfile(currentUser,{displayName:n});userData.displayName=n;try{await updateDoc(doc(db,'publicProfiles',currentUser.uid),{displayName:n,displayNameLower:n.toLowerCase(),handle:n.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,18)+'-'+currentUser.uid.slice(0,8),updatedAt:serverTimestamp()})}catch(e){console.warn('No se pudo actualizar el perfil público',e)}toast('Perfil actualizado.')};
- const logoutBtn=$('logoutBtn');if(logoutBtn)logoutBtn.onclick=()=>signOut(auth);
- const requestPublisher=$('requestPublisher');if(requestPublisher)requestPublisher.onclick=()=>requestRole('publisher');
- const requestCounselor=$('requestCounselor');if(requestCounselor)requestCounselor.onclick=()=>requestRole('counselor');
- const nameEl=$('profileName'),initialEl=$('profileInitial'),emailEl=$('profileEmail'),nameInput=$('profileNameInput'),avatar=$('profileAvatar');
- if(nameEl)nameEl.textContent=name;
- if(initialEl)initialEl.textContent=name[0].toUpperCase();
- if(emailEl)emailEl.textContent=currentUser.email||'';
- if(nameInput)nameInput.value=name;
- if(avatar&&userData.photoURL)avatar.innerHTML=`<img src="${esc(userData.photoURL)}" alt="Foto de perfil">`;
- const photoInput=$('profilePhotoInput');
- photoInput?.addEventListener('change',async()=>{const file=photoInput.files?.[0];if(!file)return;if(!file.type.startsWith('image/')||file.size>5*1024*1024){toast('Selecciona una imagen de máximo 5 MB.');photoInput.value='';return}const label=document.querySelector('.profile-photo-button');if(label){label.textContent='Subiendo…';label.style.pointerEvents='none'}try{const path=`users/${currentUser.uid}/profile/avatar_${Date.now()}`;const r=storageRef(storage,path);await uploadBytes(r,file,{contentType:file.type,customMetadata:{ownerUid:currentUser.uid}});const photoURL=await getDownloadURL(r);await updateDoc(doc(db,'users',currentUser.uid),{photoURL,photoPath:path,updatedAt:serverTimestamp()});await updateDoc(doc(db,'publicProfiles',currentUser.uid),{photoURL,updatedAt:serverTimestamp()});userData.photoURL=photoURL;if(avatar)avatar.innerHTML=`<img src="${esc(photoURL)}" alt="Foto de perfil">`;toast('Foto de perfil actualizada.')}catch(err){console.error(err);toast('No se pudo guardar la foto: '+err.message)}finally{photoInput.value='';if(label){label.textContent='Cambiar foto';label.style.pointerEvents=''}}});
- const discoverToggle=$('discoverToggle');
- if(discoverToggle){try{const publicProfile=await getDoc(doc(db,'publicProfiles',currentUser.uid));discoverToggle.checked=publicProfile.exists()&&publicProfile.data().discoverable===true}catch(e){discoverToggle.checked=false;console.warn('No se pudo leer la visibilidad',e)}discoverToggle.addEventListener('change',async()=>{const enabled=discoverToggle.checked;discoverToggle.disabled=true;try{await updateDoc(doc(db,'publicProfiles',currentUser.uid),{discoverable:enabled,updatedAt:serverTimestamp()});userData.discoverable=enabled;toast(enabled?'Ahora pueden encontrarte en Comunidad.':'Ya no aparecerás en sugerencias.')}catch(e){discoverToggle.checked=!enabled;toast('No se pudo actualizar la visibilidad: '+e.message)}finally{discoverToggle.disabled=false}})}
- const name=prompt('Nombre de la iglesia o grupo:');if(!name?.trim())return;
- const city=prompt('Ciudad o localidad:')||'';
- const churchRef=await addDoc(collection(db,'churches'),{name:name.trim(),city:city.trim(),status:'active',createdAt:serverTimestamp(),createdBy:currentUser.uid,ownerUid:currentUser.uid});
- if(!isPlatformAdmin()){
-  await updateDoc(doc(db,'users',currentUser.uid),{churchId:churchRef.id,role:'churchAdmin',updatedAt:serverTimestamp()});
-  userData={...userData,churchId:churchRef.id,role:'churchAdmin'};
- }
- toast('Iglesia o grupo creado. Ya puedes administrarlo.');
- setTimeout(()=>location.reload(),700);
-}
-
 async function importLegacyContent(){
  if(!churchId()){toast('Primero únete a la iglesia destino desde Iglesias.');return}
  if(!confirm('Se copiarán los contenidos anteriores a tu iglesia actual. No se borrarán los registros originales. ¿Continuar?'))return;
