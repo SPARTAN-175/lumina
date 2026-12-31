@@ -8,8 +8,10 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pair=(a,b)=>[a,b].sort().join('__');
 onAuthStateChanged(auth,async user=>{
  if(!user){location.href='auth.html';return}
- const uid=new URLSearchParams(location.search).get('uid');
- if(!uid){box.textContent='No se indicó qué perfil deseas ver.';return}
+ let uid=new URLSearchParams(location.search).get('uid');
+ const code=new URLSearchParams(location.search).get('code');
+ if(!uid&&code){try{const idSnap=await getDoc(doc(db,'publicIds',code.toUpperCase()));if(idSnap.exists())uid=idSnap.data().uid}catch(e){console.warn('No se pudo resolver el identificador público:',e)}}
+ if(!uid){box.textContent='No se indicó un perfil válido. Comprueba el identificador público.';return}
  if(uid===user.uid){location.replace('perfil.html');return}
  box.innerHTML='<p class="muted">Cargando perfil…</p>';
  try{

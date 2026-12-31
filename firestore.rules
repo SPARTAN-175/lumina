@@ -22,6 +22,25 @@ service cloud.firestore {
    allow delete: if signed() && request.auth.uid == uid;
   }
   // Directory documents are addressable only by the exact normalized email key; no collection listing.
+  match /publicHandles/{handle} {
+   allow get: if signed();
+   allow list: if false;
+   allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.alias is string;
+   allow update: if signed() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid && request.resource.data.alias is string;
+   allow delete: if signed() && resource.data.uid == request.auth.uid;
+  }
+  match /publicIds/{code} {
+   allow get: if signed();
+   allow list: if false;
+   allow create: if signed() && request.resource.data.uid == request.auth.uid;
+   allow update: if false;
+   allow delete: if false;
+  }
+  match /socialActivity/{activityId} {
+   allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.type is string;
+   allow read: if signed() && resource.data.uid == request.auth.uid;
+   allow update, delete: if false;
+  }
   match /emailDirectory/{emailKey} {
    allow get: if signed();
    allow list: if false;
@@ -67,13 +86,14 @@ service cloud.firestore {
    allow list: if signed() && (platformAdmin() || (resource.data.churchId != null && churchMember(resource.data.churchId)));
    // Alta propia: algunos proveedores pueden no incluir email en el token; no bloquear por ese motivo.
    allow create: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.role == 'member' && request.resource.data.email is string && (request.auth.token.email == null || request.resource.data.email == request.auth.token.email);
-   allow update: if platformAdmin() || (signed() && request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','alias','photoURL','photoPath','updatedAt'])) || (signed() && request.auth.uid == uid && resource.data.role == 'publisher' && request.resource.data.role == 'churchAdmin' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','churchId','updatedAt']) && request.resource.data.churchId != null && get(/databases/$(database)/documents/churches/$(request.resource.data.churchId)).data.createdBy == uid) || (signed() && resource.data.churchId != null && churchAdmin(resource.data.churchId) && request.resource.data.churchId == resource.data.churchId && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','approvedRoles','updatedAt']) && request.resource.data.role in ['publisher','counselor']) || (signed() && resource.data.churchId != null && churchAdmin(resource.data.churchId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['churchId','suspendedChurchId','membershipStatus','updatedAt']) && request.resource.data.churchId == null && request.resource.data.suspendedChurchId == resource.data.churchId && request.resource.data.membershipStatus in ['suspended','removed']) || (signed() && request.resource.data.churchId is string && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['churchId','membershipStatus','suspendedChurchId','updatedAt']) && request.resource.data.membershipStatus == 'active' && request.resource.data.suspendedChurchId == null && exists(/databases/$(database)/documents/churchMembershipRequests/$(uid + '__' + request.resource.data.churchId)) && get(/databases/$(database)/documents/churchMembershipRequests/$(uid + '__' + request.resource.data.churchId)).data.status == 'approved' && get(/databases/$(database)/documents/churches/$(request.resource.data.churchId)).data.ownerUid == request.auth.uid);
+   allow update: if platformAdmin() || (signed() && request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','alias','publicCode','photoURL','photoPath','updatedAt'])) || (signed() && request.auth.uid == uid && resource.data.role == 'publisher' && request.resource.data.role == 'churchAdmin' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','churchId','updatedAt']) && request.resource.data.churchId != null && get(/databases/$(database)/documents/churches/$(request.resource.data.churchId)).data.createdBy == uid) || (signed() && resource.data.churchId != null && churchAdmin(resource.data.churchId) && request.resource.data.churchId == resource.data.churchId && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','approvedRoles','updatedAt']) && request.resource.data.role in ['publisher','counselor']) || (signed() && resource.data.churchId != null && churchAdmin(resource.data.churchId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['churchId','suspendedChurchId','membershipStatus','updatedAt']) && request.resource.data.churchId == null && request.resource.data.suspendedChurchId == resource.data.churchId && request.resource.data.membershipStatus in ['suspended','removed']) || (signed() && request.resource.data.churchId is string && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['churchId','membershipStatus','suspendedChurchId','updatedAt']) && request.resource.data.membershipStatus == 'active' && request.resource.data.suspendedChurchId == null && exists(/databases/$(database)/documents/churchMembershipRequests/$(uid + '__' + request.resource.data.churchId)) && get(/databases/$(database)/documents/churchMembershipRequests/$(uid + '__' + request.resource.data.churchId)).data.status == 'approved' && get(/databases/$(database)/documents/churches/$(request.resource.data.churchId)).data.ownerUid == request.auth.uid);
    allow delete: if platformAdmin();
   }
   match /churches/{id} {
    allow read: if true;
    allow create: if platformAdmin() || (hasUser() && me().role == 'publisher' && request.resource.data.createdBy == request.auth.uid && request.resource.data.ownerUid == request.auth.uid && request.resource.data.status == 'active');
-   allow update, delete: if platformAdmin() || (hasUser() && resource.data.ownerUid == request.auth.uid && me().churchId == id && me().role == 'churchAdmin');
+   allow update: if platformAdmin() || (signed() && resource.data.ownerUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','description','city','logoURL','updatedAt']));
+   allow delete: if platformAdmin() || (hasUser() && resource.data.ownerUid == request.auth.uid && me().churchId == id && me().role == 'churchAdmin');
   }
   match /churchRequests/{id} { allow create: if signed() && request.resource.data.uid == request.auth.uid; allow read, update, delete: if platformAdmin(); }
   match /churchMembershipRequests/{id} {
