@@ -92,8 +92,13 @@ service cloud.firestore {
   match /churches/{id} {
    allow read: if true;
    allow create: if platformAdmin() || (hasUser() && me().role == 'publisher' && request.resource.data.createdBy == request.auth.uid && request.resource.data.ownerUid == request.auth.uid && request.resource.data.status == 'active');
-   allow update: if platformAdmin() || (signed() && resource.data.ownerUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','description','city','logoURL','updatedAt']));
+   allow update: if platformAdmin() || (signed() && resource.data.ownerUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','description','city','logoURL','communityCode','updatedAt']));
    allow delete: if platformAdmin() || (hasUser() && resource.data.ownerUid == request.auth.uid && me().churchId == id && me().role == 'churchAdmin');
+  }
+  match /communityPublicIds/{code} {
+   allow read: if signed();
+   allow create: if signed() && request.resource.data.churchId is string && exists(/databases/$(database)/documents/churches/$(request.resource.data.churchId)) && (get(/databases/$(database)/documents/churches/$(request.resource.data.churchId)).data.ownerUid == request.auth.uid || get(/databases/$(database)/documents/churches/$(request.resource.data.churchId)).data.createdBy == request.auth.uid);
+   allow update, delete: if false;
   }
   match /churchRequests/{id} { allow create: if signed() && request.resource.data.uid == request.auth.uid; allow read, update, delete: if platformAdmin(); }
   match /churchMembershipRequests/{id} {
