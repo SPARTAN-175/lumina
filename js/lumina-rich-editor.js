@@ -59,14 +59,36 @@ export function mountLuminaRichEditor(host, { value='', onChange=()=>{} }={}) {
     const button = event.target.closest('button');
     if (!button) return;
     editable.focus();
-    if (button.dataset.cmd) document.execCommand(button.dataset.cmd, false, null);
-    if (button.dataset.block) document.execCommand('formatBlock', false, button.dataset.block);
+    if (button.dataset.cmd === 'removeFormat') {
+      // Limpia TODO el formato del contenido, no solo el formato inline de la selección.
+      // Conserva los saltos de párrafo para que la vista previa y el valor guardado coincidan.
+      const plain = editable.innerText.replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      editable.replaceChildren();
+      const paragraphs = plain ? plain.split(/\n{2,}/) : [''];
+      paragraphs.forEach((paragraph, index) => {
+        const p = document.createElement('p');
+        paragraph.split('\n').forEach((line, lineIndex) => {
+          if (lineIndex) p.append(document.createElement('br'));
+          p.append(document.createTextNode(line));
+        });
+        editable.append(p);
+      });
+      const range = document.createRange();
+      range.selectNodeContents(editable);
+      range.collapse(false);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    } else {
+      if (button.dataset.cmd) document.execCommand(button.dataset.cmd, false, null);
+      if (button.dataset.block) document.execCommand('formatBlock', false, button.dataset.block);
+    }
     update();
   });
   editable.addEventListener('input', update);
   editable.addEventListener('paste', event => {
     event.preventDefault();
-    const plain = (event.clipboardData || window.clipboardData).getData('text/plain');
+      const plain = editable.innerText.replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
     document.execCommand('insertText', false, plain);
     update();
   });

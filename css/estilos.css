@@ -4077,3 +4077,9 @@ body[data-page="chat"] #chatLatestJump[hidden]{display:none!important}
 .lumina-rich-preview-label{margin-bottom:8px;color:#64748b;font-size:10px;font-weight:800;letter-spacing:.09em}
 .lumina-rich-preview{min-height:35px;line-height:1.65;overflow-wrap:anywhere}
 .lumina-rich-empty{color:#94a3b8;font-style:italic}
+
+
+/* Historial social interactivo */
+.profile-activity-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.profile-activity-actions .btn{min-height:34px;padding:7px 11px;font-size:.82rem}
+.profile-activity-item{overflow-wrap:anywhere}
