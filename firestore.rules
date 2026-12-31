@@ -92,7 +92,7 @@ service cloud.firestore {
   match /churches/{id} {
    allow read: if true;
    allow create: if platformAdmin() || (hasUser() && me().role == 'publisher' && request.resource.data.createdBy == request.auth.uid && request.resource.data.ownerUid == request.auth.uid && request.resource.data.status == 'active');
-   allow update: if platformAdmin() || (signed() && resource.data.ownerUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','description','city','logoURL','communityCode','updatedAt']));
+   allow update: if platformAdmin() || (signed() && resource.data.ownerUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','description','descriptionHtml','city','logoURL','communityCode','updatedAt']));
    allow delete: if platformAdmin() || (hasUser() && resource.data.ownerUid == request.auth.uid && me().churchId == id && me().role == 'churchAdmin');
   }
   match /communityPublicIds/{code} {
