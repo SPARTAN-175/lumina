@@ -4291,3 +4291,38 @@ body[data-page="community"] .social-reply-form button{width:34px;height:34px;bor
  body[data-page="community"] .social-photo-grid{grid-auto-rows:minmax(250px,330px)}
 }
 @media(min-width:760px) and (max-width:1199px){body[data-page="community"] .nav{display:none!important}}
+
+
+/* Panel lateral vivo y proporciones de tarjetas en escritorio */
+body[data-page="community"] .community-mini-person{display:flex;align-items:center;gap:10px;padding:8px 0;text-decoration:none;color:#273449;border-bottom:1px solid #eef1f5}
+body[data-page="community"] .community-mini-person:last-child{border-bottom:0}
+body[data-page="community"] .community-mini-person .avatar-placeholder{width:38px;height:38px;flex:0 0 38px}
+body[data-page="community"] .community-mini-person .avatar-placeholder img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+body[data-page="community"] .community-mini-person>span:last-child{display:flex;flex-direction:column;min-width:0}
+body[data-page="community"] .community-mini-person strong,body[data-page="community"] .community-mini-person small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-page="community"] .community-mini-person small{font-size:11px;color:#64748b;margin-top:2px}
+body[data-page="community"] .community-see-all{display:block;padding-top:10px;color:#2563eb;font-size:12px;font-weight:700}
+body[data-page="community"] .community-ad-card{position:relative;min-height:270px;padding:14px;border:1px solid #e2e8f0;border-radius:15px;background:linear-gradient(145deg,#eaf2ff,#fff 60%,#f4f0ff);box-shadow:0 1px 3px #0000000a}
+body[data-page="community"] .community-ad-label{font-size:10px;letter-spacing:.1em;color:#64748b;font-weight:800}
+body[data-page="community"] .community-ad-placeholder{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#334155}
+body[data-page="community"] .community-ad-placeholder strong{font-size:19px}
+body[data-page="community"] .community-ad-placeholder p{font-size:13px;color:#64748b;max-width:220px}
+body[data-page="community"] .social-actions{display:flex;align-items:center;gap:4px}
+body[data-page="community"] .social-actions>.social-reaction-wrap,
+body[data-page="community"] .social-actions>[data-comments-toggle],
+body[data-page="community"] .social-actions>[data-share]{flex:1}
+body[data-page="community"] .social-actions .social-action-icon{width:100%;display:flex;gap:5px}
+body[data-page="community"] .social-actions .social-reaction-bubbles{flex:0 0 auto;width:auto;margin-left:auto;justify-content:flex-end}
+body[data-page="community"] .social-actions .social-action-count{display:inline-block!important}
+@media(min-width:1200px){
+ body[data-page="community"] .social-post .social-photo-grid{width:100%;max-width:100%;margin:12px 0 0;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;aspect-ratio:1.35;max-height:640px}
+ body[data-page="community"] .social-post .social-photo-grid .social-photo-tile{min-height:0;height:100%}
+ body[data-page="community"] .social-post .social-photo-grid.count-1{aspect-ratio:1.15;grid-template-columns:1fr}
+ body[data-page="community"] .social-post .social-photo-grid.count-3{grid-template-columns:1.15fr 1fr}
+ body[data-page="community"] .community-right-rail{gap:14px}
+ body[data-page="community"] .community-ad-card{min-height:330px}
+ body[data-page="community"] .community-ad-placeholder{min-height:275px}
+ body[data-page="community"] .social-post .social-photo-grid{aspect-ratio:1.35;max-height:640px}
+ body[data-page="community"] .social-post .social-photo-grid.count-1{aspect-ratio:1.15}
+}
+@media(max-width:1199px){body[data-page="community"] .community-ad-card{display:none}}
