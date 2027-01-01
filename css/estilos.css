@@ -4086,3 +4086,50 @@ body[data-page="chat"] #chatLatestJump[hidden]{display:none!important}
 
 /* Comunidad LUMINA: historias y avisos oficiales */
 .lumina-stories-section{margin:8px 0 16px}.lumina-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px}.lumina-section-heading h2{margin:2px 0;font-size:20px}.lumina-stories-rail{display:flex;gap:10px;overflow-x:auto;padding:3px 2px 10px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}.lumina-story-card{flex:0 0 104px;width:104px;border:0;background:transparent;padding:0;text-align:center;scroll-snap-align:start;color:var(--ink,#172554);font:inherit}.lumina-story-card strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;margin-top:6px}.lumina-story-thumb{height:142px;border-radius:15px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#dbeafe,#ede9fe);border:1px solid #dbeafe}.lumina-story-thumb img{width:100%;height:100%;object-fit:cover}.lumina-story-thumb>span,.lumina-story-plus{font-size:27px;color:#2563eb}.lumina-story-own .lumina-story-thumb{background:#eff6ff}.lumina-story-own .lumina-story-plus{height:142px;border:1px dashed #93c5fd;border-radius:15px;display:grid;place-items:center;background:#eff6ff;font-size:32px}.lumina-story-form,.lumina-admin-notice-form{padding:14px;margin:8px 0;display:grid;gap:9px}.lumina-story-form textarea,.lumina-admin-notice-form textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;resize:vertical}.lumina-admin-notice{margin:8px 0 14px}.lumina-admin-notice-inner{border-radius:15px;padding:14px 15px;background:linear-gradient(135deg,#eff6ff,#f5f3ff);border:1px solid #c7d2fe;color:#1e3a8a}.lumina-admin-notice-label{font-size:10px;letter-spacing:.08em;font-weight:850;color:#1d4ed8}.lumina-admin-notice-inner p{margin:8px 0 0;line-height:1.5;overflow-wrap:anywhere}.lumina-story-viewer{width:min(94vw,520px);max-height:90dvh;border:0;border-radius:18px;padding:14px;background:#111827;color:white}.lumina-story-viewer::backdrop{background:#020617dd}.lumina-story-viewer-head{display:flex;justify-content:space-between;align-items:center}.lumina-story-viewer-head button{border:0;background:#ffffff20;color:white;border-radius:50%;width:34px;height:34px;font-size:23px}.lumina-story-viewer-content{max-height:68dvh;overflow:auto;display:grid;gap:8px;padding:12px 0}.lumina-story-viewer-content img{width:100%;max-height:58dvh;object-fit:contain;border-radius:10px}.lumina-story-viewer-content p{white-space:pre-wrap;line-height:1.5}
+
+
+/* Comunidad: acciones sociales con iconografía lineal consistente */
+.social-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.social-action-icon{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 12px;font-size:14px;font-weight:650;color:#64748b}
+.social-action-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.social-action-icon:hover{background:#f1f5f9;color:#2563eb}
+.social-reaction-wrap{display:flex;justify-content:center;position:relative}
+.social-reaction-wrap>.social-action-icon{width:100%}
+.social-composer-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.social-composer-actions .btn{min-width:104px}
+.social-post-body{line-height:1.65;overflow-wrap:anywhere}
+.social-post-body h2{font-size:1.18rem;margin:12px 0 7px}
+.social-post-body h3{font-size:1.05rem;margin:10px 0 6px}
+.social-post-body ul,.social-post-body ol{padding-left:24px;margin:7px 0 12px}
+.social-post-body p{margin:0 0 9px}
+@media(min-width:760px){
+  body[data-page="community"] .wrap{width:min(100% - 48px,900px);margin-left:auto;margin-right:auto;padding-bottom:92px}
+  body[data-page="community"] .social-feed{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+  body[data-page="community"] .social-post,body[data-page="community"] .social-composer,body[data-page="community"] .discover-card{width:100%;max-width:780px;margin-left:auto;margin-right:auto}
+  body[data-page="community"] .lumina-stories-rail{gap:14px}
+  body[data-page="community"] .lumina-story-card{flex-basis:124px;width:124px}
+  body[data-page="community"] .lumina-story-thumb{height:166px}
+}
+@media(min-width:1100px){
+  body[data-page="community"] .wrap{width:min(100% - 64px,980px)}
+  body[data-page="community"] .social-post,body[data-page="community"] .social-composer,body[data-page="community"] .discover-card{max-width:820px}
+}
+@media(max-width:520px){
+  .social-composer-actions{display:grid;grid-template-columns:1fr 1fr}
+  .social-composer-actions .btn{width:100%;min-width:0}
+  .social-action-icon{padding:8px 5px;font-size:13px}
+}
+@media(min-width:900px){
+  /* Base adaptable para pantallas grandes sin alterar las dimensiones móviles. */
+  body:not([data-page="community"]) main.wrap{width:min(calc(100% - 48px),1120px);margin-left:auto;margin-right:auto}
+}
+
+@media(min-width:760px){
+  body main.wrap{width:min(calc(100% - 56px),1120px);margin:24px auto 100px}
+  body .topbar{padding-left:max(28px,calc((100vw - 1120px)/2));padding-right:max(28px,calc((100vw - 1120px)/2))}
+  body .card{min-width:0}
+  body main.wrap img{max-width:100%}
+}
+@media(min-width:1400px){
+  body main.wrap{width:min(calc(100% - 80px),1200px)}
+}
