@@ -4326,3 +4326,27 @@ body[data-page="community"] .social-actions .social-action-count{display:inline-
  body[data-page="community"] .social-post .social-photo-grid.count-1{aspect-ratio:1.15}
 }
 @media(max-width:1199px){body[data-page="community"] .community-ad-card{display:none}}
+
+
+/* Panel lateral con scroll propio y conversación incrustada */
+@media(min-width:1200px){
+ body[data-page="community"] .community-right-rail{
+  position:sticky;top:82px;align-self:start;max-height:calc(100vh - 98px);
+  overflow-y:auto;overscroll-behavior:contain;padding:0 5px 18px 0;
+  scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent;
+ }
+}
+body[data-page="community"] .community-chat-open{width:100%;text-align:left;font:inherit;cursor:pointer;background:transparent;border:0}
+body[data-page="community"] .community-chat-open:hover{background:#f1f5f9;border-radius:9px}
+body[data-page="community"] .community-inline-chat{background:#fff;border:1px solid #dbe3ee;border-radius:13px;overflow:hidden;box-shadow:0 5px 20px #0f172a12}
+body[data-page="community"] .community-inline-chat-head{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border-bottom:1px solid #e8edf3}
+body[data-page="community"] .community-inline-chat-head button{border:0;border-radius:50%;width:28px;height:28px;background:#eef2f7;font-size:20px;cursor:pointer}
+body[data-page="community"] .community-inline-chat-messages{height:250px;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+body[data-page="community"] .community-inline-message{max-width:88%;align-self:flex-start;background:#f1f5f9;border-radius:12px;padding:7px 10px;font-size:12px}
+body[data-page="community"] .community-inline-message.mine{align-self:flex-end;background:#e7f0ff}
+body[data-page="community"] .community-inline-message strong{font-size:10px;color:#64748b}
+body[data-page="community"] .community-inline-message p{margin:3px 0 0;overflow-wrap:anywhere}
+body[data-page="community"] .community-inline-chat-form{display:flex;gap:6px;padding:9px;border-top:1px solid #e8edf3}
+body[data-page="community"] .community-inline-chat-form input{min-width:0;flex:1;border:1px solid #dbe2ea;border-radius:18px;padding:9px 12px}
+body[data-page="community"] .community-inline-chat-form button{width:36px;height:36px;border:0;border-radius:50%;background:#2563eb;color:#fff}
+@media(max-width:1199px){body[data-page="community"] .community-right-rail{max-height:none;overflow:visible}}
