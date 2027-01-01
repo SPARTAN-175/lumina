@@ -4252,3 +4252,42 @@ body[data-page="community"] .community-toolbar>button{flex:1;min-width:0}
   body[data-page="community"] .social-actions{margin-left:16px;margin-right:16px}
   body[data-page="community"] .social-action-icon{min-height:48px}
 }
+
+
+/* Comunidad desktop: feed amplio, fotos contenidas y controles de comentario */
+body[data-page="community"] .social-reaction-bubbles{display:flex;justify-content:flex-end;align-items:center;gap:2px;min-height:24px;width:100%}
+body[data-page="community"] .social-reaction-bubble{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;font-size:14px;box-shadow:0 1px 3px #0002}
+body[data-page="community"] .social-action-count{display:inline-block!important;font-size:12px;font-weight:600;line-height:1;margin-left:5px;color:inherit}
+body[data-page="community"] .social-action-icon{gap:4px}
+body[data-page="community"] .social-comment-actions{display:flex;align-items:center;gap:5px;margin-top:4px}
+body[data-page="community"] .social-comment-icon{width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:#64748b;display:inline-grid;place-items:center;padding:5px}
+body[data-page="community"] .social-comment-icon:hover{background:#e9eef5;color:#2563eb}
+body[data-page="community"] .social-comment-icon.danger:hover{color:#dc2626}
+body[data-page="community"] .social-comment-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body[data-page="community"] .social-comment-reply{margin:8px 0 0 24px;padding-left:12px;border-left:2px solid #dbeafe}
+body[data-page="community"] .social-reply-reference{font-size:11px;color:#64748b;margin-bottom:5px}
+body[data-page="community"] .social-reply-reference blockquote{margin:3px 0;padding:5px 8px;background:#f1f5f9;border-radius:7px;color:#475569}
+body[data-page="community"] .social-reply-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:7px 0}
+body[data-page="community"] .social-replying-to{flex-basis:100%;font-size:11px;color:#64748b}
+body[data-page="community"] .social-reply-form input{flex:1;min-width:0;border:1px solid #dbe2ea;border-radius:18px;padding:8px 12px}
+body[data-page="community"] .social-reply-form button{width:34px;height:34px;border:0;border-radius:50%;background:#2563eb;color:white}
+@media(min-width:1200px){
+ body[data-page="community"] main.wrap.community-layout{max-width:1760px;width:calc(100% - 56px);grid-template-columns:minmax(260px,320px) minmax(760px, min(100%,980px)) minmax(300px,380px);column-gap:34px}
+ body[data-page="community"] .social-post,body[data-page="community"] .social-composer,body[data-page="community"] .discover-card{max-width:none;width:100%}
+ body[data-page="community"] .social-photo-grid{margin:12px 0 0;grid-auto-rows:minmax(220px,300px);border-radius:12px}
+ body[data-page="community"] .social-photo-grid.count-1{grid-auto-rows:minmax(260px,480px)}
+ body[data-page="community"] .social-post{padding-bottom:10px}
+ body[data-page="community"] .social-post .social-stats{margin:0 20px;padding:7px 0 5px}
+ body[data-page="community"] .social-actions{margin:0 14px}
+ body[data-page="community"] .nav{display:none!important}
+ body[data-page="community"] .community-right-rail{gap:16px}
+ body[data-page="community"] .community-rail-card{background:#fff;border:1px solid #e4e6eb;border-radius:14px;padding:16px;box-shadow:0 1px 2px #00000008}
+ body[data-page="community"] .community-rail-card h3{color:#1f2937}
+ body[data-page="community"] .community-rail-card a{display:flex;align-items:center;gap:9px;padding:8px 0;color:#334155;font-weight:600}
+ body[data-page="community"] .community-rail-card a:hover{color:#2563eb}
+}
+@media(min-width:1600px){
+ body[data-page="community"] main.wrap.community-layout{grid-template-columns:300px minmax(850px,1040px) 360px;column-gap:40px}
+ body[data-page="community"] .social-photo-grid{grid-auto-rows:minmax(250px,330px)}
+}
+@media(min-width:760px) and (max-width:1199px){body[data-page="community"] .nav{display:none!important}}
