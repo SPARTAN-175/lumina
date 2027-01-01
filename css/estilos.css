@@ -4133,3 +4133,48 @@ body[data-page="chat"] #chatLatestJump[hidden]{display:none!important}
 @media(min-width:1400px){
   body main.wrap{width:min(calc(100% - 80px),1200px)}
 }
+
+/* Comunidad LUMINA: escritorio amplio, inspirado en una red social de tres columnas. */
+@media (min-width: 1200px){
+  body[data-page="community"]{background:#f0f2f5}
+  body[data-page="community"] .topbar{padding-left:32px;padding-right:32px}
+  body[data-page="community"] main.wrap.community-layout{width:calc(100% - 48px);max-width:1580px;margin:22px auto 100px;padding:0 0 92px;display:grid;grid-template-columns:minmax(220px,260px) minmax(560px, min(100%,700px)) minmax(250px,310px);justify-content:center;align-items:start;column-gap:26px;row-gap:0}
+  body[data-page="community"] .community-layout>*:not(.community-left-rail):not(.community-right-rail){grid-column:2;min-width:0}
+  body[data-page="community"] .community-left-rail{grid-column:1;grid-row:1 / span 30;position:sticky;top:88px;display:flex;flex-direction:column;gap:5px;padding:12px 8px;min-width:0}
+  body[data-page="community"] .community-right-rail{grid-column:3;grid-row:1 / span 30;position:sticky;top:88px;display:grid;gap:14px;min-width:0}
+  body[data-page="community"] .community-left-rail>a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;font-weight:650;color:#334155}
+  body[data-page="community"] .community-left-rail>a:hover{background:#e4e9f1}
+  body[data-page="community"] .rail-icon{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e1edff;color:#2563eb;font-size:19px}
+  body[data-page="community"] .community-rail-profile{display:grid;grid-template-columns:38px 1fr;align-items:center;column-gap:10px;padding:8px 10px 16px;margin-bottom:6px;border-bottom:1px solid #dce1e8}
+  body[data-page="community"] .community-rail-profile small{grid-column:2;color:#64748b;font-size:11px}
+  body[data-page="community"] .community-rail-mark{grid-row:1 / span 2;width:36px;height:36px;border-radius:12px;background:#2563eb;color:white;display:grid;place-items:center;font-weight:850}
+  body[data-page="community"] .community-rail-divider{height:1px;background:#dce1e8;margin:8px 10px}
+  body[data-page="community"] .community-rail-card{background:transparent;border-bottom:1px solid #dce1e8;padding:12px 8px}
+  body[data-page="community"] .community-rail-card h3{font-size:15px;margin:0 0 7px;color:#475569}
+  body[data-page="community"] .community-rail-card p{font-size:13px;line-height:1.5;color:#64748b;margin:0}
+  body[data-page="community"] .community-rail-footer{border:0}
+  body[data-page="community"] .community-toolbar{position:static;background:#fff;box-shadow:0 1px 2px #0f172a0b}
+  body[data-page="community"] .social-feed{gap:16px}
+  body[data-page="community"] .social-post,body[data-page="community"] .social-composer,body[data-page="community"] .discover-card{max-width:none;width:100%;margin-left:0;margin-right:0}
+  body[data-page="community"] .social-post{padding:0 0 8px;border-radius:12px;overflow:visible;background:#fff;border:1px solid #e4e6eb;box-shadow:0 1px 2px #0f172a0d}
+  body[data-page="community"] .social-post-head{padding:16px 16px 8px;margin-bottom:4px}
+  body[data-page="community"] .social-post-title,body[data-page="community"] .social-post-body-wrap{margin-left:16px;margin-right:16px}
+  body[data-page="community"] .social-post-body{margin-bottom:12px}
+  body[data-page="community"] .social-post .social-stats{margin:0 16px;padding:10px 0;border-bottom:1px solid #e4e6eb;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#65676b;font-size:13px}
+  body[data-page="community"] .social-stat-link,body[data-page="community"] .social-share-summary{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#65676b;font-size:13px}
+  body[data-page="community"] .social-stat-link svg,body[data-page="community"] .social-share-summary svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+  body[data-page="community"] .social-actions{margin:0 12px;padding:5px 0;border:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  body[data-page="community"] .social-action-icon{min-height:42px;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:8px;color:#65676b;font-size:14px;font-weight:650}
+  body[data-page="community"] .social-action-icon:hover{background:#f0f2f5;color:#2563eb}
+  body[data-page="community"] .social-action-icon.is-reacted{color:#1877f2}
+  body[data-page="community"] .lumina-stories-section{margin-top:10px}
+  body[data-page="community"] .lumina-stories-rail{padding-bottom:14px}
+  body[data-page="community"] .lumina-story-card{flex-basis:116px;width:116px}
+  body[data-page="community"] .lumina-story-thumb,body[data-page="community"] .lumina-story-own .lumina-story-plus{height:160px}
+  body[data-page="community"] .page-title{font-size:28px}
+}
+@media (min-width:760px) and (max-width:1199px){
+  body[data-page="community"] main.wrap.community-layout{width:calc(100% - 40px);max-width:900px}
+  body[data-page="community"] .community-left-rail,body[data-page="community"] .community-right-rail{display:none}
+}
+@media (max-width:759px){body[data-page="community"] .community-left-rail,body[data-page="community"] .community-right-rail{display:none}}
