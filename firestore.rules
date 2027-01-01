@@ -39,7 +39,8 @@ service cloud.firestore {
   match /socialActivity/{activityId} {
    allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.type is string;
    allow read: if signed() && resource.data.uid == request.auth.uid;
-   allow update, delete: if false;
+   allow update: if false;
+   allow delete: if signed() && resource.data.uid == request.auth.uid;
   }
   match /emailDirectory/{emailKey} {
    allow get: if signed();
